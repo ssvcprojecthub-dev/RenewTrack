@@ -23,7 +23,7 @@ class AuditLog(TenantScoped, Base):
     action: Mapped[str] = mapped_column(String(50))  # e.g. item.renewed, document.deleted
     entity_type: Mapped[str] = mapped_column(String(50))
     entity_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
-    changes: Mapped[dict | None] = mapped_column(JSONB)
+    changes: Mapped[dict[str, object] | None] = mapped_column(JSONB)
     ip: Mapped[str | None] = mapped_column(INET)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False

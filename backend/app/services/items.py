@@ -68,6 +68,8 @@ class ItemService:
             raise NotFound("Location")
 
         org = self.ctx.session.get(Organization, self.ctx.organization_id)
+        if org is None:
+            raise NotFound("Organization")
         check_capacity(
             LIMITS[Plan(org.plan)].max_active_items, self.items.active_count(), resource="items"
         )
@@ -176,6 +178,8 @@ class ItemService:
     def _to_out(self, item: ComplianceItem) -> ItemOut:
         loc = self.ctx.session.get(Location, item.location_id)
         org = self.ctx.session.get(Organization, self.ctx.organization_id)
+        if org is None:
+            raise NotFound("Organization")
         tz = loc.timezone if loc else org.default_timezone
         today = local_today(self.clock, tz)
         thresholds = (

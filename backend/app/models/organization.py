@@ -18,7 +18,7 @@ class Organization(UUIDPrimaryKey, Timestamps, Base):
     name: Mapped[str] = mapped_column(String(200))
     plan: Mapped[str] = mapped_column(String(20), default="free")
     default_timezone: Mapped[str] = mapped_column(String(64), default="UTC")
-    status_thresholds: Mapped[dict] = mapped_column(
+    status_thresholds: Mapped[dict[str, int]] = mapped_column(
         JSONB, default=lambda: {"expiring_7": 7, "expiring_30": 30, "expiring_90": 90}
     )
 

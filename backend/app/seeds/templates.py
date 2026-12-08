@@ -6,9 +6,17 @@ the product tracks dates and documents and does not provide legal advice.
 
 from __future__ import annotations
 
+from typing import TypedDict
+
 from sqlalchemy import select
 
-TEMPLATES: dict[str, dict] = {
+
+class _TemplateSpec(TypedDict):
+    name: str
+    items: list[tuple[str, str, str]]
+
+
+TEMPLATES: dict[str, _TemplateSpec] = {
     "clinic": {
         "name": "Clinic / Diagnostic lab",
         "items": [

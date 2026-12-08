@@ -24,7 +24,7 @@ class ItemRepository(TenantRepository[ComplianceItem]):
         expiry_to: date | None = None,
         q: str | None = None,
         include_archived: bool = False,
-    ) -> Select[tuple[ComplianceItem]]:
+    ) -> Select[ComplianceItem]:
         m = ComplianceItem
         stmt = self.query()
         if restrict_to_locations:

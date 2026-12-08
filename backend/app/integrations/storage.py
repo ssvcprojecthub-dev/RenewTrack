@@ -89,14 +89,17 @@ class S3Storage:
         )
 
     def presigned_put(self, key: str, content_type: str, max_bytes: int) -> str:
-        return self.client.generate_presigned_url(
+        url = self.client.generate_presigned_url(
             "put_object",
             Params={"Bucket": self.bucket, "Key": key, "ContentType": content_type},
             ExpiresIn=300,
         )
+        if not isinstance(url, str):
+            raise TypeError("S3 returned a non-string presigned URL")
+        return url
 
     def presigned_get(self, key: str, filename: str) -> str:
-        return self.client.generate_presigned_url(
+        url = self.client.generate_presigned_url(
             "get_object",
             Params={
                 "Bucket": self.bucket,
@@ -105,10 +108,16 @@ class S3Storage:
             },
             ExpiresIn=self.ttl,
         )
+        if not isinstance(url, str):
+            raise TypeError("S3 returned a non-string presigned URL")
+        return url
 
     def read_head(self, key: str, n: int = 16) -> bytes:
         obj = self.client.get_object(Bucket=self.bucket, Key=key, Range=f"bytes=0-{n - 1}")
-        return obj["Body"].read()
+        head = obj["Body"].read()
+        if not isinstance(head, bytes):
+            raise TypeError("S3 returned a non-bytes object body")
+        return head
 
     def size(self, key: str) -> int:
         return int(self.client.head_object(Bucket=self.bucket, Key=key)["ContentLength"])

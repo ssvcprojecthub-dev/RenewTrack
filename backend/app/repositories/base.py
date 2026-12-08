@@ -29,15 +29,16 @@ class TenantRepository(Generic[ModelT]):
         self.organization_id = organization_id
 
     # Every query starts here — never build a select() on a tenant model elsewhere.
-    def query(self) -> Select[tuple[ModelT]]:
-        return select(self.model).where(self.model.organization_id == self.organization_id)  # type: ignore[attr-defined]
+    def query(self) -> Select[ModelT]:
+        organization_id = self.model.organization_id  # type: ignore[attr-defined]
+        return select(self.model).where(organization_id == self.organization_id)
 
     def get(self, id_: UUID) -> ModelT | None:
         stmt = self.query().where(self.model.id == id_)  # type: ignore[attr-defined]
         return self.session.scalars(stmt).one_or_none()
 
     def list(
-        self, stmt: Select[tuple[ModelT]], *, page: int, page_size: int
+        self, stmt: Select[ModelT], *, page: int, page_size: int
     ) -> tuple[Sequence[ModelT], int]:
         total = self.session.scalar(
             select(func.count()).select_from(stmt.order_by(None).subquery())
@@ -53,12 +54,13 @@ class TenantRepository(Generic[ModelT]):
         return obj
 
     def count(self, *where: Any) -> int:
+        organization_id = self.model.organization_id  # type: ignore[attr-defined]
         stmt = (
             select(func.count())
             .select_from(self.model)
             .where(
-                self.model.organization_id == self.organization_id,
-                *where,  # type: ignore[attr-defined]
+                organization_id == self.organization_id,
+                *where,
             )
         )
         return int(self.session.scalar(stmt) or 0)

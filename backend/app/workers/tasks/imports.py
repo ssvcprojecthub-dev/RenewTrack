@@ -24,7 +24,7 @@ OPTIONAL_COLUMNS = (
 )
 
 
-@celery_app.task(name="imports.process")
+@celery_app.task(name="imports.process")  # type: ignore[untyped-decorator]
 def process_import(import_job_id: str) -> None:
     """Validate every row (line-numbered errors), check plan quota for the valid rows,
     insert valid rows in one transaction, store the report on the ImportJob."""

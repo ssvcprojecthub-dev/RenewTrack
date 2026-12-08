@@ -21,4 +21,4 @@ class ImportJob(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     rows_imported: Mapped[int] = mapped_column(Integer, default=0)
     rows_failed: Mapped[int] = mapped_column(Integer, default=0)
     # [{"line": 7, "errors": ["expiry_date: required"]}, ...]
-    report: Mapped[list[dict]] = mapped_column(JSONB, default=list)
+    report: Mapped[list[dict[str, object]]] = mapped_column(JSONB, default=list)
