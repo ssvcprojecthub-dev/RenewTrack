@@ -32,6 +32,18 @@ Target: merge → staging live in **< 10 minutes** (PRD §4.1).
 Workflows: [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml),
 [`.github/workflows/cd.yml`](../../.github/workflows/cd.yml).
 
+### Enabling deploys
+
+The deploy jobs are gated so CD does not fail before servers exist. Until enabled,
+CD builds and publishes images to GHCR and skips deploy and smoke jobs. To enable:
+
+1. In the `staging` (and later `pilot`) GitHub environment, add secrets
+   `DEPLOY_SSH_KEY` (private key for the `deploy` user) and `DEPLOY_HOST`.
+2. On each server, set `GITHUB_REPOSITORY` to the lowercase image path
+   (`ssvcprojecthub-dev/renewtrack`) for `docker-compose.server.yml`.
+3. Set the repository variable `DEPLOY_ENABLED` to `true`
+   (Settings → Secrets and variables → Actions → Variables).
+
 ## 3. Deployment procedure (staging / pilot)
 
 Performed by `infra/scripts/deploy.sh <env> <image_tag>` over SSH:
