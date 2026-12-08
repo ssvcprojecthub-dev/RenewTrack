@@ -18,9 +18,7 @@ def create_app() -> FastAPI:
     if settings.SENTRY_DSN:
         import sentry_sdk
 
-        sentry_sdk.init(
-            dsn=settings.SENTRY_DSN, environment=settings.ENVIRONMENT, send_default_pii=False
-        )
+        sentry_sdk.init(dsn=settings.SENTRY_DSN, environment=settings.ENVIRONMENT)
 
     app = FastAPI(
         title=f"{settings.PROJECT_NAME} API",

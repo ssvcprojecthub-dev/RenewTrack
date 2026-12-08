@@ -15,13 +15,13 @@
 | MVP story points | 0 / 144 | `░░░░░░░░░░░░░░░░░░░░` 0% |
 | All items incl. stretch | 0 / 361 | `░░░░░░░░░░░░░░░░░░░░` 0% |
 
-**Work items by status:** ✅ Done: **0**  ·  👀 In Review: **0**  ·  🔄 In Progress: **0**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **361**
+**Work items by status:** ✅ Done: **0**  ·  👀 In Review: **0**  ·  🔄 In Progress: **1**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **360**
 
 ## 2. Sprint progress
 
 | Sprint | Focus | Items done | Hours done | Story points | Progress | Status |
 |---|---|---|---|---|---|---|
-| **Sprint 0 (Wk 1-2)** | Discovery, planning, design, scaffolding | 0 / 71 | 0h / 302h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
+| **Sprint 0 (Wk 1-2)** | Discovery, planning, design, scaffolding | 0 / 71 | 0h / 302h | 0 / 0 | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
 | **Sprint 1 (Wk 3-4)** | Foundation: auth, orgs, roles, locations, items CRUD, first deploy | 0 / 91 | 0h / 481h | 0 / 45 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | **Sprint 2 (Wk 5-6)** | Core features — feature freeze at end of week 6 | 0 / 118 | 0h / 626h | 0 / 99 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | **Sprint 3 (Wk 7)** | Hardening: bugs, performance, security, a11y, load | 0 / 33 | 0h / 208h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
@@ -35,7 +35,7 @@
 | EP-00 Project Administration & Intern Program | — | 0 / 65 | 0h / 136h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | EP-01 Discovery & Customer Validation | — | 0 / 25 | 0h / 80h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | EP-02 Planning, Design & Architecture | — | 0 / 19 | 0h / 142h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
-| EP-03 DevOps, CI/CD & Environments | — | 0 / 15 | 0h / 79h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
+| EP-03 DevOps, CI/CD & Environments | — | 0 / 15 | 0h / 79h | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
 | EP-04 Accounts, Organizations & Roles (PRD Epic 1) | 0 / 5 | 0 / 36 | 0h / 213h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | EP-05 Compliance Items (PRD Epic 2) | 0 / 7 | 0 / 43 | 0h / 253h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | EP-06 Documents (PRD Epic 3) | 0 / 3 | 0 / 18 | 0h / 92h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
@@ -89,7 +89,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 
 | Person | Items done | In progress / review | Blocked | Hours done | Progress | Next up |
 |---|---|---|---|---|---|---|
-| **Venu Thota** | 0 / 78 | 0 | 0 | 0h / 332h | `░░░░░░░░░░` 0% | RT-80 Prepare interview script and recruit 5+ small businesses (clinic,… |
+| **Venu Thota** | 0 / 78 | 1 | 0 | 0h / 332h | `░░░░░░░░░░` 0% | RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR |
 | **Afisha** | 0 / 44 | 0 | 0 | 0h / 232h | `░░░░░░░░░░` 0% | RT-96 Environment setup and onboarding checklist - Afisha |
 | **Nanda** | 0 / 56 | 0 | 0 | 0h / 247h | `░░░░░░░░░░` 0% | RT-95 Environment setup and onboarding checklist - Nanda |
 | **Narayana** | 0 / 40 | 0 | 0 | 0h / 275h | `░░░░░░░░░░` 0% | RT-97 Environment setup and onboarding checklist - Narayana |
@@ -108,13 +108,17 @@ _None._
 
 _None._
 
-**🔄 In progress (0)**
+**🔄 In progress (1)**
 
-_None._
+| Item | Owner | Sprint | Detail |
+|---|---|---|---|
+| RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR | Venu Thota | Sprint 0 (Wk 1-2) | since 2026-12-08 |
 
 ## 7. Recent activity
 
-_No updates yet — the first completed task will appear here._
+| Date | Item | Change | By | PR / note |
+|---|---|---|---|---|
+| 2026-12-08 | RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR | To Do → **In Progress** | Venu Thota |   |
 
 ## 8. Weekly plan vs. actual
 
@@ -217,7 +221,7 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 
 - [ ] `RT-124` Create Dockerfiles and docker-compose (api, db, redis, worker, frontend, mailhog) — Venu Thota · 8h · W2
 - [ ] `RT-125` Procure hosting account and domain (needed before week 2) — Venu Thota · 3h · W2
-- [ ] `RT-126` GitHub Actions CI: lint, format check, unit tests, build on every PR — Venu Thota · 8h · W2
+- [ ] `RT-126` GitHub Actions CI: lint, format check, unit tests, build on every PR — Venu Thota · 8h · W2 · 🔄 In Progress
 
 </details>
 

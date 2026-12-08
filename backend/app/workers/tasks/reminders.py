@@ -15,7 +15,7 @@ log = structlog.get_logger()
 RETRY_BACKOFF_SECONDS = (60, 300, 1500)
 
 
-@celery_app.task(name="reminders.plan")
+@celery_app.task(name="reminders.plan")  # type: ignore[untyped-decorator]
 def plan_reminders() -> int:
     """Insert due reminders into reminder_logs (ON CONFLICT DO NOTHING) and enqueue new ones.
 
@@ -34,7 +34,7 @@ def plan_reminders() -> int:
     return 0
 
 
-@celery_app.task(name="reminders.send", bind=True, max_retries=len(RETRY_BACKOFF_SECONDS))
+@celery_app.task(name="reminders.send", bind=True, max_retries=len(RETRY_BACKOFF_SECONDS))  # type: ignore[untyped-decorator]
 def send_reminder(self, reminder_log_id: str) -> None:  # type: ignore[no-untyped-def]
     """Claim a pending row with FOR UPDATE SKIP LOCKED, send, record result.
 
@@ -45,7 +45,7 @@ def send_reminder(self, reminder_log_id: str) -> None:  # type: ignore[no-untype
     log.info("reminders.send", reminder_log_id=reminder_log_id)
 
 
-@celery_app.task(name="reminders.detect_stuck")
+@celery_app.task(name="reminders.detect_stuck")  # type: ignore[untyped-decorator]
 def detect_stuck() -> int:
     """Log an error (-> Sentry alert) for rows pending longer than 1 hour."""
     return 0
