@@ -55,7 +55,9 @@ jobs:
       - name: Security scans
         run: |
           bandit -q -r app -x tests
-          pip-audit --strict --progress-spinner off
+          # Audit the pinned lock file (runtime + dev). Auditing the environment would also
+          # try the local editable renewtrack-backend package, which is not on PyPI.
+          pip-audit --strict --no-deps --disable-pip --progress-spinner off -r requirements-dev.txt
       - uses: actions/upload-artifact@v4
         with: { name: backend-coverage, path: backend/coverage.xml }
 
