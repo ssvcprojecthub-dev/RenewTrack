@@ -1,0 +1,14 @@
+# RenewTrack — everything a developer needs locally, in one install:
+#
+#   python -m venv .venv && .venv\Scripts\activate      (macOS/Linux: source .venv/bin/activate)
+#   pip install -r requirements.txt
+#   playwright install chromium
+#
+# Pinned app dependencies live in backend/requirements*.txt (generated — see backend/README.md).
+# Containers install only backend/requirements.txt; this file is for laptops and tooling.
+
+-r backend/requirements-dev.txt     # API, workers, tests, lint, type-check, security scans
+-r qa/requirements.txt              # Playwright e2e + accessibility, Locust load tests
+
+openpyxl>=3.1                       # tracker/tracker.py import (re-import the task-list workbook)
+pre-commit>=3.8                     # git hooks from .pre-commit-config.yaml

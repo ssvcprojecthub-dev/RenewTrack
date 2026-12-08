@@ -1,0 +1,24 @@
+/**
+ * Typed API client. Types in schema.d.ts are generated from the backend's OpenAPI
+ * (`npm run gen:api`) so contract drift fails the type-check in CI.
+ */
+import createClient, { type Middleware } from "openapi-fetch";
+
+import type { paths } from "./schema";
+
+let accessToken: string | null = null; // in memory only — never localStorage (XSS)
+export const setAccessToken = (t: string | null) => {
+  accessToken = t;
+};
+
+const auth: Middleware = {
+  async onRequest({ request }) {
+    if (accessToken) request.headers.set("Authorization", `Bearer ${accessToken}`);
+    return request;
+  },
+};
+
+export const api = createClient<paths>({ baseUrl: "/api/v1", credentials: "include" });
+api.use(auth);
+
+export type ApiError = { error: { code: string; message: string; details?: unknown; request_id?: string } };

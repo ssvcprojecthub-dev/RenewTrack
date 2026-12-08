@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_DB: renewtrack, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      ENVIRONMENT: ci
+      DATABASE_URL: postgresql+psycopg://renewtrack_app:renewtrack@localhost:5432/renewtrack
+      DATABASE_SYSTEM_URL: postgresql+psycopg://renewtrack_system:renewtrack@localhost:5432/renewtrack
+      REDIS_URL: redis://localhost:6379/0
+      JWT_SECRET: ci-only-secret-0000000000000000000000000000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: backend/requirements-dev.txt }
+      - run: pip install -r requirements-dev.txt && pip install --no-deps -e .
+      - name: Lock files match pyproject.toml
+        run: |
+          pip install -q pip-tools
+          pip-compile -q --strip-extras --no-emit-index-url -o /tmp/req.txt pyproject.toml
+          pip-compile -q --strip-extras --no-emit-index-url --extra=dev -o /tmp/req-dev.txt pyproject.toml
+          diff <(grep -v '^#' requirements.txt) <(grep -v '^#' /tmp/req.txt)             && diff <(grep -v '^#' requirements-dev.txt) <(grep -v '^#' /tmp/req-dev.txt)             || { echo "::error::requirements*.txt are stale. Run 'make lock' and commit."; exit 1; }
+      - name: Create DB roles
+        run: PGPASSWORD=postgres psql -h localhost -U postgres -f ../infra/postgres/init/01-roles.sql
+      - name: Lint & format
+        run: ruff check . && ruff format --check .
+      - name: Type-check
+        run: mypy app
+      - name: Architecture contracts
+        run: lint-imports
+      - name: Migrations apply cleanly
+        run: alembic upgrade head
+      - name: Tests + coverage (>= 70%)
+        run: pytest --cov --cov-report=xml
+      - name: Security scans
+        run: |
+          bandit -q -r app -x tests
+          pip-audit --strict --progress-spinner off
+      - uses: actions/upload-artifact@v4
+        with: { name: backend-coverage, path: backend/coverage.xml }
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run build
+
+  tracker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Project_Tracker.md matches tracker.json
+        run: python tracker/tracker.py render --check
+      - name: PR references valid tracker items
+        if: github.event_name == 'pull_request'
+        env: { PR_TITLE: "${{ github.event.pull_request.title }}", PR_BODY: "${{ github.event.pull_request.body }}" }
+        run: python tracker/tracker.py lint-pr --title "$PR_TITLE" --body "$PR_BODY"
+
+  secrets-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+
+  docker-build:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with: { context: backend, target: runtime, push: false, cache-from: type=gha, cache-to: "type=gha,mode=max" }
+      - uses: docker/build-push-action@v6
+        with: { context: frontend, push: false, cache-from: type=gha, cache-to: "type=gha,mode=max" }

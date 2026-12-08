@@ -1,0 +1,4 @@
+pytest>=8.3
+pytest-playwright>=0.5
+axe-playwright-python>=0.1.4
+locust>=2.31

@@ -1,0 +1,8 @@
+# Tech Lead reviews anything touching tenancy, auth, schema, infra.
+*                                   @venu-thota
+/backend/app/repositories/          @venu-thota
+/backend/app/core/security.py       @venu-thota
+/backend/app/domain/permissions.py  @venu-thota
+/backend/alembic/                   @venu-thota
+/infra/                             @venu-thota
+/.github/                           @venu-thota

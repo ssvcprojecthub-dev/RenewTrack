@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+.storage/
+# Node
+node_modules/
+dist/
+# Env & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+# QA artifacts
+qa/**/test-results/
+qa/**/playwright-report/
+# Internship records hold personal data — keep only READMEs/templates in git
+project-workspace/12_Internship_Records/**
+!project-workspace/12_Internship_Records/**/
+!project-workspace/12_Internship_Records/**/README.md
+!project-workspace/12_Internship_Records/**/rubric.md

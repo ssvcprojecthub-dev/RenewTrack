@@ -1,0 +1,48 @@
+name: Project Tracker
+
+# When a PR is merged into main, mark every "Completes: RT-…" item it references as Done,
+# regenerate Project_Tracker.md and commit both files back to main.
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: project-tracker # serialize updates so two merges never race on tracker.json
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          # A PAT/App token is only needed if branch protection blocks github-actions[bot].
+          token: ${{ secrets.TRACKER_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+
+      - name: Mark referenced items done
+        run: python tracker/tracker.py from-pr --event "$GITHUB_EVENT_PATH"
+
+      - name: Commit tracker update
+        run: |
+          if git diff --quiet -- tracker/tracker.json Project_Tracker.md; then
+            echo "No tracker changes."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tracker/tracker.json Project_Tracker.md
+          git commit -m "chore(tracker): update from PR #${{ github.event.pull_request.number }} [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
