@@ -1,6 +1,7 @@
 import clsx from "clsx";
 
-export type ItemStatus = "expired" | "expiring_7" | "expiring_30" | "expiring_90" | "healthy" | "archived";
+export type ItemStatus =
+  "expired" | "expiring_7" | "expiring_30" | "expiring_90" | "healthy" | "archived";
 
 // Colour + text label + icon: never colour alone (PRD §12.3, WCAG 1.4.1).
 const META: Record<ItemStatus, { label: string; icon: string; className: string }> = {
@@ -15,7 +16,12 @@ const META: Record<ItemStatus, { label: string; icon: string; className: string 
 export function StatusBadge({ status }: { status: ItemStatus }) {
   const m = META[status];
   return (
-    <span className={clsx("inline-flex items-center gap-1 rounded px-2 py-0.5 text-sm text-white", m.className)}>
+    <span
+      className={clsx(
+        "inline-flex items-center gap-1 rounded px-2 py-0.5 text-sm text-white",
+        m.className,
+      )}
+    >
       <span aria-hidden="true">{m.icon}</span>
       {m.label}
     </span>

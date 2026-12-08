@@ -21,4 +21,6 @@ const auth: Middleware = {
 export const api = createClient<paths>({ baseUrl: "/api/v1", credentials: "include" });
 api.use(auth);
 
-export type ApiError = { error: { code: string; message: string; details?: unknown; request_id?: string } };
+export type ApiError = {
+  error: { code: string; message: string; details?: unknown; request_id?: string };
+};
