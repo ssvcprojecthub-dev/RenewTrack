@@ -13,7 +13,10 @@ export default tseslint.config(
       "react/no-danger": "off",
       "no-restricted-syntax": [
         "error",
-        { selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']", message: "XSS risk: not allowed." },
+        {
+          selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+          message: "XSS risk: not allowed.",
+        },
       ],
     },
   },
