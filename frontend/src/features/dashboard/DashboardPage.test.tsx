@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiRequestError } from "@/api/errors";
 import { fetchItems } from "@/features/items/fetchItems";
 import type { Item, ItemListQuery, ItemPage, ItemStatus } from "@/features/items/types";
+import { localDatePlus } from "@/lib/dates";
 import { renderPage } from "@/test/render";
 
 import { DashboardPage } from "./DashboardPage";
@@ -26,7 +27,7 @@ function item(title: string, status: ItemStatus, days: number): Item {
     status,
     days_until_expiry: days,
     tags: [],
-    archived: false,
+    archived: status === "archived",
   };
 }
 
@@ -35,6 +36,7 @@ const ITEMS = [
   item("Pharmacy Licence", "expiring_7", 2),
   item("Trade Licence", "expiring_7", 0),
   item("Signage Permit", "healthy", 200),
+  item("Old Lease", "archived", -40),
 ];
 
 /** Fake GET /items over a fixed list, honouring status + page_size like the API. */
@@ -48,37 +50,39 @@ function serve(items: Item[]) {
   });
 }
 
+const card = (label: string) => new RegExp(`^\\d+\\s*${label}\\s*View list$`);
+
 // Braces matter: a function returned from beforeEach is run as a teardown.
 beforeEach(() => {
   fetchItemsMock.mockReset();
 });
 
 describe("DashboardPage", () => {
-  it("shows a loading state before data arrives", () => {
+  it("shows a greeting and loading states before data arrives", () => {
     fetchItemsMock.mockReturnValue(new Promise(() => {}));
     renderPage(<DashboardPage />);
-    expect(screen.getByRole("heading", { level: 1, name: "Dashboard" })).toBeInTheDocument();
-    expect(screen.getAllByText("Loading").length).toBe(5);
+    expect(
+      screen.getByRole("heading", { level: 1, name: /^Good (morning|afternoon|evening)$/ }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("Loading").length).toBe(6);
     expect(screen.getByText("Loading items…")).toBeInTheDocument();
   });
 
-  it("shows a count card per status that links to the filtered item list", async () => {
+  it("shows a count card per status, including archived, linking to the filtered list", async () => {
     serve(ITEMS);
     renderPage(<DashboardPage />);
 
-    const expired = await screen.findByRole("link", { name: /Expired\s*1\s*item/ });
+    const expired = await screen.findByRole("link", { name: card("Expired") });
+    expect(expired).toHaveTextContent("1");
     expect(expired).toHaveAttribute("href", "/items?status=expired");
-    expect(screen.getByRole("link", { name: /Expiring in 7 days\s*2\s*items/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: card("Expiring in 7 days") })).toHaveAttribute(
       "href",
       "/items?status=expiring_7",
     );
-    expect(screen.getByRole("link", { name: /Expiring in 30 days\s*0\s*items/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: card("Expiring in 30 days") })).toHaveTextContent("0");
+    expect(screen.getByRole("link", { name: card("Archived") })).toHaveAttribute(
       "href",
-      "/items?status=expiring_30",
-    );
-    expect(screen.getByRole("link", { name: /Healthy\s*1\s*item/ })).toHaveAttribute(
-      "href",
-      "/items?status=healthy",
+      "/items?status=archived",
     );
   });
 
@@ -86,19 +90,33 @@ describe("DashboardPage", () => {
     serve(ITEMS);
     renderPage(<DashboardPage />);
 
-    const section = (await screen.findByRole("heading", { name: "Needs action this week" }))
-      .parentElement!.parentElement!;
+    const section = await screen.findByRole("region", { name: /Needs action this week/ });
     const rows = await within(section).findAllByRole("listitem");
     expect(rows.map((r) => within(r).getByRole("link").textContent)).toEqual([
-      "Fire Safety Certificate",
-      "Trade Licence",
-      "Pharmacy Licence",
+      expect.stringContaining("Fire Safety Certificate"),
+      expect.stringContaining("Trade Licence"),
+      expect.stringContaining("Pharmacy Licence"),
     ]);
-    expect(within(rows[0]).getByText("Expired")).toBeInTheDocument();
-    expect(within(rows[0]).getByText(/Expired 12 days ago/)).toBeInTheDocument();
-    expect(within(rows[1]).getByText(/Expires today/)).toBeInTheDocument();
+    // Badge is rendered for both layouts; CSS shows one (jsdom applies no CSS).
+    expect(within(rows[0]).getAllByText("Expired").length).toBeGreaterThan(0);
+    expect(within(rows[0]).getAllByText("Expired 12 days ago").length).toBeGreaterThan(0);
     expect(within(rows[1]).getByRole("link")).toHaveAttribute("href", "/items/id-Trade Licence");
-    expect(screen.queryByText("Signage Permit")).not.toBeInTheDocument();
+    expect(within(section).queryByText("Signage Permit")).not.toBeInTheDocument();
+    expect(within(section).getByText("3")).toBeInTheDocument();
+    expect(within(section).getByRole("link", { name: "View all" })).toHaveAttribute(
+      "href",
+      `/items?expiry_to=${localDatePlus(7)}`,
+    );
+  });
+
+  it("shows renewal health with a text legend", async () => {
+    serve(ITEMS);
+    renderPage(<DashboardPage />);
+    const health = await screen.findByRole("region", { name: "Renewal health" });
+    // 4 active items, 1 expired → 75% not expired.
+    expect(await within(health).findByRole("img", { name: /75% of active items/ })).toBeVisible();
+    expect(within(health).getByText("Expired (1)")).toBeInTheDocument();
+    expect(within(health).getByText("Archived (1)")).toBeInTheDocument();
   });
 
   it("says so when nothing needs action", async () => {
@@ -118,7 +136,16 @@ describe("DashboardPage", () => {
     expect(screen.getByRole("link", { name: "Apply an industry template" })).toBeInTheDocument();
   });
 
-  it("does not offer to add items to a viewer", async () => {
+  it("offers role-appropriate quick actions", async () => {
+    serve(ITEMS);
+    renderPage(<DashboardPage />, { role: "viewer" });
+    const quick = await screen.findByRole("region", { name: "Quick actions" });
+    expect(within(quick).getByRole("link", { name: /View calendar/ })).toBeInTheDocument();
+    expect(within(quick).queryByRole("link", { name: /Add a new item/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Add Item" })).not.toBeInTheDocument();
+  });
+
+  it("does not offer to add items to a viewer in the empty state", async () => {
     serve([]);
     renderPage(<DashboardPage />, { role: "viewer" });
     expect(await screen.findByText(/Ask an owner or admin/)).toBeInTheDocument();

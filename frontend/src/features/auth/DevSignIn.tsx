@@ -30,7 +30,7 @@ export function DevSignIn() {
     <form
       onSubmit={onSubmit}
       aria-labelledby={`${roleId}-title`}
-      className="mt-6 max-w-sm rounded border border-dashed border-amber-500 bg-amber-50 p-4"
+      className="mt-4 rounded-lg border border-dashed border-amber-500 bg-amber-50 p-4"
     >
       <h2 id={`${roleId}-title`} className="font-semibold">
         Developer sign-in
@@ -45,7 +45,7 @@ export function DevSignIn() {
         id={roleId}
         value={role}
         onChange={(e) => setRole(e.target.value as Role)}
-        className="mt-1 block w-full rounded border border-gray-400 bg-white px-2 py-1"
+        className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
       >
         {ROLES.map((r) => (
           <option key={r} value={r}>
@@ -66,7 +66,7 @@ export function DevSignIn() {
       </div>
       <button
         type="submit"
-        className="mt-4 rounded bg-blue-700 px-3 py-1.5 font-medium text-white hover:bg-blue-800"
+        className="mt-4 w-full rounded-lg bg-brand-600 px-4 py-2.5 font-semibold text-white hover:bg-brand-700"
       >
         Sign in as {role}
       </button>

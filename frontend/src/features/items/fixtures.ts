@@ -76,7 +76,9 @@ export async function listFixtureItems(
       (!query.location_id || item.location_id === query.location_id) &&
       (!query.category_id || item.category_id === query.category_id) &&
       (!query.responsible_user_id || item.responsible_user_id === query.responsible_user_id) &&
-      (!needle || item.title.toLowerCase().includes(needle)),
+      (!needle || item.title.toLowerCase().includes(needle)) &&
+      (!query.expiry_from || item.expiry_date >= query.expiry_from) &&
+      (!query.expiry_to || item.expiry_date <= query.expiry_to),
   );
   return {
     data: matches.slice((page - 1) * pageSize, page * pageSize),
