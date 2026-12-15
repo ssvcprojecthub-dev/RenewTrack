@@ -3,13 +3,23 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from "re
 import { setAccessToken } from "@/api/client";
 
 export type Role = "owner" | "admin" | "manager" | "staff" | "viewer";
-type AuthState = { token: string | null; role: Role | null };
+export type AuthState = { token: string | null; role: Role | null };
 type AuthCtx = AuthState & { signIn: (token: string, role: Role) => void; signOut: () => void };
 
 const Ctx = createContext<AuthCtx | null>(null);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AuthState>({ token: null, role: null });
+export function AuthProvider({
+  children,
+  initialState = { token: null, role: null },
+}: {
+  children: ReactNode;
+  /** For tests only: start already signed in. */
+  initialState?: AuthState;
+}) {
+  const [state, setState] = useState<AuthState>(() => {
+    setAccessToken(initialState.token);
+    return initialState;
+  });
   const value = useMemo<AuthCtx>(
     () => ({
       ...state,
