@@ -1,21 +1,35 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, type InitialEntry } from "react-router-dom";
 
 import { AuthProvider, type Role } from "@/features/auth/AuthProvider";
+
+type Options = {
+  /** Starting URL, or a location with navigation state. */
+  path?: InitialEntry;
+  role?: Role;
+  routePath?: string;
+  /** Extra routes, e.g. where the page navigates to. */
+  routes?: { path: string; element: ReactElement }[];
+};
 
 /** Render a page signed in, with a fresh query cache and a router at `path`. */
 export function renderPage(
   ui: ReactElement,
-  { path = "/", role = "owner" as Role, routePath = "*" } = {},
+  { path = "/", role = "owner", routePath = "*", routes = [] }: Options = {},
 ) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
   return render(
     <QueryClientProvider client={client}>
       <AuthProvider initialState={{ token: "test-token", role }}>
         <MemoryRouter initialEntries={[path]}>
           <Routes>
+            {routes.map((r) => (
+              <Route key={r.path} path={r.path} element={r.element} />
+            ))}
             <Route path={routePath} element={ui} />
           </Routes>
         </MemoryRouter>

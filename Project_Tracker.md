@@ -9,13 +9,13 @@
 
 | Measure | Done / Total | Progress |
 |---|---|---|
-| MVP work items (tasks + sub-tasks) | 2 / 333 | `░░░░░░░░░░░░░░░░░░░░` 1% |
-| MVP effort (hours) | 15h / 1696h | `░░░░░░░░░░░░░░░░░░░░` 1% |
+| MVP work items (tasks + sub-tasks) | 3 / 333 | `░░░░░░░░░░░░░░░░░░░░` 1% |
+| MVP effort (hours) | 23h / 1696h | `░░░░░░░░░░░░░░░░░░░░` 1% |
 | MVP features (user stories) | 0 / 25 | `░░░░░░░░░░░░░░░░░░░░` 0% |
 | MVP story points | 0 / 144 | `░░░░░░░░░░░░░░░░░░░░` 0% |
-| All items incl. stretch | 2 / 361 | `░░░░░░░░░░░░░░░░░░░░` 1% |
+| All items incl. stretch | 3 / 361 | `░░░░░░░░░░░░░░░░░░░░` 1% |
 
-**Work items by status:** ✅ Done: **2**  ·  👀 In Review: **0**  ·  🔄 In Progress: **1**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **358**
+**Work items by status:** ✅ Done: **3**  ·  👀 In Review: **0**  ·  🔄 In Progress: **2**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **356**
 
 ## 2. Sprint progress
 
@@ -23,7 +23,7 @@
 |---|---|---|---|---|---|---|
 | **Sprint 0 (Wk 1-2)** | Discovery, planning, design, scaffolding | 0 / 71 | 0h / 302h | 0 / 0 | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
 | **Sprint 1 (Wk 3-4)** | Foundation: auth, orgs, roles, locations, items CRUD, first deploy | 0 / 91 | 0h / 481h | 0 / 45 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
-| **Sprint 2 (Wk 5-6)** | Core features — feature freeze at end of week 6 | 2 / 118 | 15h / 626h | 0 / 99 | `░░░░░░░░░░░░` 2% | 🔄 In Progress |
+| **Sprint 2 (Wk 5-6)** | Core features — feature freeze at end of week 6 | 3 / 118 | 23h / 626h | 0 / 99 | `░░░░░░░░░░░░` 3% | 🔄 In Progress |
 | **Sprint 3 (Wk 7)** | Hardening: bugs, performance, security, a11y, load | 0 / 33 | 0h / 208h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | **Sprint 4 (Wk 8)** | Release, QA sign-off, pilot onboarding, handover | 0 / 20 | 0h / 79h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | **Stretch Backlog** | Should-have items, outside MVP capacity | 0 / 28 | 0h / 196h | 0 / 34 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
@@ -37,8 +37,8 @@
 | EP-02 Planning, Design & Architecture | — | 0 / 19 | 0h / 142h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | EP-03 DevOps, CI/CD & Environments | — | 0 / 15 | 0h / 79h | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
 | EP-04 Accounts, Organizations & Roles (PRD Epic 1) | 0 / 5 | 0 / 36 | 0h / 213h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
-| EP-05 Compliance Items (PRD Epic 2) | 0 / 7 | 0 / 43 | 0h / 253h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
-| EP-06 Documents (PRD Epic 3) | 0 / 3 | 0 / 18 | 0h / 92h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
+| EP-05 Compliance Items (PRD Epic 2) | 0 / 7 | 0 / 43 | 0h / 253h | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
+| EP-06 Documents (PRD Epic 3) | 0 / 3 | 1 / 18 | 8h / 92h | `█░░░░░░░░░░░` 6% | 🔄 In Progress |
 | EP-07 Dashboard, Search & Calendar (PRD Epic 4) | 0 / 4 | 2 / 23 | 15h / 127h | `█░░░░░░░░░░░` 9% | 🔄 In Progress |
 | EP-08 Reminders & Escalation (PRD Epic 5) | 0 / 6 | 0 / 32 | 0h / 183h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | EP-09 Audit, Settings & Plans (PRD Epic 6) | 0 / 4 | 0 / 21 | 0h / 111h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
@@ -61,11 +61,11 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-06: Create a compliance item** (RT-180) | Nanda | Sprint 1 (Wk 3-4) | 8 | 0 / 8 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-07: Edit or archive an item** (RT-189) | Nanda | Sprint 1 (Wk 3-4) | 3 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-08: Define renewal cycles** (RT-195) | Nanda | Sprint 1 (Wk 3-4) | 5 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
-| **US-09: Mark an item as renewed** (RT-202) | Nanda | Sprint 2 (Wk 5-6) | 8 | 0 / 7 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
+| **US-09: Mark an item as renewed** (RT-202) | Nanda | Sprint 2 (Wk 5-6) | 8 | 0 / 7 | `░░░░░░░░░░` 0% | 🔄 In Progress |  |  |
 | **US-10: Create items from an industry template** (RT-210) | Nanda | Sprint 2 (Wk 5-6) | 5 | 0 / 7 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-11: Import items from CSV** (RT-218) | Nanda | Sprint 2 (Wk 5-6) | 8 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-12: Tags and custom categories (stretch)** (RT-225) | Nanda | Stretch Backlog | 5 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
-| **US-13: Upload documents to an item** (RT-230) | Nanda | Sprint 2 (Wk 5-6) | 8 | 0 / 8 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
+| **US-13: Upload documents to an item** (RT-230) | Nanda | Sprint 2 (Wk 5-6) | 8 | 1 / 8 | `█░░░░░░░░░` 12% | 🔄 In Progress |  |  |
 | **US-14: View and download documents** (RT-239) | Nanda | Sprint 2 (Wk 5-6) | 5 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-15: Delete a document** (RT-246) | Nanda | Sprint 2 (Wk 5-6) | 2 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-16: Dashboard with status counts per location** (RT-251) | Afisha | Sprint 2 (Wk 5-6) | 8 | 2 / 7 | `███░░░░░░░` 29% | 🔄 In Progress |  | [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6) |
@@ -92,7 +92,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **Venu Thota** | 0 / 78 | 1 | 0 | 0h / 332h | `░░░░░░░░░░` 0% | RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR |
 | **Afisha** | 0 / 44 | 0 | 0 | 0h / 232h | `░░░░░░░░░░` 0% | RT-96 Environment setup and onboarding checklist - Afisha |
 | **Nanda** | 0 / 56 | 0 | 0 | 0h / 247h | `░░░░░░░░░░` 0% | RT-95 Environment setup and onboarding checklist - Nanda |
-| **Narayana** | 2 / 40 | 0 | 0 | 15h / 275h | `░░░░░░░░░░` 5% | RT-97 Environment setup and onboarding checklist - Narayana |
+| **Narayana** | 3 / 40 | 1 | 0 | 23h / 275h | `█░░░░░░░░░` 8% | RT-205 Mark-as-renewed dialog (fewer than 3 clicks from dashboard) and… |
 | **Surya** | 0 / 53 | 0 | 0 | 0h / 275h | `░░░░░░░░░░` 0% | RT-94 Environment setup and onboarding checklist - Surya |
 | **Vishnu** | 0 / 62 | 0 | 0 | 0h / 335h | `░░░░░░░░░░` 0% | RT-98 Environment setup and onboarding checklist - Vishnu |
 
@@ -108,16 +108,20 @@ _None._
 
 _None._
 
-**🔄 In progress (1)**
+**🔄 In progress (2)**
 
 | Item | Owner | Sprint | Detail |
 |---|---|---|---|
 | RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR | Venu Thota | Sprint 0 (Wk 1-2) | since 2026-12-08 |
+| RT-205 Mark-as-renewed dialog (fewer than 3 clicks from dashboard) and renewal history view | Narayana | Sprint 2 (Wk 5-6) | since 2026-12-15 |
 
 ## 7. Recent activity
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-15 | RT-234 Drag-and-drop uploader with progress and error states | In Progress → **Done** | Narayana |   |
+| 2026-12-15 | RT-234 Drag-and-drop uploader with progress and error states | To Do → **In Progress** | Narayana |   |
+| 2026-12-15 | RT-205 Mark-as-renewed dialog (fewer than 3 clicks from dashboard) and renewal… | To Do → **In Progress** | Narayana |   |
 | 2026-12-15 | RT-255 Click-through links to filtered item list | Done → **Done** | SamppurnaTH | [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6)  |
 | 2026-12-15 | RT-254 Dashboard UI with count cards and items needing action this week | Done → **Done** | SamppurnaTH | [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6)  |
 | 2026-12-15 | RT-255 Click-through links to filtered item list | In Progress → **Done** | Narayana |   |
@@ -134,7 +138,7 @@ _None._
 | Week 2 | 37 | 0 | 191h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 3 | 45 | 0 | 273h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 4 | 46 | 0 | 208h | 0h | `░░░░░░░░░░░░` 0% |
-| Week 5 | 65 | 2 | 387h | 15h | `░░░░░░░░░░░░` 3% |
+| Week 5 | 65 | 3 | 387h | 23h | `█░░░░░░░░░░░` 5% |
 | Week 6 | 53 | 0 | 239h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 7 | 33 | 0 | 208h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 8 | 20 | 0 | 79h | 0h | `░░░░░░░░░░░░` 0% |
@@ -355,7 +359,7 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 </details>
 
 <details open>
-<summary><b>Sprint 2 (Wk 5-6)</b> — 2 / 118 done · 15h / 626h</summary>
+<summary><b>Sprint 2 (Wk 5-6)</b> — 3 / 118 done · 23h / 626h</summary>
 
 #### EP-00 Project Administration & Intern Program
 
@@ -379,9 +383,9 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 
 #### EP-05 Compliance Items (PRD Epic 2)
 
-- ⬜ **US-09: Mark an item as renewed** (RT-202) — Nanda · 8 SP
+- 🔄 **US-09: Mark an item as renewed** (RT-202) — Nanda · 8 SP
   - [ ] `RT-204` Cancel pending reminders of the old cycle and schedule for new cycle — Afisha · 6h · W5
-  - [ ] `RT-205` Mark-as-renewed dialog (fewer than 3 clicks from dashboard) and renewal history view — Narayana · 10h · W5
+  - [ ] `RT-205` Mark-as-renewed dialog (fewer than 3 clicks from dashboard) and renewal history view — Narayana · 10h · W5 · 🔄 In Progress
   - [ ] `RT-203` POST /items/{id}/renew: create new ItemCycle, keep history, reset status — Nanda · 10h · W5
   - [ ] `RT-206` Write audit entry on renewal — Nanda · 2h · W5
   - [ ] `RT-207` Unit tests: renewal workflow — Nanda · 4h · W5
@@ -405,8 +409,8 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 
 #### EP-06 Documents (PRD Epic 3)
 
-- ⬜ **US-13: Upload documents to an item** (RT-230) — Nanda · 8 SP
-  - [ ] `RT-234` Drag-and-drop uploader with progress and error states — Narayana · 8h · W5
+- 🔄 **US-13: Upload documents to an item** (RT-230) — Nanda · 8 SP
+  - [x] `RT-234` Drag-and-drop uploader with progress and error states — Narayana · 8h · W5 · ✅ Done 2026-12-15
   - [ ] `RT-235` File upload abuse tests (renamed extensions, oversized, polyglot, path traversal) — Vishnu · 8h · W5
   - [ ] `RT-237` API tests (positive, negative, authorization): document upload — Vishnu · 4h · W5
   - [ ] `RT-231` Document model and POST /items/{id}/documents (multi-file) — Nanda · 8h · W5

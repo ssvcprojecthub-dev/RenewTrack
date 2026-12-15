@@ -8,6 +8,7 @@ import { DashboardPage } from "@/features/dashboard/DashboardPage";
 import { ItemsListPage } from "@/features/items/ItemsListPage";
 import { ItemDetailPage } from "@/features/items/ItemDetailPage";
 import { ItemFormPage } from "@/features/items/ItemFormPage";
+import { RenewItemPage } from "@/features/items/RenewItemPage";
 import { CalendarPage } from "@/features/calendar/CalendarPage";
 import { NotificationsPage } from "@/features/notifications/NotificationsPage";
 import { TeamPage } from "@/features/team/TeamPage";
@@ -35,6 +36,7 @@ export const router = createBrowserRouter([
       { path: "/items/new", element: <ItemFormPage /> },
       { path: "/items/:itemId", element: <ItemDetailPage /> },
       { path: "/items/:itemId/edit", element: <ItemFormPage /> },
+      { path: "/items/:itemId/renew", element: <RenewItemPage /> },
       { path: "/calendar", element: <CalendarPage /> },
       { path: "/notifications", element: <NotificationsPage /> },
       { path: "/team", element: <TeamPage /> },

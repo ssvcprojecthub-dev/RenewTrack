@@ -1,12 +1,12 @@
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "@/features/auth/AuthProvider";
 import { devDataset } from "@/features/auth/devSession";
 
-import { fetchItems } from "./fetchItems";
-import type { ItemListQuery, ItemPage, ItemStatus } from "./types";
+import { fetchItem, fetchItems, renewItem } from "./fetchItems";
+import type { ItemListQuery, ItemPage, ItemStatus, RenewBody } from "./types";
 
-function useDataset() {
+export function useDataset() {
   return devDataset(useAuth().token);
 }
 
@@ -33,5 +33,26 @@ export function useStatusCounts(statuses: readonly ItemStatus[], locationId?: st
         select: (page: ItemPage) => page.meta.total,
       };
     }),
+  });
+}
+
+export function useItem(id: string) {
+  const dataset = useDataset();
+  return useQuery({
+    queryKey: ["items", "detail", dataset, id],
+    queryFn: () => fetchItem(id, dataset),
+  });
+}
+
+/** Renew an item; on success every items query (lists, counts, detail) refetches. */
+export function useRenewItem(id: string) {
+  const dataset = useDataset();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: RenewBody) => renewItem(id, body, dataset),
+    onSuccess: (item) => {
+      client.setQueryData(["items", "detail", dataset, id], item);
+      return client.invalidateQueries({ queryKey: ["items"] });
+    },
   });
 }

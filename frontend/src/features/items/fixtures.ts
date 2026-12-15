@@ -1,12 +1,13 @@
 /**
- * DEV ONLY: typed sample data shaped exactly like GET /api/v1/items (Page[ItemOut]).
+ * DEV ONLY: typed sample data shaped exactly like the items API (ItemOut, Page[ItemOut]).
  * Used while the backend endpoints and auth are not implemented. See devSession.ts.
  */
-import { addDays, format } from "date-fns";
+import { addDays, differenceInCalendarDays, format, parseISO, startOfDay } from "date-fns";
 
+import { ApiRequestError } from "@/api/errors";
 import type { DevDataset } from "@/features/auth/devSession";
 
-import type { Item, ItemListQuery, ItemPage, ItemStatus } from "./types";
+import type { CycleType, Item, ItemListQuery, ItemPage, ItemStatus, RenewBody } from "./types";
 
 const LOCATION_MAIN = "4b0f6a52-1c3e-4f0a-9a51-0d6f1b8e2a01";
 const LOCATION_BRANCH = "4b0f6a52-1c3e-4f0a-9a51-0d6f1b8e2a02";
@@ -23,47 +24,100 @@ function statusFor(days: number, archived: boolean): ItemStatus {
   return "healthy";
 }
 
-const SAMPLE: ReadonlyArray<[title: string, days: number, location: string, archived?: boolean]> = [
-  ["Fire Safety Certificate", -12, LOCATION_MAIN],
-  ["Pharmacy Licence", -3, LOCATION_BRANCH],
-  ["Biomedical Waste Authorisation", 0, LOCATION_MAIN],
-  ["Lift Inspection Certificate", 2, LOCATION_BRANCH],
-  ["Professional Indemnity Insurance", 6, LOCATION_MAIN],
-  ["Trade Licence", 12, LOCATION_MAIN],
-  ["X-Ray Equipment Registration", 25, LOCATION_BRANCH],
-  ["Pollution Control Consent", 45, LOCATION_MAIN],
-  ["Generator Maintenance Contract", 80, LOCATION_BRANCH],
-  ["Clinical Establishment Registration", 120, LOCATION_MAIN],
-  ["Signage Permit", 200, LOCATION_BRANCH],
-  ["Water Quality Certificate", 300, LOCATION_MAIN],
-  ["Old Lease Agreement", -40, LOCATION_MAIN, true],
+type Sample = {
+  title: string;
+  days: number;
+  location: string;
+  cycle?: CycleType;
+  authority?: string;
+  reference?: string;
+  tags?: string[];
+  archived?: boolean;
+};
+
+const SAMPLE: readonly Sample[] = [
+  {
+    title: "Fire Safety Certificate",
+    days: -12,
+    location: LOCATION_MAIN,
+    authority: "City Fire Department",
+    reference: "FSC/2025/0042",
+    tags: ["safety"],
+  },
+  {
+    title: "Pharmacy Licence",
+    days: -3,
+    location: LOCATION_BRANCH,
+    authority: "State Drugs Control",
+    reference: "PL-20-118734",
+  },
+  {
+    title: "Biomedical Waste Authorisation",
+    days: 0,
+    location: LOCATION_MAIN,
+    authority: "Pollution Control Board",
+  },
+  { title: "Lift Inspection Certificate", days: 2, location: LOCATION_BRANCH, cycle: "quarterly" },
+  {
+    title: "Professional Indemnity Insurance",
+    days: 6,
+    location: LOCATION_MAIN,
+    reference: "POL-9981-PI",
+    tags: ["insurance"],
+  },
+  { title: "Trade Licence", days: 12, location: LOCATION_MAIN, authority: "Municipal Corporation" },
+  { title: "X-Ray Equipment Registration", days: 25, location: LOCATION_BRANCH, cycle: "none" },
+  { title: "Pollution Control Consent", days: 45, location: LOCATION_MAIN },
+  {
+    title: "Generator Maintenance Contract",
+    days: 80,
+    location: LOCATION_BRANCH,
+    cycle: "monthly",
+  },
+  { title: "Clinical Establishment Registration", days: 120, location: LOCATION_MAIN },
+  { title: "Signage Permit", days: 200, location: LOCATION_BRANCH },
+  { title: "Water Quality Certificate", days: 300, location: LOCATION_MAIN },
+  { title: "Old Lease Agreement", days: -40, location: LOCATION_MAIN, archived: true },
 ];
 
+const fixtureId = (i: number) => `0f9a0000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`;
+
+/** Expiry dates changed by fixture renewals in this browser session, by item id. */
+const renewed = new Map<string, string>();
+
 function buildItems(): Item[] {
-  const today = new Date();
-  return SAMPLE.map(([title, days, location, archived = false], i) => ({
-    id: `0f9a0000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`,
-    title,
-    location_id: location,
-    category_id: CATEGORY,
-    responsible_user_id: OWNER,
-    expiry_date: format(addDays(today, days), "yyyy-MM-dd"),
-    cycle_type: "yearly",
-    status: statusFor(days, archived),
-    days_until_expiry: days,
-    issuing_authority: null,
-    reference_number: null,
-    tags: [],
-    archived,
-  }));
+  const today = startOfDay(new Date());
+  return SAMPLE.map((s, i) => {
+    const id = fixtureId(i);
+    const expiry = renewed.get(id) ?? format(addDays(today, s.days), "yyyy-MM-dd");
+    const days = differenceInCalendarDays(parseISO(expiry), today);
+    const archived = s.archived ?? false;
+    return {
+      id,
+      title: s.title,
+      location_id: s.location,
+      category_id: CATEGORY,
+      responsible_user_id: OWNER,
+      expiry_date: expiry,
+      cycle_type: s.cycle ?? "yearly",
+      status: statusFor(days, archived),
+      days_until_expiry: days,
+      issuing_authority: s.authority ?? null,
+      reference_number: s.reference ?? null,
+      tags: s.tags ?? [],
+      archived,
+    };
+  });
 }
+
+const delay = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms)); // visible loading
 
 /** Applies the same filters and paging as GET /items so screens behave as they will live. */
 export async function listFixtureItems(
   dataset: DevDataset,
   query: ItemListQuery = {},
 ): Promise<ItemPage> {
-  await new Promise((resolve) => setTimeout(resolve, 250)); // make loading states visible
+  await delay();
   const page = query.page ?? 1;
   const pageSize = query.page_size ?? 25;
   const needle = query.q?.toLowerCase();
@@ -84,4 +138,37 @@ export async function listFixtureItems(
     data: matches.slice((page - 1) * pageSize, page * pageSize),
     meta: { page, page_size: pageSize, total: matches.length },
   };
+}
+
+function notFound(): ApiRequestError {
+  return new ApiRequestError("Item not found", 404, "NOT_FOUND", "dev-fixture");
+}
+
+/** GET /items/{id}. */
+export async function getFixtureItem(dataset: DevDataset, id: string): Promise<Item> {
+  await delay();
+  const item = dataset === "empty" ? undefined : buildItems().find((i) => i.id === id);
+  if (!item) throw notFound();
+  return item;
+}
+
+/** POST /items/{id}/renew: same validation as the API (05-domain-rules §3, RenewRequest). */
+export async function renewFixtureItem(
+  dataset: DevDataset,
+  id: string,
+  body: RenewBody,
+): Promise<Item> {
+  await delay(400);
+  const item = dataset === "empty" ? undefined : buildItems().find((i) => i.id === id);
+  if (!item) throw notFound();
+  if (body.new_expiry_date <= item.expiry_date) {
+    throw new ApiRequestError(
+      "The new expiry date must be after the current expiry date.",
+      422,
+      "VALIDATION_ERROR",
+      "dev-fixture",
+    );
+  }
+  renewed.set(id, body.new_expiry_date);
+  return buildItems().find((i) => i.id === id)!;
 }
