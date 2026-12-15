@@ -6912,10 +6912,10 @@
     252
    ],
    "seq": 25,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-15",
+   "completed_on": "2026-12-15",
+   "completed_by": "Narayana",
    "pr": null,
    "notes": null
   },
@@ -6940,10 +6940,10 @@
     252
    ],
    "seq": 26,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-15",
+   "completed_on": "2026-12-15",
+   "completed_by": "Narayana",
    "pr": null,
    "notes": null
   },
@@ -11157,6 +11157,34 @@
    "from": "To Do",
    "to": "In Progress",
    "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-15",
+   "id": 254,
+   "from": "To Do",
+   "to": "In Progress",
+   "by": "Narayana"
+  },
+  {
+   "date": "2026-12-15",
+   "id": 255,
+   "from": "To Do",
+   "to": "In Progress",
+   "by": "Narayana"
+  },
+  {
+   "date": "2026-12-15",
+   "id": 254,
+   "from": "In Progress",
+   "to": "Done",
+   "by": "Narayana"
+  },
+  {
+   "date": "2026-12-15",
+   "id": 255,
+   "from": "In Progress",
+   "to": "Done",
+   "by": "Narayana"
   }
  ]
 }

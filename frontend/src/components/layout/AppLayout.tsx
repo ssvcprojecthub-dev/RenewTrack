@@ -1,5 +1,7 @@
 import { NavLink, Outlet } from "react-router-dom";
 
+import { useAuth } from "@/features/auth/AuthProvider";
+
 const NAV = [
   ["/dashboard", "Dashboard"],
   ["/items", "Items"],
@@ -13,6 +15,7 @@ const NAV = [
 ] as const;
 
 export function AppLayout() {
+  const { role, signOut } = useAuth();
   return (
     <div className="min-h-screen md:flex">
       <a href="#main" className="sr-only focus:not-sr-only">
@@ -32,6 +35,12 @@ export function AppLayout() {
             </li>
           ))}
         </ul>
+        <div className="mt-6 text-sm">
+          {role && <p className="text-gray-600">Signed in as {role}</p>}
+          <button type="button" onClick={signOut} className="mt-1 underline">
+            Sign out
+          </button>
+        </div>
       </nav>
       <main id="main" className="flex-1 p-6">
         <Outlet />

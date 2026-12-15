@@ -18,7 +18,8 @@ const auth: Middleware = {
   },
 };
 
-export const api = createClient<paths>({ baseUrl: "/api/v1", credentials: "include" });
+// Generated paths already start with /api/v1, so the base URL is the site root.
+export const api = createClient<paths>({ baseUrl: "", credentials: "include" });
 api.use(auth);
 
 export type ApiError = {
