@@ -35,8 +35,12 @@ jobs:
         with: { python-version: "3.11", cache: pip, cache-dependency-path: backend/requirements-dev.txt }
       - run: pip install -r requirements-dev.txt && pip install --no-deps -e .
       - name: Lock files match pyproject.toml
+        # Start from the committed pins: pip-compile keeps an existing output file's pins and
+        # only changes what pyproject.toml forces. Compiling from scratch would pick up every
+        # new upstream release and fail unrelated PRs whenever a dependency publishes.
         run: |
           pip install -q pip-tools
+          cp requirements.txt /tmp/req.txt && cp requirements-dev.txt /tmp/req-dev.txt
           pip-compile -q --strip-extras --no-emit-index-url -o /tmp/req.txt pyproject.toml
           pip-compile -q --strip-extras --no-emit-index-url --extra=dev -o /tmp/req-dev.txt pyproject.toml
           diff <(grep -v '^#' requirements.txt) <(grep -v '^#' /tmp/req.txt)             && diff <(grep -v '^#' requirements-dev.txt) <(grep -v '^#' /tmp/req-dev.txt)             || { echo "::error::requirements*.txt are stale. Run 'make lock' and commit."; exit 1; }
