@@ -68,7 +68,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-13: Upload documents to an item** (RT-230) | Nanda | Sprint 2 (Wk 5-6) | 8 | 0 / 8 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-14: View and download documents** (RT-239) | Nanda | Sprint 2 (Wk 5-6) | 5 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-15: Delete a document** (RT-246) | Nanda | Sprint 2 (Wk 5-6) | 2 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
-| **US-16: Dashboard with status counts per location** (RT-251) | Afisha | Sprint 2 (Wk 5-6) | 8 | 2 / 7 | `███░░░░░░░` 29% | 🔄 In Progress |  |  |
+| **US-16: Dashboard with status counts per location** (RT-251) | Afisha | Sprint 2 (Wk 5-6) | 8 | 2 / 7 | `███░░░░░░░` 29% | 🔄 In Progress |  | [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6) |
 | **US-17: Search and filter item list** (RT-259) | Afisha | Sprint 1 (Wk 3-4) | 8 | 0 / 7 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-18: Month calendar view** (RT-267) | Afisha | Sprint 2 (Wk 5-6) | 5 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-19: Export filtered list to CSV** (RT-273) | Nanda | Sprint 2 (Wk 5-6) | 3 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -118,6 +118,8 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-15 | RT-255 Click-through links to filtered item list | Done → **Done** | SamppurnaTH | [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6)  |
+| 2026-12-15 | RT-254 Dashboard UI with count cards and items needing action this week | Done → **Done** | SamppurnaTH | [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6)  |
 | 2026-12-15 | RT-255 Click-through links to filtered item list | In Progress → **Done** | Narayana |   |
 | 2026-12-15 | RT-254 Dashboard UI with count cards and items needing action this week | In Progress → **Done** | Narayana |   |
 | 2026-12-15 | RT-255 Click-through links to filtered item list | To Do → **In Progress** | Narayana |   |
@@ -432,8 +434,8 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
   - [ ] `RT-253` Configurable status thresholds at organization level — Afisha · 4h · W5
   - [ ] `RT-256` Unit tests: dashboard counts — Afisha · 4h · W5
   - [ ] `RT-258` Playwright e2e test automation (dev writes, QA reviews): dashboard counts — Afisha · 4h · W5
-  - [x] `RT-254` Dashboard UI with count cards and items needing action this week — Narayana · 12h · W5 · ✅ Done 2026-12-15
-  - [x] `RT-255` Click-through links to filtered item list — Narayana · 3h · W5 · ✅ Done 2026-12-15
+  - [x] `RT-254` Dashboard UI with count cards and items needing action this week — Narayana · 12h · W5 · ✅ Done 2026-12-15 · [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6)
+  - [x] `RT-255` Click-through links to filtered item list — Narayana · 3h · W5 · ✅ Done 2026-12-15 · [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6)
   - [ ] `RT-257` API tests (positive, negative, authorization): dashboard counts — Vishnu · 4h · W5
 - ⬜ **US-18: Month calendar view** (RT-267) — Afisha · 5 SP
   - [ ] `RT-268` Calendar endpoint (items by month with location time zone) — Afisha · 5h · W6

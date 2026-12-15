@@ -6915,8 +6915,8 @@
    "status": "Done",
    "started_on": "2026-12-15",
    "completed_on": "2026-12-15",
-   "completed_by": "Narayana",
-   "pr": null,
+   "completed_by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6",
    "notes": null
   },
   {
@@ -6943,8 +6943,8 @@
    "status": "Done",
    "started_on": "2026-12-15",
    "completed_on": "2026-12-15",
-   "completed_by": "Narayana",
-   "pr": null,
+   "completed_by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6",
    "notes": null
   },
   {
@@ -11185,6 +11185,22 @@
    "from": "In Progress",
    "to": "Done",
    "by": "Narayana"
+  },
+  {
+   "date": "2026-12-15",
+   "id": 254,
+   "from": "Done",
+   "to": "Done",
+   "by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6"
+  },
+  {
+   "date": "2026-12-15",
+   "id": 255,
+   "from": "Done",
+   "to": "Done",
+   "by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6"
   }
  ]
 }
