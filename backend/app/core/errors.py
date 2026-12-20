@@ -6,6 +6,7 @@ from enum import StrEnum
 from typing import Any
 
 from fastapi import FastAPI, Request, status
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -103,6 +104,11 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def _validation(request: Request, exc: RequestValidationError) -> JSONResponse:
         return JSONResponse(
-            _envelope(request, ErrorCode.VALIDATION_ERROR, "Invalid request", exc.errors()),
+            _envelope(
+                request,
+                ErrorCode.VALIDATION_ERROR,
+                "Invalid request",
+                jsonable_encoder(exc.errors()),
+            ),
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
         )

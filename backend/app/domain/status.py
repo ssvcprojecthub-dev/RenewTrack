@@ -6,6 +6,7 @@ current date in the *location's* time zone (see ``app.core.clock``).
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
@@ -66,3 +67,60 @@ def compute_status(
     if days <= thresholds.expiring_90:
         return ItemStatus.EXPIRING_90
     return ItemStatus.HEALTHY
+
+
+@dataclass(frozen=True, slots=True)
+class StatusCounts:
+    """Aggregated counts across all compliance status buckets."""
+
+    expired: int = 0
+    expiring_7: int = 0
+    expiring_30: int = 0
+    expiring_90: int = 0
+    healthy: int = 0
+    archived: int = 0
+
+    @property
+    def total_active(self) -> int:
+        return self.expired + self.expiring_7 + self.expiring_30 + self.expiring_90 + self.healthy
+
+    def __add__(self, other: StatusCounts) -> StatusCounts:
+        return StatusCounts(
+            expired=self.expired + other.expired,
+            expiring_7=self.expiring_7 + other.expiring_7,
+            expiring_30=self.expiring_30 + other.expiring_30,
+            expiring_90=self.expiring_90 + other.expiring_90,
+            healthy=self.healthy + other.healthy,
+            archived=self.archived + other.archived,
+        )
+
+
+def parse_status_thresholds(raw: Mapping[str, int] | None) -> StatusThresholds:
+    """Build validated StatusThresholds from an organization's stored JSON mapping."""
+    if not raw:
+        return DEFAULT_THRESHOLDS
+    return StatusThresholds(
+        expiring_7=int(raw.get("expiring_7", DEFAULT_THRESHOLDS.expiring_7)),
+        expiring_30=int(raw.get("expiring_30", DEFAULT_THRESHOLDS.expiring_30)),
+        expiring_90=int(raw.get("expiring_90", DEFAULT_THRESHOLDS.expiring_90)),
+    )
+
+
+def count_item_statuses(
+    items: Iterable[tuple[date, date, bool]],
+    *,
+    thresholds: StatusThresholds = DEFAULT_THRESHOLDS,
+) -> StatusCounts:
+    """Tally (expiry_date, today_local, archived) entries into StatusCounts."""
+    buckets: dict[ItemStatus, int] = dict.fromkeys(ItemStatus, 0)
+    for expiry_date, today_local, archived in items:
+        bucket = compute_status(expiry_date, today_local, archived=archived, thresholds=thresholds)
+        buckets[bucket] += 1
+    return StatusCounts(
+        expired=buckets[ItemStatus.EXPIRED],
+        expiring_7=buckets[ItemStatus.EXPIRING_7],
+        expiring_30=buckets[ItemStatus.EXPIRING_30],
+        expiring_90=buckets[ItemStatus.EXPIRING_90],
+        healthy=buckets[ItemStatus.HEALTHY],
+        archived=buckets[ItemStatus.ARCHIVED],
+    )

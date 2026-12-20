@@ -476,13 +476,30 @@ export interface paths {
       cookie?: never;
     };
     /** Status counts per location (US-16) */
-    get: operations["get_dashboard_0_api_v1_dashboard_summary_get"];
+    get: operations["get_dashboard_summary_api_v1_dashboard_summary_get"];
     put?: never;
     post?: never;
     delete?: never;
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  "/api/v1/dashboard/thresholds": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update organization status thresholds (US-16) */
+    patch: operations["update_status_thresholds_api_v1_dashboard_thresholds_patch"];
     trace?: never;
   };
   "/api/v1/calendar": {
@@ -597,6 +614,15 @@ export interface components {
      * @enum {string}
      */
     CycleType: "none" | "monthly" | "quarterly" | "yearly" | "custom";
+    /** DashboardSummaryOut */
+    DashboardSummaryOut: {
+      totals: components["schemas"]["StatusCountsOut"];
+      /** Total Active */
+      total_active: number;
+      thresholds: components["schemas"]["StatusThresholdsOut"];
+      /** Locations */
+      locations: components["schemas"]["LocationSummaryOut"][];
+    };
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -699,6 +725,21 @@ export interface components {
      * @enum {string}
      */
     ItemStatus: "expired" | "expiring_7" | "expiring_30" | "expiring_90" | "healthy" | "archived";
+    /** LocationSummaryOut */
+    LocationSummaryOut: {
+      /**
+       * Location Id
+       * Format: uuid
+       */
+      location_id: string;
+      /** Location Name */
+      location_name: string;
+      /** Timezone */
+      timezone: string;
+      counts: components["schemas"]["StatusCountsOut"];
+      /** Total Active */
+      total_active: number;
+    };
     /** PageMeta */
     PageMeta: {
       /** Page */
@@ -726,6 +767,60 @@ export interface components {
       new_expiry_date: string;
       /** Issue Date */
       issue_date?: string | null;
+    };
+    /** StatusCountsOut */
+    StatusCountsOut: {
+      /**
+       * Expired
+       * @default 0
+       */
+      expired: number;
+      /**
+       * Expiring 7
+       * @default 0
+       */
+      expiring_7: number;
+      /**
+       * Expiring 30
+       * @default 0
+       */
+      expiring_30: number;
+      /**
+       * Expiring 90
+       * @default 0
+       */
+      expiring_90: number;
+      /**
+       * Healthy
+       * @default 0
+       */
+      healthy: number;
+      /**
+       * Archived
+       * @default 0
+       */
+      archived: number;
+    };
+    /** StatusThresholdsOut */
+    StatusThresholdsOut: {
+      /** Expiring 7 */
+      expiring_7: number;
+      /** Expiring 30 */
+      expiring_30: number;
+      /** Expiring 90 */
+      expiring_90: number;
+    };
+    /**
+     * StatusThresholdsUpdate
+     * @description Organization-configurable status threshold boundaries (RT-253).
+     */
+    StatusThresholdsUpdate: {
+      /** Expiring 7 */
+      expiring_7: number;
+      /** Expiring 30 */
+      expiring_30: number;
+      /** Expiring 90 */
+      expiring_90: number;
     };
     /** ValidationError */
     ValidationError: {
@@ -1452,9 +1547,11 @@ export interface operations {
       };
     };
   };
-  get_dashboard_0_api_v1_dashboard_summary_get: {
+  get_dashboard_summary_api_v1_dashboard_summary_get: {
     parameters: {
-      query?: never;
+      query?: {
+        location_id?: string | null;
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -1462,12 +1559,54 @@ export interface operations {
     requestBody?: never;
     responses: {
       /** @description Successful Response */
-      501: {
+      200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": unknown;
+          "application/json": components["schemas"]["DashboardSummaryOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_status_thresholds_api_v1_dashboard_thresholds_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StatusThresholdsUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StatusThresholdsOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

@@ -49,6 +49,20 @@ class ItemRepository(TenantRepository[ComplianceItem]):
     def active_count(self) -> int:
         return self.count(ComplianceItem.archived_at.is_(None))
 
+    def list_for_summary(
+        self,
+        *,
+        location_ids: frozenset[UUID] | None = None,
+        restrict_to_locations: bool = False,
+        location_id: UUID | None = None,
+    ) -> list[ComplianceItem]:
+        stmt = self.query()
+        if restrict_to_locations:
+            stmt = stmt.where(ComplianceItem.location_id.in_(location_ids or frozenset()))
+        if location_id is not None:
+            stmt = stmt.where(ComplianceItem.location_id == location_id)
+        return list(self.session.scalars(stmt).all())
+
 
 class CycleRepository(TenantRepository[ItemCycle]):
     model = ItemCycle
