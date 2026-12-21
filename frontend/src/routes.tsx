@@ -4,6 +4,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { RequireAuth } from "@/features/auth/RequireAuth";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { RegisterPage } from "@/features/auth/RegisterPage";
+import { ResetPasswordPage } from "@/features/auth/ResetPasswordPage";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
 import { ItemsListPage } from "@/features/items/ItemsListPage";
 import { ItemDetailPage } from "@/features/items/ItemDetailPage";
@@ -21,6 +22,7 @@ import { OnboardingPage } from "@/features/onboarding/OnboardingPage";
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
   { path: "/register", element: <RegisterPage /> },
+  { path: "/reset-password", element: <ResetPasswordPage /> },
   {
     element: (
       <RequireAuth>

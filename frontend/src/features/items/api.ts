@@ -23,7 +23,8 @@ export function useItems(query: ItemListQuery) {
 export function useDashboardSummary(locationId?: string) {
   const dataset = useDataset();
   return useQuery({
-    queryKey: ["dashboard", "summary", dataset, locationId ?? null],
+    // Under "items" so every item change that invalidates ["items"] refreshes the dashboard too.
+    queryKey: ["items", "summary", dataset, locationId ?? null],
     queryFn: () => fetchDashboardSummary(locationId, dataset),
   });
 }

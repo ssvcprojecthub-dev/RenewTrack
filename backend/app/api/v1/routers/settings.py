@@ -1,25 +1,35 @@
-"""Settings endpoints. TODO(sprint): implement — see docs/architecture/03-api-design.md."""
+"""Reminder settings endpoints (US-20)."""
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
+
+from app.api.deps import Ctx, require_permission
+from app.domain.permissions import Permission
+from app.schemas.workspace import ReminderRuleOut, ReminderRuleUpdate
+from app.services.context import RequestContext
+from app.services.workspace import SettingsService
 
 router = APIRouter(prefix="/settings", tags=["settings"])
+
+CanManageOrg = Annotated[RequestContext, Depends(require_permission(Permission.ORG_MANAGE))]
 
 
 @router.get(
     "/reminders",
+    response_model=ReminderRuleOut,
     summary="Get reminder defaults (US-20)",
-    status_code=status.HTTP_501_NOT_IMPLEMENTED,
 )
-def get_settings_0() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-20 not implemented yet")
+def get_reminder_defaults(ctx: Ctx) -> ReminderRuleOut:
+    return SettingsService(ctx).get_reminder_defaults()
 
 
 @router.patch(
     "/reminders",
+    response_model=ReminderRuleOut,
     summary="Update reminder defaults (US-20)",
-    status_code=status.HTTP_501_NOT_IMPLEMENTED,
 )
-def patch_settings_1() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-20 not implemented yet")
+def update_reminder_defaults(ctx: CanManageOrg, body: ReminderRuleUpdate) -> ReminderRuleOut:
+    return SettingsService(ctx).update_reminder_defaults(body)

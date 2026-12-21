@@ -3935,11 +3935,11 @@
     139
    ],
    "seq": 13,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
-   "pr": null,
+   "status": "Done",
+   "started_on": "2026-12-21",
+   "completed_on": "2026-12-21",
+   "completed_by": "vishnu0218",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9",
    "notes": null
   },
   {
@@ -3963,11 +3963,11 @@
     148
    ],
    "seq": 14,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
-   "pr": null,
+   "status": "Done",
+   "started_on": "2026-12-21",
+   "completed_on": "2026-12-21",
+   "completed_by": "vishnu0218",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9",
    "notes": null
   },
   {
@@ -3991,11 +3991,11 @@
     148
    ],
    "seq": 15,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
-   "pr": null,
+   "status": "Done",
+   "started_on": "2026-12-21",
+   "completed_on": "2026-12-21",
+   "completed_by": "vishnu0218",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9",
    "notes": null
   },
   {
@@ -4019,11 +4019,11 @@
     148
    ],
    "seq": 10,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
-   "pr": null,
+   "status": "Done",
+   "started_on": "2026-12-21",
+   "completed_on": "2026-12-21",
+   "completed_by": "vishnu0218",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9",
    "notes": null
   },
   {
@@ -6857,7 +6857,7 @@
    ],
    "seq": 14,
    "status": "In Progress",
-   "started_on": "2026-12-20",
+   "started_on": "2026-12-21",
    "completed_on": null,
    "completed_by": null,
    "pr": null,
@@ -6885,7 +6885,7 @@
    ],
    "seq": 15,
    "status": "In Progress",
-   "started_on": "2026-12-20",
+   "started_on": "2026-12-21",
    "completed_on": null,
    "completed_by": null,
    "pr": null,
@@ -6969,7 +6969,7 @@
    ],
    "seq": 16,
    "status": "In Progress",
-   "started_on": "2026-12-20",
+   "started_on": "2026-12-21",
    "completed_on": null,
    "completed_by": null,
    "pr": null,
@@ -6997,7 +6997,7 @@
    ],
    "seq": 32,
    "status": "In Progress",
-   "started_on": "2026-12-20",
+   "started_on": "2026-12-21",
    "completed_on": null,
    "completed_by": null,
    "pr": null,
@@ -9610,10 +9610,10 @@
     341
    ],
    "seq": 40,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-21",
+   "completed_on": "2026-12-21",
+   "completed_by": "Venu Thota",
    "pr": null,
    "notes": null
   },
@@ -11203,28 +11203,67 @@
    "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6"
   },
   {
-   "date": "2026-12-20",
+   "date": "2026-12-21",
+   "id": 350,
+   "from": "To Do",
+   "to": "Done",
+   "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-21",
+   "id": 148,
+   "from": "To Do",
+   "to": "Done",
+   "by": "vishnu0218",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9"
+  },
+  {
+   "date": "2026-12-21",
+   "id": 149,
+   "from": "To Do",
+   "to": "Done",
+   "by": "vishnu0218",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9"
+  },
+  {
+   "date": "2026-12-21",
+   "id": 150,
+   "from": "To Do",
+   "to": "Done",
+   "by": "vishnu0218",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9"
+  },
+  {
+   "date": "2026-12-21",
+   "id": 151,
+   "from": "To Do",
+   "to": "Done",
+   "by": "vishnu0218",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9"
+  },
+  {
+   "date": "2026-12-21",
    "id": 252,
    "from": "To Do",
    "to": "In Progress",
    "by": "Surya"
   },
   {
-   "date": "2026-12-20",
+   "date": "2026-12-21",
    "id": 253,
    "from": "To Do",
    "to": "In Progress",
    "by": "Surya"
   },
   {
-   "date": "2026-12-20",
+   "date": "2026-12-21",
    "id": 256,
    "from": "To Do",
    "to": "In Progress",
    "by": "Surya"
   },
   {
-   "date": "2026-12-20",
+   "date": "2026-12-21",
    "id": 257,
    "from": "To Do",
    "to": "In Progress",

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from uuid import UUID
+
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 from app.schemas.common import Schema
@@ -35,10 +37,20 @@ class LoginRequest(Schema):
     password: str = Field(max_length=128)
 
 
+class AuthUserResponse(BaseModel):
+    id: UUID
+    email: str
+    name: str
+    role: str
+    organization_id: UUID
+
+
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"  # noqa: S105
     expires_in: int
+    role: str | None = None
+    user: AuthUserResponse | None = None
 
 
 class PasswordResetRequest(Schema):
