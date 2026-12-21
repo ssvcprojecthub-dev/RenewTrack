@@ -29,8 +29,9 @@ is the security checklist QA signs off against before release.
 ## 3. Authorisation — RBAC matrix (PRD §8.3)
 
 Implemented once in `backend/app/domain/permissions.py` and used by the
-`require_permission()` FastAPI dependency. Frontend reads the same matrix from
-`GET /org/me` to hide buttons, **but hiding is never the control.**
+`require_permission()` FastAPI dependency. The frontend keeps a copy in
+`frontend/src/features/auth/permissions.ts` (sidebar, page guards, buttons) and takes the
+current role from `GET /org/me`, **but hiding is never the control.**
 
 | Permission | Owner | Admin | Manager | Staff | Viewer |
 |-----------|:----:|:----:|:----:|:----:|:----:|

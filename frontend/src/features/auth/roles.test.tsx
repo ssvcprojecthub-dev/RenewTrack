@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -8,6 +9,7 @@ import { renderPage } from "@/test/render";
 import { useAuth, type Role } from "./AuthProvider";
 import { fetchMe, type Me } from "./fetchMe";
 import { can, canOnItem, PAGE_NEEDS, type GuardedPath } from "./permissions";
+import { RequireAuth } from "./RequireAuth";
 import { RequirePermission } from "./RequirePermission";
 
 vi.mock("./fetchMe", () => ({ fetchMe: vi.fn() }));
@@ -90,6 +92,19 @@ describe("canOnItem", () => {
 });
 
 describe("signing out", () => {
+  it("does not send the next user to the previous user's page", async () => {
+    vi.mocked(fetchMe).mockResolvedValue(me("owner"));
+    const Login = () => <p>from: {JSON.stringify(useLocation().state)}</p>;
+    renderPage(
+      <RequireAuth>
+        <AppLayout />
+      </RequireAuth>,
+      { path: "/settings", routes: [{ path: "/login", element: <Login /> }] },
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    expect(await screen.findByText("from: null")).toBeInTheDocument();
+  });
+
   it("forgets the previous user's data", () => {
     let cached: unknown = "not read";
     function Probe() {

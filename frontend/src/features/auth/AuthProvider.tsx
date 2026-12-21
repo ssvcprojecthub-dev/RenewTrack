@@ -4,7 +4,12 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from "re
 import { setAccessToken } from "@/api/client";
 
 export type Role = "owner" | "admin" | "manager" | "staff" | "viewer";
-export type AuthState = { token: string | null; role: Role | null };
+export type AuthState = {
+  token: string | null;
+  role: Role | null;
+  /** The user chose to sign out, so the next sign-in starts at the dashboard. */
+  signedOut?: boolean;
+};
 type AuthCtx = AuthState & {
   signIn: (token: string, role: Role) => void;
   signOut: () => void;
@@ -38,7 +43,7 @@ export function AuthProvider({
       signOut: () => {
         queryClient.clear();
         setAccessToken(null);
-        setState({ token: null, role: null });
+        setState({ token: null, role: null, signedOut: true });
       },
       updateRole: (role) => setState((s) => ({ ...s, role })),
     }),

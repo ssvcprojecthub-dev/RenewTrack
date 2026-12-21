@@ -19,7 +19,7 @@ PAGES = [
     ("GET", "/notifications", None, ALL),
     ("GET", "/org/invites", None, ADMINS),
     ("GET", "/audit", None, ADMINS),
-    ("GET", "/export", None, ADMINS | {"manager"}),
+    ("GET", "/items/export", None, ADMINS | {"manager"}),
     ("POST", "/items", {}, ALL - {"viewer"}),
     ("PATCH", "/org", {}, {"owner"}),
     ("PATCH", "/settings/reminders", {}, {"owner"}),

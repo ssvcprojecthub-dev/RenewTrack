@@ -23,7 +23,7 @@ export function NoAccess() {
         You don&apos;t have access to this page
       </h1>
       <p className="mt-1 text-slate-600">
-        Your role doesn&apos;t include it. Ask an owner or admin if you need it.
+        Your role doesn&apos;t include it. Ask your organization&apos;s owner if you need it.
       </p>
       <Link
         to="/dashboard"
