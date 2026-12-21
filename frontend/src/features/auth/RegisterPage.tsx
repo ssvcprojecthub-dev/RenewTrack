@@ -7,6 +7,7 @@ import { Logo } from "@/components/Logo";
 
 import { authErrorMessage, registerUser } from "./api";
 import { useAuth } from "./AuthProvider";
+import { passwordMeetsPolicy } from "./passwordPolicy";
 
 type FieldErrors = {
   organizationName?: string;
@@ -16,17 +17,6 @@ type FieldErrors = {
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function passwordMeetsPolicy(password: string): boolean {
-  if (password.length < 10) return false;
-  const classes = [
-    /[a-z]/.test(password),
-    /[A-Z]/.test(password),
-    /\d/.test(password),
-    /[^A-Za-z0-9]/.test(password),
-  ].filter(Boolean).length;
-  return classes >= 3;
-}
 
 // US-01: Organization + owner registration form.
 export function RegisterPage() {

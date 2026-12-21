@@ -1,21 +1,27 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useId, useState, type FormEvent } from "react";
+import { useState } from "react";
 
 import { apiRequest, type Invite, type Member } from "@/api/workspace";
 import { PlusIcon, UsersIcon } from "@/components/icons";
 import { QueryError } from "@/components/QueryError";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { formatDate } from "@/lib/dates";
 
-const ROLES = ["admin", "manager", "staff", "viewer"] as const;
+import { grantableRoles } from "./grantableRoles";
+import { InviteDialog } from "./InviteDialog";
 
 // US-03, US-05
 export function TeamPage() {
   const qc = useQueryClient();
-  const [email, setEmail] = useState("");
-  const [role, setRole] = useState<(typeof ROLES)[number]>("staff");
+  const { role } = useAuth();
+  const [inviting, setInviting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const emailId = useId();
-  const roleId = useId();
+  const refreshInvites = () => void qc.invalidateQueries({ queryKey: ["org-invites"] });
+  const reset = () => {
+    setError(null);
+    setNotice(null);
+  };
 
   const members = useQuery({
     queryKey: ["org-members"],
@@ -27,24 +33,19 @@ export function TeamPage() {
     retry: false,
   });
 
-  const invite = useMutation({
-    mutationFn: () =>
-      apiRequest<Invite>("/api/v1/org/invites", {
-        method: "POST",
-        body: JSON.stringify({ email: email.trim(), role }),
-      }),
-    onSuccess: (inv) => {
-      setEmail("");
-      setError(null);
-      setNotice(`Invitation created for ${inv.email} (${inv.role}).`);
-      void qc.invalidateQueries({ queryKey: ["org-invites"] });
-    },
-    onError: (err) => setError(err instanceof Error ? err.message : "Could not send invite."),
-  });
-
   const revoke = useMutation({
     mutationFn: (id: string) => apiRequest<void>(`/api/v1/org/invites/${id}`, { method: "DELETE" }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["org-invites"] }),
+    onError: (err) => setError(err instanceof Error ? err.message : "Could not revoke."),
+    onSettled: refreshInvites,
+  });
+
+  const resend = useMutation({
+    mutationFn: (id: string) =>
+      apiRequest<Invite>(`/api/v1/org/invites/${id}/resend`, { method: "POST" }),
+    onSuccess: (inv) =>
+      setNotice(`New invitation sent to ${inv.email}. The old link no longer works.`),
+    onError: (err) => setError(err instanceof Error ? err.message : "Could not resend."),
+    onSettled: refreshInvites,
   });
 
   const toggleStatus = useMutation({
@@ -57,69 +58,32 @@ export function TeamPage() {
     onError: (err) => setError(err instanceof Error ? err.message : "Could not update member."),
   });
 
-  function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    setNotice(null);
-    if (!email.trim()) {
-      setError("Enter a valid email address.");
-      return;
-    }
-    invite.mutate();
-  }
+  const open = (invites.data ?? []).filter((i) => !i.revoked_at && !i.accepted_at);
 
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-5xl">
-      <p className="text-sm font-medium text-slate-500">Workspace</p>
-      <h1 id="page-title" className="mt-1 text-2xl font-semibold sm:text-[2rem] sm:leading-10">
-        Users &amp; Roles
-      </h1>
-      <p className="mt-1 text-slate-600">
-        Manage team access across Owner, Admin, Manager, Staff and Viewer roles.
-      </p>
-
-      <form
-        onSubmit={onSubmit}
-        className="mt-6 grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-[1fr_11rem_auto] sm:items-end"
-      >
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <label htmlFor={emailId} className="block text-sm font-medium text-slate-700">
-            Invite email
-          </label>
-          <input
-            id={emailId}
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="teammate@company.com"
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-600"
-          />
-        </div>
-        <div>
-          <label htmlFor={roleId} className="block text-sm font-medium text-slate-700">
-            Role
-          </label>
-          <select
-            id={roleId}
-            value={role}
-            onChange={(e) => setRole(e.target.value as (typeof ROLES)[number])}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600"
-          >
-            {ROLES.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
+          <p className="text-sm font-medium text-slate-500">Workspace</p>
+          <h1 id="page-title" className="mt-1 text-2xl font-semibold sm:text-[2rem] sm:leading-10">
+            Users &amp; Roles
+          </h1>
+          <p className="mt-1 text-slate-600">
+            Manage team access across Owner, Admin, Manager, Staff and Viewer roles.
+          </p>
         </div>
         <button
-          type="submit"
-          disabled={invite.isPending}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+          type="button"
+          onClick={() => {
+            reset();
+            setInviting(true);
+          }}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
         >
           <PlusIcon className="h-4 w-4" />
-          Invite
+          Invite someone
         </button>
-      </form>
+      </div>
 
       {error && (
         <p
@@ -193,31 +157,82 @@ export function TeamPage() {
         )}
       </div>
 
-      {invites.data && invites.data.filter((i) => !i.revoked_at && !i.accepted_at).length > 0 && (
-        <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      {invites.isError && (
+        <div className="mt-6">
+          <QueryError error={invites.error} onRetry={() => void invites.refetch()} />
+        </div>
+      )}
+      {open.length > 0 && (
+        <section
+          aria-labelledby="pending-title"
+          className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+        >
           <div className="border-b border-slate-200 px-5 py-3.5">
-            <h2 className="text-base font-semibold">Pending invitations</h2>
+            <h2 id="pending-title" className="text-base font-semibold">
+              Pending invitations
+            </h2>
           </div>
           <ul className="divide-y divide-slate-200">
-            {invites.data
-              .filter((i) => !i.revoked_at && !i.accepted_at)
-              .map((inv) => (
-                <li key={inv.id} className="flex items-center justify-between gap-3 p-4">
-                  <div>
-                    <p className="font-medium text-slate-900">{inv.email}</p>
-                    <p className="text-xs text-slate-500 capitalize">Role: {inv.role}</p>
+            {open.map((inv) => {
+              const expired = new Date(inv.expires_at) <= new Date();
+              const busy = resend.isPending || revoke.isPending;
+              return (
+                <li key={inv.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                  <div className="min-w-0">
+                    <p className="break-all font-medium text-slate-900">{inv.email}</p>
+                    <p className="text-sm text-slate-600">
+                      <span className="capitalize">{inv.role}</span>
+                      {" · "}
+                      <span className={expired ? "font-medium text-status-expired" : undefined}>
+                        {expired ? "Expired" : "Expires"} {formatDate(inv.expires_at)}
+                      </span>
+                    </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => revoke.mutate(inv.id)}
-                    className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-red-50 hover:text-status-expired"
-                  >
-                    Revoke
-                  </button>
+                  <div className="flex gap-2">
+                    {grantableRoles(role).some((r) => r === inv.role) && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        aria-label={`Resend invitation to ${inv.email}`}
+                        onClick={() => {
+                          reset();
+                          resend.mutate(inv.id);
+                        }}
+                        className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                      >
+                        Resend
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={busy}
+                      aria-label={`Revoke invitation to ${inv.email}`}
+                      onClick={() => {
+                        reset();
+                        revoke.mutate(inv.id);
+                      }}
+                      className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-red-50 hover:text-status-expired disabled:opacity-60"
+                    >
+                      Revoke
+                    </button>
+                  </div>
                 </li>
-              ))}
+              );
+            })}
           </ul>
-        </div>
+        </section>
+      )}
+
+      {inviting && (
+        <InviteDialog
+          roles={grantableRoles(role)}
+          onClose={() => setInviting(false)}
+          onInvited={(inv) => {
+            setInviting(false);
+            setNotice(`Invitation sent to ${inv.email}.`);
+            refreshInvites();
+          }}
+        />
       )}
     </section>
   );

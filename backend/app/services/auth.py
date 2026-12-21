@@ -72,7 +72,7 @@ def _check_rate_limit(key: str, *, limit: int, window_seconds: int) -> bool:
         return True
 
 
-def _issue_session(
+def issue_session(
     session: Session,
     *,
     user: User,
@@ -188,7 +188,7 @@ def register(
         changes={"role": "owner"},
         ip=ip,
     )
-    token_response, raw_refresh = _issue_session(session, user=user, membership=membership, now=now)
+    token_response, raw_refresh = issue_session(session, user=user, membership=membership, now=now)
     return AuthOutcome(token_response=token_response, refresh_token=raw_refresh)
 
 
@@ -285,7 +285,7 @@ def login(
         entity_id=user.id,
         ip=ip,
     )
-    token_response, raw_refresh = _issue_session(session, user=user, membership=membership, now=now)
+    token_response, raw_refresh = issue_session(session, user=user, membership=membership, now=now)
     return AuthOutcome(token_response=token_response, refresh_token=raw_refresh)
 
 
@@ -328,7 +328,7 @@ def refresh(
         return AuthOutcome(error=expired)
 
     row.used_at = now
-    token_response, new_refresh = _issue_session(
+    token_response, new_refresh = issue_session(
         session,
         user=user,
         membership=membership,

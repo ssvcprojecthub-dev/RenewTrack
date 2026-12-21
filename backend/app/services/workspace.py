@@ -14,8 +14,10 @@ from zoneinfo import ZoneInfoNotFoundError
 from sqlalchemy import CursorResult, delete, or_, select, update
 
 from app.core.clock import Clock, local_today, normalize_timezone, system_clock
+from app.core.config import get_settings
 from app.core.errors import AppError, ErrorCode, NotFound, PermissionDenied
 from app.core.security import generate_opaque_token
+from app.domain.invitations import InviteState, invite_state
 from app.domain.permissions import (
     MATRIX,
     Permission,
@@ -80,6 +82,7 @@ from app.schemas.workspace import (
 )
 from app.services import audit
 from app.services.context import RequestContext
+from app.services.invitations import build_invite_email, send_invite_email
 from app.services.references import (
     require_active_user,
     require_locations,
@@ -434,23 +437,16 @@ class OrgService:
         org = self.ctx.session.get(Organization, self.ctx.organization_id)
         if org is None:
             raise NotFound("Organization")
-        active_members = self.memberships.count(Membership.status == "active")
-        pending_invites = self.invites.count(
-            Invitation.accepted_at.is_(None),
-            Invitation.revoked_at.is_(None),
-        )
-        check_capacity(
-            LIMITS[Plan(org.plan)].max_users,
-            active_members + pending_invites,
-            resource="users",
-        )
-        _raw, token_hash = generate_opaque_token()
+        email = str(data.email).strip().lower()
+        self._require_not_on_team(email)
+        self._require_seat(org)
+        raw_token, token_hash = generate_opaque_token()
         invite = self.invites.add(
-            email=str(data.email).strip().lower(),
+            email=email,
             role=target_role.value,
             token_hash=token_hash,
             invited_by=self.ctx.actor.user_id,
-            expires_at=self.clock.now_utc() + timedelta(days=7),
+            expires_at=self.clock.now_utc() + timedelta(days=get_settings().INVITE_TTL_DAYS),
             location_ids=[str(lid) for lid in data.location_ids],
         )
         audit.record(
@@ -463,12 +459,105 @@ class OrgService:
             changes={"email": invite.email, "role": invite.role},
             ip=self.ctx.ip,
         )
+        self._email_invite(invite, org, raw_token)
         return self._invite_out(invite)
 
-    def revoke_invite(self, invite_id: UUID) -> None:
-        invite = self.invites.get(invite_id)
+    def resend_invite(self, invite_id: UUID) -> InviteOut:
+        """Send a new link that works for another full period. The old link stops working."""
+        invite = self._open_invite(invite_id)
+        if not can_grant_role(self.ctx.actor.role, Role(invite.role)):
+            raise PermissionDenied("You cannot invite a user with this role.")
+        org = self.ctx.session.get(Organization, self.ctx.organization_id)
+        if org is None:
+            raise NotFound("Organization")
+        now = self.clock.now_utc()
+        if invite.expires_at <= now:
+            self._require_seat(org)  # an expired invitation had given its seat back
+        raw_token, invite.token_hash = generate_opaque_token()
+        invite.expires_at = now + timedelta(days=get_settings().INVITE_TTL_DAYS)
+        audit.record(
+            self.ctx.session,
+            organization_id=self.ctx.organization_id,
+            actor_user_id=self.ctx.actor.user_id,
+            action="invite.resent",
+            entity_type="invitation",
+            entity_id=invite.id,
+            changes={"email": invite.email, "role": invite.role},
+            ip=self.ctx.ip,
+        )
+        self._email_invite(invite, org, raw_token)
+        return self._invite_out(invite)
+
+    def _open_invite(self, invite_id: UUID) -> Invitation:
+        """An invitation not yet accepted or revoked, locked against a simultaneous accept."""
+        invite = self.ctx.session.scalars(
+            self.invites.query().where(Invitation.id == invite_id).with_for_update()
+        ).one_or_none()
         if invite is None:
             raise NotFound("Invitation")
+        state = invite_state(
+            accepted_at=invite.accepted_at,
+            revoked_at=invite.revoked_at,
+            expires_at=invite.expires_at,
+            now=self.clock.now_utc(),
+        )
+        if state in (InviteState.ACCEPTED, InviteState.REVOKED):
+            raise AppError(
+                ErrorCode.VALIDATION_ERROR,
+                f"This invitation has already been {state.value}.",
+                status_code=409,
+            )
+        return invite
+
+    def _require_seat(self, org: Organization) -> None:
+        """Members and open invitations share the plan's user limit; expired ones do not count."""
+        check_capacity(
+            LIMITS[Plan(org.plan)].max_users,
+            self.memberships.count(Membership.status == "active")
+            + self.invites.count(
+                Invitation.accepted_at.is_(None),
+                Invitation.revoked_at.is_(None),
+                Invitation.expires_at > self.clock.now_utc(),
+            ),
+            resource="users",
+        )
+
+    def _require_not_on_team(self, email: str) -> None:
+        def taken(message: str) -> AppError:
+            return AppError(ErrorCode.CONFLICT_DUPLICATE_EMAIL, message, status_code=409)
+
+        member = self.ctx.session.scalars(
+            self.memberships.query()
+            .join(User, User.id == Membership.user_id)
+            .where(User.email == email)
+        ).one_or_none()
+        if member is not None:
+            raise taken(
+                "This person is already on your team."
+                if member.status == "active"
+                else "This person was deactivated. Reactivate them instead."
+            )
+        if self.invites.count(
+            Invitation.email == email,
+            Invitation.accepted_at.is_(None),
+            Invitation.revoked_at.is_(None),
+        ):
+            raise taken("This person already has an invitation. Resend it instead.")
+
+    def _email_invite(self, invite: Invitation, org: Organization, raw_token: str) -> None:
+        inviter = self.ctx.session.get(User, self.ctx.actor.user_id)
+        send_invite_email(
+            build_invite_email(
+                to=invite.email,
+                organization_name=org.name,
+                inviter_name=inviter.name if inviter else org.name,
+                role=invite.role,
+                raw_token=raw_token,
+            )
+        )
+
+    def revoke_invite(self, invite_id: UUID) -> None:
+        invite = self._open_invite(invite_id)
         invite.revoked_at = self.clock.now_utc()
         audit.record(
             self.ctx.session,

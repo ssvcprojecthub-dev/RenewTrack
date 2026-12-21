@@ -140,6 +140,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/auth/invites/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Who an invitation is from and for (US-03) */
+    post: operations["preview_invite_api_v1_auth_invites_preview_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/invites/accept": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Accept an invitation: create the account and sign in (US-03) */
+    post: operations["accept_invite_api_v1_auth_invites_accept_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/org/me": {
     parameters: {
       query?: never;
@@ -221,6 +255,23 @@ export interface paths {
     put?: never;
     /** Invite a team member (US-03) */
     post: operations["create_invite_api_v1_org_invites_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/org/invites/{invite_id}/resend": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Send an invite again with a new link (US-03) */
+    post: operations["resend_invite_api_v1_org_invites__invite_id__resend_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -894,6 +945,15 @@ export interface components {
        */
       created_at: string;
     };
+    /** InviteAcceptRequest */
+    InviteAcceptRequest: {
+      /** Token */
+      token: string;
+      /** Name */
+      name: string;
+      /** Password */
+      password: string;
+    };
     /** InviteCreate */
     InviteCreate: {
       /**
@@ -936,6 +996,23 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
+    };
+    /** InvitePreviewOut */
+    InvitePreviewOut: {
+      /** Organization Name */
+      organization_name: string;
+      /** Email */
+      email: string;
+      /** Role */
+      role: string;
+    };
+    /**
+     * InvitePreviewRequest
+     * @description US-03. The token is in the body, not the URL, so it stays out of access logs.
+     */
+    InvitePreviewRequest: {
+      /** Token */
+      token: string;
     };
     /**
      * ItemCreate
@@ -1791,6 +1868,72 @@ export interface operations {
       };
     };
   };
+  preview_invite_api_v1_auth_invites_preview_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InvitePreviewRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InvitePreviewOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  accept_invite_api_v1_auth_invites_accept_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InviteAcceptRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TokenResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   get_me_api_v1_org_me_get: {
     parameters: {
       query?: never;
@@ -1954,6 +2097,37 @@ export interface operations {
     responses: {
       /** @description Successful Response */
       201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InviteOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  resend_invite_api_v1_org_invites__invite_id__resend_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        invite_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
         headers: {
           [name: string]: unknown;
         };
