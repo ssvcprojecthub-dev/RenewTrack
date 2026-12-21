@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 from uuid import UUID
 
 from app.core.config import get_settings
@@ -81,15 +81,25 @@ class S3Storage:
         s = get_settings()
         self.bucket = s.S3_BUCKET
         self.ttl = s.PRESIGNED_GET_TTL_SECONDS
-        self.client = boto3.client(
-            "s3",
-            endpoint_url=s.S3_ENDPOINT_URL,
-            aws_access_key_id=s.S3_ACCESS_KEY.get_secret_value() if s.S3_ACCESS_KEY else None,
-            aws_secret_access_key=s.S3_SECRET_KEY.get_secret_value() if s.S3_SECRET_KEY else None,
+
+        def client(endpoint_url: str | None) -> Any:
+            return boto3.client(
+                "s3",
+                endpoint_url=endpoint_url,
+                aws_access_key_id=s.S3_ACCESS_KEY.get_secret_value() if s.S3_ACCESS_KEY else None,
+                aws_secret_access_key=(
+                    s.S3_SECRET_KEY.get_secret_value() if s.S3_SECRET_KEY else None
+                ),
+            )
+
+        self.client = client(s.S3_ENDPOINT_URL)
+        # The host is part of the signature, so links must be signed for the public address.
+        self.link_client = (
+            client(s.S3_PUBLIC_ENDPOINT_URL) if s.S3_PUBLIC_ENDPOINT_URL else self.client
         )
 
     def presigned_put(self, key: str, content_type: str, max_bytes: int) -> str:
-        url = self.client.generate_presigned_url(
+        url = self.link_client.generate_presigned_url(
             "put_object",
             Params={"Bucket": self.bucket, "Key": key, "ContentType": content_type},
             ExpiresIn=300,
@@ -99,7 +109,7 @@ class S3Storage:
         return url
 
     def presigned_get(self, key: str, filename: str) -> str:
-        url = self.client.generate_presigned_url(
+        url = self.link_client.generate_presigned_url(
             "get_object",
             Params={
                 "Bucket": self.bucket,

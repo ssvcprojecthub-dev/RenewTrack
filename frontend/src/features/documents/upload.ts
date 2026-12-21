@@ -2,8 +2,11 @@
  * Document upload (US-13, ADR-0007): presigned PUT, then a server-side `complete` that checks
  * magic bytes and size. The checks here only give fast feedback; the server decides.
  */
-import { ApiRequestError } from "@/api/errors";
+import { api } from "@/api/client";
+import { ApiRequestError, toApiRequestError } from "@/api/errors";
 import type { DevDataset } from "@/features/auth/devSession";
+
+import { addFixtureDocument } from "./fixtures";
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // backend MAX_UPLOAD_BYTES
 const ALLOWED = new Map([
@@ -29,24 +32,50 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-/**
- * Upload one file to an item, reporting progress from 0 to 100.
- * TODO(US-13, RT-231): the document endpoints have no request/response schema yet
- * (POST /items/{id}/documents, POST /documents/{id}/complete). Until they do, only the
- * dev fixture session can upload; a real session gets a clear error.
- */
+/** PUT the file to storage. XMLHttpRequest, because fetch cannot report upload progress. */
+function putFile(url: string, file: File, onProgress: (percent: number) => void): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const failed = (status: number) =>
+      reject(new ApiRequestError("The file could not be uploaded.", status, "UPLOAD_FAILED"));
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", url);
+    xhr.setRequestHeader("Content-Type", file.type); // part of the signature
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress((e.loaded / e.total) * 100);
+    };
+    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : failed(xhr.status));
+    xhr.onerror = () => failed(0);
+    xhr.send(file);
+  });
+}
+
+/** Upload one file to an item, reporting progress from 0 to 100. */
 export async function uploadDocument(
-  _itemId: string,
+  itemId: string,
   file: File,
   dataset: DevDataset | null,
   onProgress: (percent: number) => void,
 ): Promise<void> {
-  if (!dataset) {
-    throw new ApiRequestError("Document upload is not available yet.", 501, "NOT_IMPLEMENTED");
+  if (dataset) {
+    const steps = 10;
+    for (let i = 1; i <= steps; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 60 + Math.min(file.size / 1e5, 120)));
+      onProgress((i / steps) * 100);
+    }
+    addFixtureDocument(itemId, file);
+    return;
   }
-  const steps = 10;
-  for (let i = 1; i <= steps; i++) {
-    await new Promise((resolve) => setTimeout(resolve, 60 + Math.min(file.size / 1e5, 120)));
-    onProgress((i / steps) * 100);
+
+  const started = await api.POST("/api/v1/items/{item_id}/documents", {
+    params: { path: { item_id: itemId } },
+    body: { filename: file.name, content_type: file.type, size_bytes: file.size },
+  });
+  if (started.error !== undefined || !started.data) {
+    throw toApiRequestError(started.error, started.response);
   }
+  await putFile(started.data.upload_url, file, onProgress);
+  const completed = await api.POST("/api/v1/documents/{document_id}/complete", {
+    params: { path: { document_id: started.data.document_id } },
+  });
+  if (completed.error !== undefined) throw toApiRequestError(completed.error, completed.response);
 }

@@ -2,21 +2,27 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiRequestError } from "@/api/errors";
+import { uploadDocument } from "@/features/documents/upload";
 import { renderPage } from "@/test/render";
 
 import { fetchItem, renewItem } from "./fetchItems";
 import { RenewItemPage } from "./RenewItemPage";
-import type { Item } from "./types";
+import type { ItemDetail } from "./types";
 
 vi.mock("./fetchItems", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./fetchItems")>()),
   fetchItem: vi.fn(),
   renewItem: vi.fn(),
 }));
+vi.mock("@/features/documents/upload", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/documents/upload")>()),
+  uploadDocument: vi.fn(),
+}));
+const uploadMock = vi.mocked(uploadDocument);
 const fetchItemMock = vi.mocked(fetchItem);
 const renewItemMock = vi.mocked(renewItem);
 
-const ITEM: Item = {
+const ITEM: ItemDetail = {
   id: "item-1",
   title: "Fire Safety Certificate",
   location_id: "loc",
@@ -32,7 +38,7 @@ const ITEM: Item = {
   archived: false,
 };
 
-function open(role: "owner" | "viewer" = "owner", item: Item = ITEM) {
+function open(role: "owner" | "viewer" = "owner", item: ItemDetail = ITEM) {
   fetchItemMock.mockResolvedValue(item);
   renderPage(<RenewItemPage />, {
     path: "/items/item-1/renew",
@@ -48,6 +54,7 @@ const next = () => fireEvent.click(screen.getByRole("button", { name: /^(Next|Sk
 beforeEach(() => {
   fetchItemMock.mockReset();
   renewItemMock.mockReset();
+  uploadMock.mockReset();
 });
 
 describe("RenewItemPage", () => {
@@ -140,12 +147,26 @@ describe("RenewItemPage", () => {
     expect(screen.queryByLabelText(/New expiry date/)).not.toBeInTheDocument();
   });
 
-  it("checks files before uploading and reports upload failures", async () => {
+  it("suggests the date for a custom cycle", async () => {
+    open("owner", { ...ITEM, cycle_type: "custom", cycle_custom_days: 45 });
+    expect(await screen.findByLabelText(/New expiry date/)).toHaveValue("2027-05-15");
+    expect(screen.getByRole("option", { name: "Every 45 days" })).toBeInTheDocument();
+  });
+
+  it("uploads valid documents only after the renewal is saved", async () => {
+    const order: string[] = [];
+    renewItemMock.mockImplementation(() => {
+      order.push("renew");
+      return Promise.resolve({ ...ITEM, expiry_date: "2028-03-31" });
+    });
+    uploadMock.mockImplementation((_id, file) => {
+      order.push(file.name);
+      return Promise.reject(new Error("Network down"));
+    });
     open();
     await screen.findByLabelText(/New expiry date/);
     next();
-    const input = screen.getByLabelText("browse files");
-    fireEvent.change(input, {
+    fireEvent.change(screen.getByLabelText("browse files"), {
       target: {
         files: [
           new File(["MZ"], "setup.exe", { type: "application/x-msdownload" }),
@@ -157,10 +178,13 @@ describe("RenewItemPage", () => {
       "listitem",
     );
     expect(files[0]).toHaveTextContent("Only PDF, JPG and PNG files can be uploaded.");
-    // Without the dev fixture session the document API is not available yet (501 stubs).
-    expect(
-      await within(files[1]).findByText(/Document upload is not available yet/),
-    ).toBeInTheDocument();
-    expect(within(files[1]).getByRole("button", { name: "Retry" })).toBeInTheDocument();
+    expect(files[1]).toHaveTextContent("Ready to upload");
+    next();
+    expect(uploadMock).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Confirm renewal" }));
+    // A failed upload does not lose the renewal: the user still lands on the item.
+    expect(await screen.findByText("Item detail page")).toBeInTheDocument();
+    expect(order).toEqual(["renew", "certificate.pdf"]);
   });
 });

@@ -1,10 +1,18 @@
-import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "@/features/auth/AuthProvider";
 import { devDataset } from "@/features/auth/devSession";
 
-import { fetchItem, fetchItems, renewItem } from "./fetchItems";
-import type { ItemListQuery, ItemPage, ItemStatus, RenewBody } from "./types";
+import { fetchDashboardSummary } from "./fetchDashboard";
+import {
+  fetchHistory,
+  fetchItem,
+  fetchItems,
+  fetchNames,
+  renewItem,
+  setArchived,
+} from "./fetchItems";
+import type { ItemDetail, ItemListQuery, RenewBody } from "./types";
 
 export function useDataset() {
   return devDataset(useAuth().token);
@@ -18,21 +26,13 @@ export function useItems(query: ItemListQuery) {
   });
 }
 
-/**
- * Item count per status, read from meta.total of GET /items?status=…&page_size=1.
- * TODO(US-16, RT-252): switch to GET /dashboard/summary once it has a response schema.
- */
-export function useStatusCounts(statuses: readonly ItemStatus[], locationId?: string) {
+/** Per-location and organization status summary via GET /api/v1/dashboard/summary (US-16). */
+export function useDashboardSummary(locationId?: string) {
   const dataset = useDataset();
-  return useQueries({
-    queries: statuses.map((status) => {
-      const query: ItemListQuery = { status, page_size: 1, location_id: locationId };
-      return {
-        queryKey: ["items", "count", dataset, query],
-        queryFn: () => fetchItems(query, dataset),
-        select: (page: ItemPage) => page.meta.total,
-      };
-    }),
+  return useQuery({
+    // Under "items" so every item change that invalidates ["items"] refreshes the dashboard too.
+    queryKey: ["items", "summary", dataset, locationId ?? null],
+    queryFn: () => fetchDashboardSummary(locationId, dataset),
   });
 }
 
@@ -44,15 +44,56 @@ export function useItem(id: string) {
   });
 }
 
-/** Renew an item; on success every items query (lists, counts, detail) refetches. */
+/** Past and current cycles, newest first (US-09). */
+export function useItemHistory(id: string) {
+  const dataset = useDataset();
+  return useQuery({
+    queryKey: ["items", "history", dataset, id],
+    queryFn: () => fetchHistory(id, dataset),
+  });
+}
+
+/** Display names for the IDs on an item. */
+export function useItemNames(item: ItemDetail) {
+  const dataset = useDataset();
+  return useQuery({
+    queryKey: [
+      "items",
+      "names",
+      dataset,
+      item.location_id,
+      item.category_id,
+      item.responsible_user_id,
+    ],
+    queryFn: () => fetchNames(item, dataset),
+  });
+}
+
+/** Refetch everything about items, including the edit form's own ["item", id] query. */
+function useRefreshItems(id: string) {
+  const client = useQueryClient();
+  return () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: ["items"] }),
+      client.invalidateQueries({ queryKey: ["item", id] }),
+      client.invalidateQueries({ queryKey: ["calendar"] }),
+    ]);
+}
+
 export function useRenewItem(id: string) {
   const dataset = useDataset();
-  const client = useQueryClient();
+  const refresh = useRefreshItems(id);
   return useMutation({
     mutationFn: (body: RenewBody) => renewItem(id, body, dataset),
-    onSuccess: (item) => {
-      client.setQueryData(["items", "detail", dataset, id], item);
-      return client.invalidateQueries({ queryKey: ["items"] });
-    },
+    onSuccess: refresh,
+  });
+}
+
+export function useSetArchived(id: string) {
+  const dataset = useDataset();
+  const refresh = useRefreshItems(id);
+  return useMutation({
+    mutationFn: (archived: boolean) => setArchived(id, archived, dataset),
+    onSuccess: refresh,
   });
 }

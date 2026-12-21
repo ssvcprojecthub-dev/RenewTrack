@@ -5,11 +5,11 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { ApiRequestError } from "@/api/errors";
 import {
   AlertIcon,
+  ArchiveIcon,
   CalendarIcon,
   CheckCircleIcon,
   ChevronRightIcon,
   ClockIcon,
-  CloseIcon,
   FileIcon,
   SlidersIcon,
 } from "@/components/icons";
@@ -19,20 +19,22 @@ import { Tabs } from "@/components/Tabs";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { can } from "@/features/auth/permissions";
 import { CYCLE_LABEL } from "@/lib/recurrence";
+import { DocumentsPanel } from "@/features/documents/DocumentsPanel";
 import { describeDaysLeft, formatDate } from "@/lib/dates";
 
-import { useItem } from "./api";
-import type { Item } from "./types";
+import { useItem, useItemHistory, useItemNames, useSetArchived } from "./api";
+import type { ItemDetail } from "./types";
 
-export type RenewedState = { renewedTo?: string };
+export type RenewedState = { renewedTo?: string; failedUploads?: string[] };
 
 // US-09, US-13, US-14: item detail. Renew is two clicks from the dashboard (row → Renew).
 export function ItemDetailPage() {
   const { itemId = "" } = useParams();
   const location = useLocation();
-  const renewedTo = (location.state as RenewedState | null)?.renewedTo;
+  const { renewedTo, failedUploads = [] } = (location.state as RenewedState | null) ?? {};
   const { role } = useAuth();
   const item = useItem(itemId);
+  const archive = useSetArchived(itemId);
 
   if (item.isPending) {
     return (
@@ -41,7 +43,7 @@ export function ItemDetailPage() {
       </p>
     );
   }
-  if (item.isError) {
+  if (!item.data) {
     if (item.error instanceof ApiRequestError && item.error.status === 404) {
       return (
         <section aria-labelledby="page-title" className="mx-auto max-w-3xl">
@@ -93,6 +95,21 @@ export function ItemDetailPage() {
         </p>
       )}
 
+      {failedUploads.length > 0 && (
+        <p
+          role="alert"
+          className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3"
+        >
+          <AlertIcon className="mt-0.5 h-5 w-5 shrink-0" />
+          Not uploaded: {failedUploads.join(", ")}. Add them again under Documents.
+        </p>
+      )}
+      {archive.isError && (
+        <div className="mt-3">
+          <QueryError error={archive.error} onRetry={() => archive.mutate(!data.archived)} />
+        </div>
+      )}
+
       <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
@@ -103,7 +120,7 @@ export function ItemDetailPage() {
           </div>
           {subtitle && <p className="mt-1 text-slate-600">{subtitle}</p>}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {canRenew && (
             <Link
               to={`/items/${data.id}/renew`}
@@ -122,6 +139,17 @@ export function ItemDetailPage() {
               Edit
             </Link>
           )}
+          {canEdit && (
+            <button
+              type="button"
+              onClick={() => archive.mutate(!data.archived)}
+              disabled={archive.isPending}
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-semibold hover:bg-slate-50 disabled:opacity-60"
+            >
+              <ArchiveIcon className="h-5 w-5" />
+              {data.archived ? "Unarchive" : "Archive"}
+            </button>
+          )}
         </div>
       </div>
 
@@ -137,24 +165,12 @@ export function ItemDetailPage() {
             {
               id: "history",
               label: "Renewal history",
-              content: (
-                <Placeholder
-                  Icon={CalendarIcon}
-                  title="Renewal history isn't available yet"
-                  body="Past renewals will be listed here once the history endpoint exists."
-                />
-              ),
+              content: <History itemId={data.id} />,
             },
             {
               id: "documents",
               label: "Documents",
-              content: (
-                <Placeholder
-                  Icon={FileIcon}
-                  title="Documents aren't available yet"
-                  body="Uploaded certificates and receipts will be listed here."
-                />
-              ),
+              content: <DocumentsPanel itemId={data.id} canUpload={canEdit} />,
             },
           ]}
         />
@@ -163,7 +179,8 @@ export function ItemDetailPage() {
   );
 }
 
-function Overview({ item, canRenew }: { item: Item; canRenew: boolean }) {
+function Overview({ item, canRenew }: { item: ItemDetail; canRenew: boolean }) {
+  const names = useItemNames(item).data;
   const rows: [string, ReactNode][] = [
     ["Status", <StatusBadge key="s" status={item.status} />],
     [
@@ -177,13 +194,23 @@ function Overview({ item, canRenew }: { item: Item; canRenew: boolean }) {
         </span>
       </span>,
     ],
-    ["Renewal frequency", CYCLE_LABEL[item.cycle_type]],
+    [
+      "Renewal frequency",
+      item.cycle_type === "custom" && item.cycle_custom_days
+        ? `Every ${item.cycle_custom_days} days`
+        : CYCLE_LABEL[item.cycle_type],
+    ],
+    ["Issue date", item.issue_date ? formatDate(item.issue_date) : "—"],
+    ["Location", names?.location ?? "—"],
+    ["Category", names?.category ?? "—"],
+    ["Responsible person", names?.responsible ?? "—"],
     ["Issuing authority", item.issuing_authority ?? "—"],
     ["Reference number", item.reference_number ?? "—"],
     ["Tags", item.tags.length ? item.tags.join(", ") : "—"],
+    ["Notes", item.notes ? <span className="whitespace-pre-wrap">{item.notes}</span> : "—"],
   ];
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
       <section aria-labelledby="key-info" className="rounded-lg border border-slate-200 p-4">
         <h2 id="key-info" className="font-semibold">
           Key information
@@ -205,7 +232,7 @@ function Overview({ item, canRenew }: { item: Item; canRenew: boolean }) {
   );
 }
 
-function NextAction({ item, canRenew }: { item: Item; canRenew: boolean }) {
+function NextAction({ item, canRenew }: { item: ItemDetail; canRenew: boolean }) {
   const days = item.days_until_expiry;
   const [tone, Icon, message] =
     item.status === "archived"
@@ -248,20 +275,46 @@ function NextAction({ item, canRenew }: { item: Item; canRenew: boolean }) {
   );
 }
 
-function Placeholder({
-  Icon,
-  title,
-  body,
-}: {
-  Icon: typeof CloseIcon;
-  title: string;
-  body: string;
-}) {
+function History({ itemId }: { itemId: string }) {
+  const history = useItemHistory(itemId);
+  if (history.isPending) {
+    return (
+      <p aria-busy="true" className="text-slate-600">
+        Loading history…
+      </p>
+    );
+  }
+  if (history.isError) {
+    return <QueryError error={history.error} onRetry={() => void history.refetch()} />;
+  }
   return (
-    <div className="py-8 text-center">
-      <Icon className="mx-auto h-10 w-10 text-slate-400" />
-      <p className="mt-3 font-semibold">{title}</p>
-      <p className="mt-1 text-sm text-slate-600">{body}</p>
-    </div>
+    <ol
+      aria-label="Renewal history"
+      className="divide-y divide-slate-200 rounded-lg border border-slate-200"
+    >
+      {history.data.map((cycle) => (
+        <li key={cycle.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
+          <div>
+            <p className="font-medium">
+              Expiry date <time dateTime={cycle.expiry_date}>{formatDate(cycle.expiry_date)}</time>
+            </p>
+            <p className="text-sm text-slate-500">
+              {cycle.issue_date ? `Issued ${formatDate(cycle.issue_date)}` : "No issue date"}
+              {cycle.renewed_at && ` · Renewed ${formatDate(cycle.renewed_at.slice(0, 10))}`}
+            </p>
+          </div>
+          <span
+            className={clsx(
+              "rounded-md border px-2 py-0.5 text-sm font-medium",
+              cycle.is_current
+                ? "border-blue-200 bg-blue-50 text-brand-700"
+                : "border-slate-200 bg-slate-50 text-slate-600",
+            )}
+          >
+            {cycle.is_current ? "Current cycle" : "Renewed"}
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }

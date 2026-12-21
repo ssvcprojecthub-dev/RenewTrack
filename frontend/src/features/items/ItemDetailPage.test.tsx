@@ -1,20 +1,23 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiRequestError } from "@/api/errors";
 import { renderPage } from "@/test/render";
 
-import { fetchItem } from "./fetchItems";
+import { fetchHistory, fetchItem, fetchNames, setArchived } from "./fetchItems";
 import { ItemDetailPage } from "./ItemDetailPage";
-import type { Item } from "./types";
+import type { ItemDetail } from "./types";
 
 vi.mock("./fetchItems", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./fetchItems")>()),
   fetchItem: vi.fn(),
+  fetchHistory: vi.fn(),
+  fetchNames: vi.fn(),
+  setArchived: vi.fn(),
 }));
 const fetchItemMock = vi.mocked(fetchItem);
 
-const ITEM: Item = {
+const ITEM: ItemDetail = {
   id: "item-1",
   title: "Fire Safety Certificate",
   location_id: "loc",
@@ -35,6 +38,9 @@ const at = { path: "/items/item-1", routePath: "/items/:itemId" };
 // Braces matter: a function returned from beforeEach is run as a teardown.
 beforeEach(() => {
   fetchItemMock.mockReset();
+  vi.mocked(fetchHistory).mockReset();
+  vi.mocked(setArchived).mockReset();
+  vi.mocked(fetchNames).mockResolvedValue({ location: "Main Clinic", responsible: "Asha" });
 });
 
 describe("ItemDetailPage", () => {
@@ -75,6 +81,16 @@ describe("ItemDetailPage", () => {
 
   it("switches tabs with the arrow keys", async () => {
     fetchItemMock.mockResolvedValue(ITEM);
+    vi.mocked(fetchHistory).mockResolvedValue([
+      { id: "c2", expiry_date: "2027-03-31", is_current: true, created_at: "2026-04-01T00:00:00Z" },
+      {
+        id: "c1",
+        expiry_date: "2026-03-31",
+        is_current: false,
+        renewed_at: "2026-04-01T00:00:00Z",
+        created_at: "2025-04-01T00:00:00Z",
+      },
+    ]);
     renderPage(<ItemDetailPage />, at);
     const overview = await screen.findByRole("tab", { name: "Overview" });
     expect(overview).toHaveAttribute("aria-selected", "true");
@@ -82,7 +98,34 @@ describe("ItemDetailPage", () => {
     const history = screen.getByRole("tab", { name: "Renewal history" });
     expect(history).toHaveAttribute("aria-selected", "true");
     expect(history).toHaveFocus();
-    expect(screen.getByRole("tabpanel")).toHaveTextContent(/Renewal history isn't available/);
+    const list = await screen.findByRole("list", { name: "Renewal history" });
+    expect(list).toHaveTextContent(/31 Mar 2027.*Current cycle.*31 Mar 2026.*Renewed 1 Apr 2026/);
+  });
+
+  it("shows the names behind the item's IDs", async () => {
+    fetchItemMock.mockResolvedValue(ITEM);
+    renderPage(<ItemDetailPage />, at);
+    expect(await screen.findByText("Main Clinic")).toBeInTheDocument();
+    expect(screen.getByText("Asha")).toBeInTheDocument();
+  });
+
+  it("archives the item", async () => {
+    fetchItemMock.mockResolvedValue(ITEM);
+    renderPage(<ItemDetailPage />, at);
+    fireEvent.click(await screen.findByRole("button", { name: "Archive" }));
+    await waitFor(() => expect(setArchived).toHaveBeenCalledWith("item-1", true, null));
+  });
+
+  it("names documents that did not upload during a renewal", async () => {
+    fetchItemMock.mockResolvedValue(ITEM);
+    renderPage(<ItemDetailPage />, {
+      ...at,
+      path: {
+        pathname: "/items/item-1",
+        state: { renewedTo: "2028-03-31", failedUploads: ["a.pdf"] },
+      },
+    });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Not uploaded: a.pdf");
   });
 
   it("confirms a renewal that just happened", async () => {

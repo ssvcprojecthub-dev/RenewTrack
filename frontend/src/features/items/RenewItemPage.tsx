@@ -14,15 +14,15 @@ import { CYCLE_LABEL, suggestNextExpiry } from "@/lib/recurrence";
 
 import { useItem, useRenewItem } from "./api";
 import type { RenewedState } from "./ItemDetailPage";
-import type { CycleType, Item } from "./types";
+import type { CycleType, ItemDetail } from "./types";
 
 const STEPS = ["Details", "Documents", "Review"] as const;
-type Period = Extract<CycleType, "monthly" | "quarterly" | "yearly"> | "manual";
-const PERIODS: readonly Period[] = ["yearly", "quarterly", "monthly", "manual"];
+type Period = Exclude<CycleType, "none"> | "manual";
 const PERIOD_LABEL: Record<Period, string> = {
   yearly: CYCLE_LABEL.yearly,
   quarterly: CYCLE_LABEL.quarterly,
   monthly: CYCLE_LABEL.monthly,
+  custom: CYCLE_LABEL.custom,
   manual: "I'll enter the date myself",
 };
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -40,7 +40,7 @@ export function RenewItemPage() {
       </p>
     );
   }
-  if (item.isError) {
+  if (!item.data) {
     return <QueryError error={item.error} onRetry={() => void item.refetch()} />;
   }
   if (!can(role, "items.renew") || item.data.archived) {
@@ -65,7 +65,7 @@ export function RenewItemPage() {
 
 type Errors = { newExpiry?: string; issueDate?: string };
 
-function validate(item: Item, newExpiry: string, issueDate: string): Errors {
+function validate(item: ItemDetail, newExpiry: string, issueDate: string): Errors {
   const errors: Errors = {};
   if (!ISO_DATE.test(newExpiry)) errors.newExpiry = "Enter the new expiry date.";
   else if (newExpiry <= item.expiry_date)
@@ -76,19 +76,22 @@ function validate(item: Item, newExpiry: string, issueDate: string): Errors {
   return errors;
 }
 
-function RenewWizard({ item }: { item: Item }) {
+function RenewWizard({ item: loaded }: { item: ItemDetail }) {
+  // Keep the values from before the renewal: the item refetches while documents upload.
+  const [item] = useState(loaded);
   const navigate = useNavigate();
   const renew = useRenewItem(item.id);
-  const uploads = useUploads(item.id);
+  const uploads = useUploads(item.id, { autoStart: false });
+  const [saving, setSaving] = useState(false);
   const [step, setStep] = useState(0);
-  const initialPeriod: Period =
-    item.cycle_type === "monthly" || item.cycle_type === "quarterly" || item.cycle_type === "yearly"
-      ? item.cycle_type
-      : "manual";
+  const suggest = (p: Period) =>
+    p === "manual" ? null : suggestNextExpiry(item.expiry_date, p, item.cycle_custom_days);
+  const periods: Period[] = ["yearly", "quarterly", "monthly"];
+  if (item.cycle_custom_days) periods.push("custom");
+  periods.push("manual");
+  const initialPeriod = periods.find((p) => p === item.cycle_type) ?? "manual";
   const [period, setPeriod] = useState<Period>(initialPeriod);
-  const [newExpiry, setNewExpiry] = useState(
-    initialPeriod === "manual" ? "" : (suggestNextExpiry(item.expiry_date, initialPeriod) ?? ""),
-  );
+  const [newExpiry, setNewExpiry] = useState(suggest(initialPeriod) ?? "");
   const [issueDate, setIssueDate] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const expiryRef = useRef<HTMLInputElement>(null);
@@ -104,7 +107,7 @@ function RenewWizard({ item }: { item: Item }) {
 
   const onPeriod = (p: Period) => {
     setPeriod(p);
-    if (p !== "manual") setNewExpiry(suggestNextExpiry(item.expiry_date, p) ?? "");
+    if (p !== "manual") setNewExpiry(suggest(p) ?? "");
     setErrors({});
   };
 
@@ -117,21 +120,27 @@ function RenewWizard({ item }: { item: Item }) {
     goTo(1);
   };
 
-  const onConfirm = () =>
-    renew.mutate(
-      { new_expiry_date: newExpiry, issue_date: issueDate || null },
-      {
-        onSuccess: (renewed) =>
-          navigate(`/items/${item.id}`, {
-            replace: true,
-            state: { renewedTo: renewed.expiry_date } satisfies RenewedState,
-          }),
-      },
-    );
+  // Documents upload after the renewal, so they are filed under the new cycle and cancelling the
+  // wizard leaves nothing behind. A failed upload does not undo the renewal.
+  const onConfirm = async () => {
+    setSaving(true);
+    try {
+      const renewed = await renew.mutateAsync({
+        new_expiry_date: newExpiry,
+        issue_date: issueDate || null,
+      });
+      const failedUploads = await uploads.uploadReady();
+      navigate(`/items/${item.id}`, {
+        replace: true,
+        state: { renewedTo: renewed.expiry_date, failedUploads } satisfies RenewedState,
+      });
+    } catch {
+      setSaving(false); // shown from renew.error
+    }
+  };
 
-  const uploaded = uploads.uploads.filter((u) => u.status === "done");
-  const suggested =
-    period !== "manual" && newExpiry === suggestNextExpiry(item.expiry_date, period);
+  const toUpload = uploads.uploads.filter((u) => u.status === "ready");
+  const suggested = period !== "manual" && newExpiry === suggest(period);
 
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-2xl">
@@ -192,9 +201,9 @@ function RenewWizard({ item }: { item: Item }) {
                 aria-describedby={ids.hint}
                 className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5"
               >
-                {PERIODS.map((p) => (
+                {periods.map((p) => (
                   <option key={p} value={p}>
-                    {PERIOD_LABEL[p]}
+                    {p === "custom" ? `Every ${item.cycle_custom_days} days` : PERIOD_LABEL[p]}
                   </option>
                 ))}
               </select>
@@ -252,12 +261,7 @@ function RenewWizard({ item }: { item: Item }) {
                 </button>
               }
               next={
-                <button
-                  type="button"
-                  onClick={() => goTo(2)}
-                  disabled={uploads.busy}
-                  className={PRIMARY}
-                >
+                <button type="button" onClick={() => goTo(2)} className={PRIMARY}>
                   {uploads.uploads.length ? "Next" : "Skip"}
                   <ArrowRightIcon className="h-4 w-4" />
                 </button>
@@ -278,9 +282,7 @@ function RenewWizard({ item }: { item: Item }) {
               <ReviewRow term="Issue date" value={issueDate ? formatDate(issueDate) : "—"} />
               <ReviewRow
                 term="Documents"
-                value={
-                  uploaded.length ? uploaded.map((u) => u.file.name).join(", ") : "None uploaded"
-                }
+                value={toUpload.length ? toUpload.map((u) => u.file.name).join(", ") : "None"}
               />
             </dl>
             <p className="mt-3 text-sm text-slate-600">
@@ -294,19 +296,28 @@ function RenewWizard({ item }: { item: Item }) {
             )}
             <Actions
               back={
-                <button type="button" onClick={() => goTo(1)} className={SECONDARY}>
+                <button
+                  type="button"
+                  onClick={() => goTo(1)}
+                  disabled={saving}
+                  className={SECONDARY}
+                >
                   Back
                 </button>
               }
               next={
                 <button
                   type="button"
-                  onClick={onConfirm}
-                  disabled={renew.isPending}
+                  onClick={() => void onConfirm()}
+                  disabled={saving}
                   className={PRIMARY}
                 >
                   <CheckCircleIcon className="h-5 w-5" />
-                  {renew.isPending ? "Renewing…" : "Confirm renewal"}
+                  {!saving
+                    ? "Confirm renewal"
+                    : renew.isSuccess
+                      ? "Uploading documents…"
+                      : "Renewing…"}
                 </button>
               }
             />
@@ -320,7 +331,7 @@ function RenewWizard({ item }: { item: Item }) {
 const PRIMARY =
   "inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 py-2.5 font-semibold text-white shadow-sm hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60";
 const SECONDARY =
-  "inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 font-semibold hover:bg-slate-50";
+  "inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 font-semibold hover:bg-slate-50 disabled:opacity-60";
 
 function Actions({ back, next }: { back: ReactNode; next: ReactNode }) {
   return (

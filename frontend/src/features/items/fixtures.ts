@@ -7,7 +7,15 @@ import { addDays, differenceInCalendarDays, format, parseISO, startOfDay } from 
 import { ApiRequestError } from "@/api/errors";
 import type { DevDataset } from "@/features/auth/devSession";
 
-import type { CycleType, Item, ItemListQuery, ItemPage, ItemStatus, RenewBody } from "./types";
+import type {
+  CycleType,
+  Item,
+  ItemListQuery,
+  ItemPage,
+  ItemStatus,
+  RenewBody,
+  ItemCycle,
+} from "./types";
 
 const LOCATION_MAIN = "4b0f6a52-1c3e-4f0a-9a51-0d6f1b8e2a01";
 const LOCATION_BRANCH = "4b0f6a52-1c3e-4f0a-9a51-0d6f1b8e2a02";
@@ -84,6 +92,18 @@ const fixtureId = (i: number) => `0f9a0000-0000-4000-8000-${String(i + 1).padSta
 
 /** Expiry dates changed by fixture renewals in this browser session, by item id. */
 const renewed = new Map<string, string>();
+/** Cycles closed by fixture renewals, newest first, by item id. */
+const closedCycles = new Map<string, ItemCycle[]>();
+const archivedChanges = new Map<string, boolean>();
+
+export const FIXTURE_NAMES = {
+  category: "Licences & permits",
+  responsible: "Sample Owner",
+  locations: { [LOCATION_MAIN]: "Main Clinic", [LOCATION_BRANCH]: "East Branch" } as Record<
+    string,
+    string
+  >,
+};
 
 function buildItems(): Item[] {
   const today = startOfDay(new Date());
@@ -91,7 +111,7 @@ function buildItems(): Item[] {
     const id = fixtureId(i);
     const expiry = renewed.get(id) ?? format(addDays(today, s.days), "yyyy-MM-dd");
     const days = differenceInCalendarDays(parseISO(expiry), today);
-    const archived = s.archived ?? false;
+    const archived = archivedChanges.get(id) ?? s.archived ?? false;
     return {
       id,
       title: s.title,
@@ -169,6 +189,39 @@ export async function renewFixtureItem(
       "dev-fixture",
     );
   }
+  const now = new Date().toISOString();
+  closedCycles.set(id, [
+    {
+      id: `${id}-${item.expiry_date}`,
+      expiry_date: item.expiry_date,
+      is_current: false,
+      renewed_at: now,
+      created_at: now,
+    },
+    ...(closedCycles.get(id) ?? []),
+  ]);
   renewed.set(id, body.new_expiry_date);
   return buildItems().find((i) => i.id === id)!;
+}
+
+/** GET /items/{id}/history. */
+export async function getFixtureHistory(dataset: DevDataset, id: string): Promise<ItemCycle[]> {
+  const item = await getFixtureItem(dataset, id);
+  const current: ItemCycle = {
+    id: `${id}-${item.expiry_date}`,
+    expiry_date: item.expiry_date,
+    is_current: true,
+    created_at: new Date().toISOString(),
+  };
+  return [current, ...(closedCycles.get(id) ?? [])];
+}
+
+/** POST /items/{id}/archive and /unarchive. */
+export async function archiveFixtureItem(
+  dataset: DevDataset,
+  id: string,
+  archived: boolean,
+): Promise<void> {
+  await getFixtureItem(dataset, id);
+  archivedChanges.set(id, archived);
 }

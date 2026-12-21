@@ -10,7 +10,7 @@ import {
 import { QueryError } from "@/components/QueryError";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { can } from "@/features/auth/permissions";
-import { useItems, useStatusCounts } from "@/features/items/api";
+import { useDashboardSummary, useItems } from "@/features/items/api";
 import { itemsListHref } from "@/features/items/filters";
 import { ItemRows } from "@/features/items/ItemRows";
 import type { ItemStatus } from "@/features/items/types";
@@ -31,17 +31,17 @@ const BUCKETS: readonly ItemStatus[] = [
 ];
 const LIST_LIMIT = 10;
 
-// US-16 (RT-254, RT-255)
+// US-16 (RT-252, RT-254, RT-255)
 export function DashboardPage() {
   const { role } = useAuth();
   const canWrite = can(role, "items.write");
-  const countQueries = useStatusCounts(BUCKETS);
+  const summary = useDashboardSummary();
   const expired = useItems({ status: "expired", page_size: LIST_LIMIT });
   const expiring = useItems({ status: "expiring_7", page_size: LIST_LIMIT });
 
-  const queries = [...countQueries, expired, expiring];
+  const queries = [summary, expired, expiring];
   const failed = queries.find((q) => q.isError);
-  const counts = BUCKETS.map((status, i) => ({ status, count: countQueries[i].data }));
+  const counts = BUCKETS.map((status) => ({ status, count: summary.data?.totals[status] }));
   const countsLoaded = counts.every((c) => c.count !== undefined);
   const isEmpty = countsLoaded && counts.every((c) => c.count === 0);
 

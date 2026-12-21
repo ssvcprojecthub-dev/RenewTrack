@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { useCallback, useId, useState, type DragEvent } from "react";
+import { useId, useState, type DragEvent } from "react";
 
 import { AlertIcon, CheckCircleIcon, CloseIcon, FileIcon, UploadIcon } from "@/components/icons";
 import { useDataset } from "@/features/items/api";
@@ -9,59 +9,69 @@ import { ACCEPT, formatBytes, uploadDocument, validateFile } from "./upload";
 export type Upload = {
   key: string;
   file: File;
-  status: "uploading" | "done" | "error";
+  status: "ready" | "uploading" | "done" | "error";
   progress: number;
   error?: string;
 };
 
+type Options = {
+  /** false: keep files as "ready" until `uploadReady` is called. */
+  autoStart?: boolean;
+  onUploaded?: () => void;
+};
+
 /** Upload state for one item, owned by the screen so it survives wizard steps. */
-export function useUploads(itemId: string) {
+export function useUploads(itemId: string, { autoStart = true, onUploaded }: Options = {}) {
   const dataset = useDataset();
   const [uploads, setUploads] = useState<Upload[]>([]);
   const patch = (key: string, change: Partial<Upload>) =>
     setUploads((list) => list.map((u) => (u.key === key ? { ...u, ...change } : u)));
 
-  const start = useCallback(
-    (upload: Upload) => {
-      uploadDocument(itemId, upload.file, dataset, (progress) => patch(upload.key, { progress }))
-        .then(() => patch(upload.key, { status: "done", progress: 100 }))
-        .catch((e: unknown) =>
-          patch(upload.key, {
-            status: "error",
-            error: e instanceof Error ? e.message : "Upload failed.",
-          }),
-        );
-    },
-    [itemId, dataset],
-  );
+  /** Uploads one file; resolves to whether it worked. */
+  const start = async ({ key, file }: Upload): Promise<boolean> => {
+    patch(key, { status: "uploading", progress: 0, error: undefined });
+    try {
+      await uploadDocument(itemId, file, dataset, (progress) => patch(key, { progress }));
+      patch(key, { status: "done", progress: 100 });
+      onUploaded?.();
+      return true;
+    } catch (e) {
+      patch(key, { status: "error", error: e instanceof Error ? e.message : "Upload failed." });
+      return false;
+    }
+  };
 
   const add = (files: FileList | File[]) => {
     const fresh = [...files].map<Upload>((file) => {
       const error = validateFile(file);
       return {
-        key: `${file.name}-${file.size}-${crypto.randomUUID()}`,
+        key: crypto.randomUUID(),
         file,
-        status: error ? "error" : "uploading",
+        status: error ? "error" : "ready",
         progress: 0,
         error: error ?? undefined,
       };
     });
     setUploads((list) => [...list, ...fresh]);
-    fresh.filter((u) => u.status === "uploading").forEach(start);
+    if (autoStart) fresh.filter((u) => u.status === "ready").forEach((u) => void start(u));
+  };
+
+  /** Uploads every "ready" file; resolves to the names of those that failed. */
+  const uploadReady = async (): Promise<string[]> => {
+    const ready = uploads.filter((u) => u.status === "ready");
+    const ok = await Promise.all(ready.map(start));
+    return ready.filter((_, i) => !ok[i]).map((u) => u.file.name);
   };
 
   const remove = (key: string) => setUploads((list) => list.filter((u) => u.key !== key));
   const retry = (key: string) => {
     const u = uploads.find((x) => x.key === key);
-    if (!u || validateFile(u.file)) return;
-    patch(key, { status: "uploading", progress: 0, error: undefined });
-    start(u);
+    if (u && !validateFile(u.file)) void start(u);
   };
-  const busy = uploads.some((u) => u.status === "uploading");
-  return { uploads, add, remove, retry, busy };
+  return { uploads, add, remove, retry, uploadReady };
 }
 
-type Props = ReturnType<typeof useUploads> & { label?: string };
+type Props = Omit<ReturnType<typeof useUploads>, "uploadReady"> & { label?: string };
 
 /** Drag-and-drop (or browse) uploader with per-file progress and errors (US-13, RT-234). */
 export function DocumentUploader({ uploads, add, remove, retry, label = "Documents" }: Props) {
@@ -126,6 +136,9 @@ export function DocumentUploader({ uploads, add, remove, retry, label = "Documen
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{u.file.name}</p>
                   <p className="text-sm text-slate-500">{formatBytes(u.file.size)}</p>
+                  {u.status === "ready" && (
+                    <p className="mt-1 text-sm text-slate-600">Ready to upload</p>
+                  )}
                   {u.status === "uploading" && (
                     <div
                       role="progressbar"

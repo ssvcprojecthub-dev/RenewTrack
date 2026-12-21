@@ -2,8 +2,16 @@ import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiRequestError } from "@/api/errors";
+import { fetchDashboardSummary } from "@/features/items/fetchDashboard";
 import { fetchItems } from "@/features/items/fetchItems";
-import type { Item, ItemListQuery, ItemPage, ItemStatus } from "@/features/items/types";
+import type {
+  DashboardSummary,
+  Item,
+  ItemListQuery,
+  ItemPage,
+  ItemStatus,
+  StatusCountsMap,
+} from "@/features/items/types";
 import { localDatePlus } from "@/lib/dates";
 import { renderPage } from "@/test/render";
 
@@ -13,7 +21,12 @@ vi.mock("@/features/items/fetchItems", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/items/fetchItems")>()),
   fetchItems: vi.fn(),
 }));
+vi.mock("@/features/items/fetchDashboard", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/items/fetchDashboard")>()),
+  fetchDashboardSummary: vi.fn(),
+}));
 const fetchItemsMock = vi.mocked(fetchItems);
+const fetchSummaryMock = vi.mocked(fetchDashboardSummary);
 
 function item(title: string, status: ItemStatus, days: number): Item {
   return {
@@ -39,8 +52,27 @@ const ITEMS = [
   item("Old Lease", "archived", -40),
 ];
 
-/** Fake GET /items over a fixed list, honouring status + page_size like the API. */
+/** Fake GET /dashboard/summary + GET /items over a fixed list, honouring status + page_size. */
 function serve(items: Item[]) {
+  const totals: StatusCountsMap = {
+    expired: 0,
+    expiring_7: 0,
+    expiring_30: 0,
+    expiring_90: 0,
+    healthy: 0,
+    archived: 0,
+  };
+  for (const it of items) {
+    totals[it.status] += 1;
+  }
+  const summary: DashboardSummary = {
+    totals,
+    total_active:
+      totals.expired + totals.expiring_7 + totals.expiring_30 + totals.expiring_90 + totals.healthy,
+    thresholds: { expiring_7: 7, expiring_30: 30, expiring_90: 90 },
+    locations: [],
+  };
+  fetchSummaryMock.mockResolvedValue(summary);
   fetchItemsMock.mockImplementation(async (query: ItemListQuery): Promise<ItemPage> => {
     const matches = items.filter((i) => !query.status || i.status === query.status);
     return {
@@ -55,11 +87,13 @@ const card = (label: string) => new RegExp(`^\\d+\\s*${label}\\s*View list$`);
 // Braces matter: a function returned from beforeEach is run as a teardown.
 beforeEach(() => {
   fetchItemsMock.mockReset();
+  fetchSummaryMock.mockReset();
 });
 
 describe("DashboardPage", () => {
   it("shows a greeting and loading states before data arrives", () => {
     fetchItemsMock.mockReturnValue(new Promise(() => {}));
+    fetchSummaryMock.mockReturnValue(new Promise(() => {}));
     renderPage(<DashboardPage />);
     expect(
       screen.getByRole("heading", { level: 1, name: /^Good (morning|afternoon|evening)$/ }),
@@ -153,6 +187,9 @@ describe("DashboardPage", () => {
   });
 
   it("shows the API error message and request id, with a retry", async () => {
+    fetchSummaryMock.mockRejectedValue(
+      new ApiRequestError("Authentication required", 401, "AUTH_REQUIRED", "req-123"),
+    );
     fetchItemsMock.mockRejectedValue(
       new ApiRequestError("Authentication required", 401, "AUTH_REQUIRED", "req-123"),
     );
