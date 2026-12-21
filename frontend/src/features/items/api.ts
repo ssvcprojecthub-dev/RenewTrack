@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { devDataset } from "@/features/auth/devSession";
 
-import { fetchDashboardSummary } from "./fetchDashboard";
+import { fetchDashboardSummary, type SummaryQuery } from "./fetchDashboard";
 import {
   fetchHistory,
   fetchItem,
@@ -18,21 +18,22 @@ export function useDataset() {
   return devDataset(useAuth().token);
 }
 
-export function useItems(query: ItemListQuery) {
+export function useItems(query: ItemListQuery, { enabled = true } = {}) {
   const dataset = useDataset();
   return useQuery({
     queryKey: ["items", "list", dataset, query],
     queryFn: () => fetchItems(query, dataset),
+    enabled,
   });
 }
 
 /** Per-location and organization status summary via GET /api/v1/dashboard/summary (US-16). */
-export function useDashboardSummary(locationId?: string) {
+export function useDashboardSummary(query: SummaryQuery = {}) {
   const dataset = useDataset();
   return useQuery({
     // Under "items" so every item change that invalidates ["items"] refreshes the dashboard too.
-    queryKey: ["items", "summary", dataset, locationId ?? null],
-    queryFn: () => fetchDashboardSummary(locationId, dataset),
+    queryKey: ["items", "summary", dataset, query],
+    queryFn: () => fetchDashboardSummary(query, dataset),
   });
 }
 

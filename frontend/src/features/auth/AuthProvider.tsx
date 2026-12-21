@@ -1,10 +1,16 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 
 import { setAccessToken } from "@/api/client";
 
 export type Role = "owner" | "admin" | "manager" | "staff" | "viewer";
 export type AuthState = { token: string | null; role: Role | null };
-type AuthCtx = AuthState & { signIn: (token: string, role: Role) => void; signOut: () => void };
+type AuthCtx = AuthState & {
+  signIn: (token: string, role: Role) => void;
+  signOut: () => void;
+  /** An admin changed this user's role while they were signed in. */
+  updateRole: (role: Role) => void;
+};
 
 const Ctx = createContext<AuthCtx | null>(null);
 
@@ -16,6 +22,7 @@ export function AuthProvider({
   /** For tests only: start already signed in. */
   initialState?: AuthState;
 }) {
+  const queryClient = useQueryClient();
   const [state, setState] = useState<AuthState>(() => {
     setAccessToken(initialState.token);
     return initialState;
@@ -24,15 +31,18 @@ export function AuthProvider({
     () => ({
       ...state,
       signIn: (token, role) => {
+        queryClient.clear(); // never show one user's data to the next
         setAccessToken(token);
         setState({ token, role });
       },
       signOut: () => {
+        queryClient.clear();
         setAccessToken(null);
         setState({ token: null, role: null });
       },
+      updateRole: (role) => setState((s) => ({ ...s, role })),
     }),
-    [state],
+    [state, queryClient],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

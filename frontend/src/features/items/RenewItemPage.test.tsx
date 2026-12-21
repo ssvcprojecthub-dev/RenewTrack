@@ -3,12 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiRequestError } from "@/api/errors";
 import { uploadDocument } from "@/features/documents/upload";
+import { fetchMe } from "@/features/auth/fetchMe";
 import { renderPage } from "@/test/render";
 
 import { fetchItem, renewItem } from "./fetchItems";
 import { RenewItemPage } from "./RenewItemPage";
 import type { ItemDetail } from "./types";
 
+vi.mock("@/features/auth/fetchMe", () => ({ fetchMe: vi.fn() }));
 vi.mock("./fetchItems", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./fetchItems")>()),
   fetchItem: vi.fn(),
@@ -53,6 +55,13 @@ const next = () => fireEvent.click(screen.getByRole("button", { name: /^(Next|Sk
 // Braces matter: a function returned from beforeEach is run as a teardown.
 beforeEach(() => {
   fetchItemMock.mockReset();
+  vi.mocked(fetchMe).mockResolvedValue({
+    user_id: "user-1",
+    name: "Asha",
+    organization_name: "Clinic",
+    role: "owner",
+    location_ids: ["loc"],
+  });
   renewItemMock.mockReset();
   uploadMock.mockReset();
 });

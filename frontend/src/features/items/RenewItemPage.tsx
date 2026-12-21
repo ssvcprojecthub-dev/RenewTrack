@@ -7,7 +7,8 @@ import { ArrowRightIcon, CheckCircleIcon, ChevronRightIcon } from "@/components/
 import { QueryError } from "@/components/QueryError";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { can } from "@/features/auth/permissions";
+import { canOnItem } from "@/features/auth/permissions";
+import { useMe } from "@/features/auth/useMe";
 import { DocumentUploader, useUploads } from "@/features/documents/DocumentUploader";
 import { describeDaysLeft, formatDate } from "@/lib/dates";
 import { CYCLE_LABEL, suggestNextExpiry } from "@/lib/recurrence";
@@ -31,9 +32,10 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 export function RenewItemPage() {
   const { itemId = "" } = useParams();
   const { role } = useAuth();
+  const me = useMe();
   const item = useItem(itemId);
 
-  if (item.isPending) {
+  if (item.isPending || (role === "staff" && me.isPending)) {
     return (
       <p aria-busy="true" className="text-slate-600">
         Loading item…
@@ -43,7 +45,7 @@ export function RenewItemPage() {
   if (!item.data) {
     return <QueryError error={item.error} onRetry={() => void item.refetch()} />;
   }
-  if (!can(role, "items.renew") || item.data.archived) {
+  if (!canOnItem(role, me.data?.user_id, "items.renew", item.data) || item.data.archived) {
     return (
       <section aria-labelledby="page-title" className="mx-auto max-w-2xl">
         <h1 id="page-title" className="text-2xl font-semibold">
@@ -52,7 +54,9 @@ export function RenewItemPage() {
         <p className="mt-2 text-slate-600">
           {item.data.archived
             ? "Archived items can't be renewed. Unarchive it first."
-            : "Your role doesn't allow renewing items. Ask an owner or admin."}
+            : role === "staff"
+              ? "You can only renew items you are responsible for."
+              : "Your role doesn't allow renewing items. Ask an owner or admin."}
         </p>
         <Link to={`/items/${itemId}`} className="mt-4 inline-block font-semibold text-brand-600">
           Back to item

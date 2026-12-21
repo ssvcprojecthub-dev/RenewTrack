@@ -55,12 +55,15 @@ class ItemRepository(TenantRepository[ComplianceItem]):
         location_ids: frozenset[UUID] | None = None,
         restrict_to_locations: bool = False,
         location_id: UUID | None = None,
+        responsible_user_id: UUID | None = None,
     ) -> list[ComplianceItem]:
         stmt = self.query()
         if restrict_to_locations:
             stmt = stmt.where(ComplianceItem.location_id.in_(location_ids or frozenset()))
         if location_id is not None:
             stmt = stmt.where(ComplianceItem.location_id == location_id)
+        if responsible_user_id is not None:
+            stmt = stmt.where(ComplianceItem.responsible_user_id == responsible_user_id)
         return list(self.session.scalars(stmt).all())
 
 

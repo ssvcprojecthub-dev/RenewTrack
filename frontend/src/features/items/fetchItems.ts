@@ -79,7 +79,13 @@ export type ItemNames = { location?: string; category?: string; responsible?: st
 
 /** Names for an item's location, category and responsible person. */
 export async function fetchNames(item: ItemDetail, dataset: DevDataset | null): Promise<ItemNames> {
-  if (dataset) return { ...FIXTURE_NAMES, location: FIXTURE_NAMES.locations[item.location_id] };
+  if (dataset) {
+    return {
+      category: FIXTURE_NAMES.category,
+      location: FIXTURE_NAMES.locations[item.location_id],
+      responsible: FIXTURE_NAMES.people[item.responsible_user_id],
+    };
+  }
   const [locations, categories, members] = await Promise.all([
     apiRequest<LocationItem[]>("/api/v1/locations"),
     apiRequest<Category[]>("/api/v1/items/categories"),
