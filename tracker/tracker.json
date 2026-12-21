@@ -9610,10 +9610,10 @@
     341
    ],
    "seq": 40,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-21",
+   "completed_on": "2026-12-21",
+   "completed_by": "Venu Thota",
    "pr": null,
    "notes": null
   },
@@ -11201,6 +11201,13 @@
    "to": "Done",
    "by": "SamppurnaTH",
    "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6"
+  },
+  {
+   "date": "2026-12-21",
+   "id": 350,
+   "from": "To Do",
+   "to": "Done",
+   "by": "Venu Thota"
   }
  ]
 }
