@@ -61,11 +61,11 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-06: Create a compliance item** (RT-180) | Nanda | Sprint 1 (Wk 3-4) | 8 | 0 / 8 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-07: Edit or archive an item** (RT-189) | Nanda | Sprint 1 (Wk 3-4) | 3 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-08: Define renewal cycles** (RT-195) | Nanda | Sprint 1 (Wk 3-4) | 5 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
-| **US-09: Mark an item as renewed** (RT-202) | Nanda | Sprint 2 (Wk 5-6) | 8 | 1 / 7 | `█░░░░░░░░░` 14% | 🔄 In Progress |  |  |
+| **US-09: Mark an item as renewed** (RT-202) | Nanda | Sprint 2 (Wk 5-6) | 8 | 1 / 7 | `█░░░░░░░░░` 14% | 🔄 In Progress |  | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) |
 | **US-10: Create items from an industry template** (RT-210) | Nanda | Sprint 2 (Wk 5-6) | 5 | 0 / 7 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-11: Import items from CSV** (RT-218) | Nanda | Sprint 2 (Wk 5-6) | 8 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-12: Tags and custom categories (stretch)** (RT-225) | Nanda | Stretch Backlog | 5 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
-| **US-13: Upload documents to an item** (RT-230) | Nanda | Sprint 2 (Wk 5-6) | 8 | 1 / 8 | `█░░░░░░░░░` 12% | 🔄 In Progress |  |  |
+| **US-13: Upload documents to an item** (RT-230) | Nanda | Sprint 2 (Wk 5-6) | 8 | 1 / 8 | `█░░░░░░░░░` 12% | 🔄 In Progress |  | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) |
 | **US-14: View and download documents** (RT-239) | Nanda | Sprint 2 (Wk 5-6) | 5 | 0 / 6 | `░░░░░░░░░░` 0% | 🔄 In Progress |  |  |
 | **US-15: Delete a document** (RT-246) | Nanda | Sprint 2 (Wk 5-6) | 2 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-16: Dashboard with status counts per location** (RT-251) | Afisha | Sprint 2 (Wk 5-6) | 8 | 6 / 7 | `█████████░` 86% | 🔄 In Progress |  | [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6) [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8) |
@@ -119,6 +119,8 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-21 | RT-234 Drag-and-drop uploader with progress and error states | Done → **Done** | SamppurnaTH | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10)  |
+| 2026-12-21 | RT-205 Mark-as-renewed dialog (fewer than 3 clicks from dashboard) and renewal… | Done → **Done** | SamppurnaTH | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10)  |
 | 2026-12-21 | RT-241 Document list and preview/download actions on item detail | To Do → **In Progress** | Narayana |   |
 | 2026-12-21 | RT-234 Drag-and-drop uploader with progress and error states | To Do → **Done** | Narayana |   |
 | 2026-12-21 | RT-205 Mark-as-renewed dialog (fewer than 3 clicks from dashboard) and renewal… | To Do → **Done** | Narayana |   |
@@ -398,7 +400,7 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 
 - 🔄 **US-09: Mark an item as renewed** (RT-202) — Nanda · 8 SP
   - [ ] `RT-204` Cancel pending reminders of the old cycle and schedule for new cycle — Afisha · 6h · W5
-  - [x] `RT-205` Mark-as-renewed dialog (fewer than 3 clicks from dashboard) and renewal history view — Narayana · 10h · W5 · ✅ Done 2026-12-21
+  - [x] `RT-205` Mark-as-renewed dialog (fewer than 3 clicks from dashboard) and renewal history view — Narayana · 10h · W5 · ✅ Done 2026-12-21 · [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10)
   - [ ] `RT-203` POST /items/{id}/renew: create new ItemCycle, keep history, reset status — Nanda · 10h · W5
   - [ ] `RT-206` Write audit entry on renewal — Nanda · 2h · W5
   - [ ] `RT-207` Unit tests: renewal workflow — Nanda · 4h · W5
@@ -423,7 +425,7 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 #### EP-06 Documents (PRD Epic 3)
 
 - 🔄 **US-13: Upload documents to an item** (RT-230) — Nanda · 8 SP
-  - [x] `RT-234` Drag-and-drop uploader with progress and error states — Narayana · 8h · W5 · ✅ Done 2026-12-21
+  - [x] `RT-234` Drag-and-drop uploader with progress and error states — Narayana · 8h · W5 · ✅ Done 2026-12-21 · [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10)
   - [ ] `RT-235` File upload abuse tests (renamed extensions, oversized, polyglot, path traversal) — Vishnu · 8h · W5
   - [ ] `RT-237` API tests (positive, negative, authorization): document upload — Vishnu · 4h · W5
   - [ ] `RT-231` Document model and POST /items/{id}/documents (multi-file) — Nanda · 8h · W5
