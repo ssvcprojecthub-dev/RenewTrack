@@ -1,16 +1,25 @@
-"""Calendar endpoints. TODO(sprint): implement — see docs/architecture/03-api-design.md."""
+"""Calendar endpoint (US-18)."""
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query
+
+from app.api.deps import require_permission
+from app.domain.permissions import Permission
+from app.schemas.workspace import CalendarOut
+from app.services.context import RequestContext
+from app.services.workspace import DashboardService
 
 router = APIRouter(prefix="/calendar", tags=["calendar"])
 
+CanRead = Annotated[RequestContext, Depends(require_permission(Permission.ITEMS_READ))]
 
-@router.get(
-    "",
-    summary="Items by expiry date for a month (US-18)",
-    status_code=status.HTTP_501_NOT_IMPLEMENTED,
-)
-def get_calendar_0() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-18 not implemented yet")
+
+@router.get("", response_model=CalendarOut, summary="Items by expiry date for a month (US-18)")
+def get_calendar(
+    ctx: CanRead,
+    month: Annotated[str, Query(pattern=r"^\d{4}-\d{2}$")],
+) -> CalendarOut:
+    return DashboardService(ctx).calendar(month)

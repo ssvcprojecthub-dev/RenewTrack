@@ -2,20 +2,22 @@
 
 from __future__ import annotations
 
+import builtins
 from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import update
+from sqlalchemy import or_, select, update
 
 from app.core.clock import Clock, local_today, system_clock
 from app.core.errors import NotFound, PermissionDenied
 from app.domain.permissions import Permission, ResourceRef, Scope, is_allowed, scope_for
 from app.domain.plans import LIMITS, Plan, check_capacity
 from app.domain.status import StatusThresholds, compute_status, days_until_expiry
-from app.models import ComplianceItem, Location, Organization, ReminderLog
+from app.models import Category, ComplianceItem, ItemCycle, Location, Organization, ReminderLog
 from app.repositories.items import CycleRepository, ItemRepository
 from app.repositories.locations import LocationRepository
-from app.schemas.items import ItemCreate, ItemListQuery, ItemOut, RenewRequest
+from app.schemas.items import ItemCreate, ItemListQuery, ItemOut, ItemUpdate, RenewRequest
+from app.schemas.workspace import CategoryCreate, CategoryOut, ItemCycleOut, ItemDetailOut
 from app.services import audit
 from app.services.context import RequestContext
 
@@ -50,11 +52,54 @@ class ItemService:
         # (derived from current_expiry_date vs local date); kept simple here.
         if q.status:
             out = [o for o in out if o.status == q.status]
+            return out, len(out)
         return out, total
 
-    def get(self, item_id: UUID) -> ItemOut:
+    def get(self, item_id: UUID) -> ItemDetailOut:
         item = self._load_readable(item_id)
-        return self._to_out(item)
+        return self._to_detail(item)
+
+    def list_categories(self) -> builtins.list[CategoryOut]:
+        rows = self.ctx.session.scalars(
+            select(Category)
+            .where(
+                or_(
+                    Category.organization_id == self.ctx.organization_id,
+                    Category.organization_id.is_(None),
+                )
+            )
+            .order_by(Category.name.asc())
+        ).all()
+        return [
+            CategoryOut(id=c.id, name=c.name, is_custom=c.organization_id is not None)
+            for c in rows
+        ]
+
+    def create_category(self, data: CategoryCreate) -> CategoryOut:
+        cat = Category(organization_id=self.ctx.organization_id, name=data.name)
+        self.ctx.session.add(cat)
+        self.ctx.session.flush()
+        return CategoryOut(id=cat.id, name=cat.name, is_custom=True)
+
+    def history(self, item_id: UUID) -> builtins.list[ItemCycleOut]:
+        item = self._load_readable(item_id)
+        rows = self.ctx.session.scalars(
+            self.cycles.query()
+            .where(ItemCycle.item_id == item.id)
+            .order_by(ItemCycle.expiry_date.desc(), ItemCycle.created_at.desc())
+        ).all()
+        return [
+            ItemCycleOut(
+                id=c.id,
+                issue_date=c.issue_date,
+                expiry_date=c.expiry_date,
+                is_current=c.is_current,
+                renewed_at=c.renewed_at,
+                renewed_by=c.renewed_by,
+                created_at=c.created_at,
+            )
+            for c in rows
+        ]
 
     # ---------- commands ----------
     def create(self, data: ItemCreate) -> ItemOut:
@@ -106,6 +151,90 @@ class ItemService:
             ip=self.ctx.ip,
         )
         return self._to_out(item)
+
+    def update(self, item_id: UUID, data: ItemUpdate) -> ItemDetailOut:
+        item = self._load_readable(item_id)
+        if not is_allowed(self.ctx.actor, Permission.ITEMS_WRITE, self._ref(item)):
+            raise PermissionDenied()
+        before = {
+            "title": item.title,
+            "category_id": str(item.category_id),
+            "responsible_user_id": str(item.responsible_user_id),
+            "cycle_type": item.cycle_type,
+        }
+        for field in (
+            "title",
+            "category_id",
+            "responsible_user_id",
+            "cycle_type",
+            "cycle_custom_days",
+            "issuing_authority",
+            "reference_number",
+            "cost",
+            "notes",
+            "tags",
+        ):
+            if field in data.model_fields_set:
+                setattr(item, field, getattr(data, field))
+        after = {
+            "title": item.title,
+            "category_id": str(item.category_id),
+            "responsible_user_id": str(item.responsible_user_id),
+            "cycle_type": item.cycle_type,
+        }
+        audit.record(
+            self.ctx.session,
+            organization_id=self.ctx.organization_id,
+            actor_user_id=self.ctx.actor.user_id,
+            action="item.updated",
+            entity_type="compliance_item",
+            entity_id=item.id,
+            changes=audit.diff(before, after),
+            ip=self.ctx.ip,
+        )
+        return self._to_detail(item)
+
+    def archive(self, item_id: UUID) -> ItemDetailOut:
+        item = self._load_readable(item_id)
+        if not is_allowed(self.ctx.actor, Permission.ITEMS_WRITE, self._ref(item)):
+            raise PermissionDenied()
+        if item.archived_at is None:
+            item.archived_at = self.clock.now_utc()
+            audit.record(
+                self.ctx.session,
+                organization_id=self.ctx.organization_id,
+                actor_user_id=self.ctx.actor.user_id,
+                action="item.archived",
+                entity_type="compliance_item",
+                entity_id=item.id,
+                ip=self.ctx.ip,
+            )
+        return self._to_detail(item)
+
+    def unarchive(self, item_id: UUID) -> ItemDetailOut:
+        item = self._load_readable(item_id)
+        if not is_allowed(self.ctx.actor, Permission.ITEMS_WRITE, self._ref(item)):
+            raise PermissionDenied()
+        if item.archived_at is not None:
+            org = self.ctx.session.get(Organization, self.ctx.organization_id)
+            if org is None:
+                raise NotFound("Organization")
+            check_capacity(
+                LIMITS[Plan(org.plan)].max_active_items,
+                self.items.active_count(),
+                resource="items",
+            )
+            item.archived_at = None
+            audit.record(
+                self.ctx.session,
+                organization_id=self.ctx.organization_id,
+                actor_user_id=self.ctx.actor.user_id,
+                action="item.unarchived",
+                entity_type="compliance_item",
+                entity_id=item.id,
+                ip=self.ctx.ip,
+            )
+        return self._to_detail(item)
 
     def renew(self, item_id: UUID, data: RenewRequest) -> ItemOut:
         """US-09: close current cycle, open a new one, cancel old reminders — one transaction."""
@@ -207,4 +336,28 @@ class ItemService:
             reference_number=item.reference_number,
             tags=item.tags or [],
             archived=item.archived_at is not None,
+        )
+
+    def _to_detail(self, item: ComplianceItem) -> ItemDetailOut:
+        base = self._to_out(item)
+        cycle = self.cycles.get(item.current_cycle_id) if item.current_cycle_id else None
+        return ItemDetailOut(
+            id=base.id,
+            title=base.title,
+            location_id=base.location_id,
+            category_id=base.category_id,
+            responsible_user_id=base.responsible_user_id,
+            expiry_date=base.expiry_date,
+            issue_date=cycle.issue_date if cycle else None,
+            cycle_type=base.cycle_type,
+            cycle_custom_days=item.cycle_custom_days,
+            status=base.status,
+            days_until_expiry=base.days_until_expiry,
+            issuing_authority=base.issuing_authority,
+            reference_number=base.reference_number,
+            cost=item.cost,
+            notes=item.notes,
+            tags=base.tags,
+            archived=base.archived,
+            archived_at=item.archived_at,
         )

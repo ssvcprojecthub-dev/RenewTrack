@@ -1,51 +1,160 @@
-"""Auth endpoints. TODO(sprint): implement — see docs/architecture/03-api-design.md."""
+"""Auth endpoints (US-01, US-02). Thin router: validate → call service → set cookie."""
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, status
+import ipaddress
+
+from fastapi import APIRouter, Request, Response, status
+
+from app.api.deps import DbSession
+from app.core.config import get_settings
+from app.schemas.auth import (
+    LoginRequest,
+    PasswordResetConfirm,
+    PasswordResetRequest,
+    RegisterRequest,
+    TokenResponse,
+)
+from app.services import auth as auth_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+REFRESH_COOKIE_NAME = "rt_refresh"
+REFRESH_COOKIE_PATH = "/api/v1/auth"
+
+
+def _set_refresh_cookie(response: Response, raw_token: str) -> None:
+    settings = get_settings()
+    response.set_cookie(
+        key=REFRESH_COOKIE_NAME,
+        value=raw_token,
+        httponly=True,
+        secure=settings.is_production_like,
+        samesite="strict",
+        path=REFRESH_COOKIE_PATH,
+        max_age=settings.REFRESH_TOKEN_TTL_DAYS * 86400,
+    )
+
+
+def _clear_refresh_cookie(response: Response) -> None:
+    settings = get_settings()
+    response.delete_cookie(
+        key=REFRESH_COOKIE_NAME,
+        httponly=True,
+        secure=settings.is_production_like,
+        samesite="strict",
+        path=REFRESH_COOKIE_PATH,
+    )
+
+
+def _client_ip(request: Request) -> str | None:
+    if not request.client or not request.client.host:
+        return None
+    try:
+        ipaddress.ip_address(request.client.host)
+    except ValueError:
+        return None
+    return request.client.host
 
 
 @router.post(
     "/register",
+    response_model=TokenResponse,
     summary="Register organization + owner (US-01)",
-    status_code=status.HTTP_501_NOT_IMPLEMENTED,
+    status_code=status.HTTP_201_CREATED,
 )
-def post_auth_0() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-01 not implemented yet")
-
-
-@router.post("/login", summary="Log in (US-02)", status_code=status.HTTP_501_NOT_IMPLEMENTED)
-def post_auth_1() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-02 not implemented yet")
+def register(
+    body: RegisterRequest,
+    request: Request,
+    response: Response,
+    session: DbSession,
+) -> TokenResponse:
+    outcome = auth_service.register(session, body, ip=_client_ip(request))
+    if outcome.error is not None:
+        raise outcome.error
+    assert outcome.token_response is not None and outcome.refresh_token is not None
+    _set_refresh_cookie(response, outcome.refresh_token)
+    return outcome.token_response
 
 
 @router.post(
-    "/refresh", summary="Rotate refresh token (US-02)", status_code=status.HTTP_501_NOT_IMPLEMENTED
+    "/login",
+    response_model=TokenResponse,
+    summary="Log in (US-02)",
 )
-def post_auth_2() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-02 not implemented yet")
+def login(
+    body: LoginRequest,
+    request: Request,
+    response: Response,
+    session: DbSession,
+) -> TokenResponse:
+    outcome = auth_service.login(session, body, ip=_client_ip(request))
+    if outcome.error is not None:
+        # Commit failed_login_count / locked_until before raising the HTTP error.
+        session.commit()
+        raise outcome.error
+    assert outcome.token_response is not None and outcome.refresh_token is not None
+    _set_refresh_cookie(response, outcome.refresh_token)
+    return outcome.token_response
 
 
-@router.post("/logout", summary="Log out (US-02)", status_code=status.HTTP_501_NOT_IMPLEMENTED)
-def post_auth_3() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-02 not implemented yet")
+@router.post(
+    "/refresh",
+    response_model=TokenResponse,
+    summary="Rotate refresh token (US-02)",
+)
+def refresh(
+    request: Request,
+    response: Response,
+    session: DbSession,
+) -> TokenResponse:
+    outcome = auth_service.refresh(session, request.cookies.get(REFRESH_COOKIE_NAME))
+    if outcome.error is not None:
+        # Commit family revocation (reuse detection) before returning 401.
+        session.commit()
+        _clear_refresh_cookie(response)
+        raise outcome.error
+    assert outcome.token_response is not None and outcome.refresh_token is not None
+    _set_refresh_cookie(response, outcome.refresh_token)
+    return outcome.token_response
+
+
+@router.post(
+    "/logout",
+    summary="Log out (US-02)",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def logout(
+    request: Request,
+    session: DbSession,
+) -> Response:
+    auth_service.logout(session, request.cookies.get(REFRESH_COOKIE_NAME))
+    resp = Response(status_code=status.HTTP_204_NO_CONTENT)
+    _clear_refresh_cookie(resp)
+    return resp
 
 
 @router.post(
     "/password-reset/request",
     summary="Request password reset (US-02)",
-    status_code=status.HTTP_501_NOT_IMPLEMENTED,
+    status_code=status.HTTP_204_NO_CONTENT,
 )
-def post_auth_4() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-02 not implemented yet")
+def password_reset_request(
+    body: PasswordResetRequest,
+    session: DbSession,
+) -> None:
+    auth_service.request_password_reset(session, body)
 
 
 @router.post(
     "/password-reset/confirm",
     summary="Confirm password reset (US-02)",
-    status_code=status.HTTP_501_NOT_IMPLEMENTED,
+    status_code=status.HTTP_204_NO_CONTENT,
 )
-def post_auth_5() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-02 not implemented yet")
+def password_reset_confirm(
+    body: PasswordResetConfirm,
+    session: DbSession,
+) -> None:
+    outcome = auth_service.confirm_password_reset(session, body)
+    if outcome.error is not None:
+        raise outcome.error

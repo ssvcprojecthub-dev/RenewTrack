@@ -1,31 +1,47 @@
-"""Locations endpoints. TODO(sprint): implement — see docs/architecture/03-api-design.md."""
+"""Locations endpoints (US-04)."""
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, status
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, status
+
+from app.api.deps import Ctx, require_permission
+from app.domain.permissions import Permission
+from app.schemas.workspace import LocationCreate, LocationOut, LocationUpdate
+from app.services.context import RequestContext
+from app.services.workspace import LocationService
 
 router = APIRouter(prefix="/locations", tags=["locations"])
 
-
-@router.get("", summary="List locations (US-04)", status_code=status.HTTP_501_NOT_IMPLEMENTED)
-def get_locations_0() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-04 not implemented yet")
+CanManage = Annotated[RequestContext, Depends(require_permission(Permission.LOCATIONS_MANAGE))]
 
 
-@router.post("", summary="Create location (US-04)", status_code=status.HTTP_501_NOT_IMPLEMENTED)
-def post_locations_1() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-04 not implemented yet")
+@router.get("", response_model=list[LocationOut], summary="List locations (US-04)")
+def list_locations(ctx: Ctx) -> list[LocationOut]:
+    return LocationService(ctx).list()
 
 
-@router.patch(
-    "/{location_id}", summary="Update location (US-04)", status_code=status.HTTP_501_NOT_IMPLEMENTED
+@router.post(
+    "",
+    response_model=LocationOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create location (US-04)",
 )
-def patch_locations_2() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-04 not implemented yet")
+def create_location(ctx: CanManage, body: LocationCreate) -> LocationOut:
+    return LocationService(ctx).create(body)
+
+
+@router.patch("/{location_id}", response_model=LocationOut, summary="Update location (US-04)")
+def update_location(ctx: CanManage, location_id: UUID, body: LocationUpdate) -> LocationOut:
+    return LocationService(ctx).update(location_id, body)
 
 
 @router.delete(
-    "/{location_id}", summary="Delete location (US-04)", status_code=status.HTTP_501_NOT_IMPLEMENTED
+    "/{location_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete location (US-04)",
 )
-def delete_locations_3() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-04 not implemented yet")
+def delete_location(ctx: CanManage, location_id: UUID) -> None:
+    LocationService(ctx).delete(location_id)

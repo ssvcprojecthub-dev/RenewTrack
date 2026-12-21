@@ -7,10 +7,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
 
-from app.api.deps import require_permission
+from app.api.deps import Ctx, require_permission
 from app.domain.permissions import Permission
 from app.schemas.common import Page, PageMeta
-from app.schemas.items import ItemCreate, ItemListQuery, ItemOut, RenewRequest
+from app.schemas.items import ItemCreate, ItemListQuery, ItemOut, ItemUpdate, RenewRequest
+from app.schemas.workspace import CategoryCreate, CategoryOut, ItemCycleOut, ItemDetailOut
 from app.services.context import RequestContext
 from app.services.items import ItemService
 
@@ -19,6 +20,21 @@ router = APIRouter(prefix="/items", tags=["items"])
 CanRead = Annotated[RequestContext, Depends(require_permission(Permission.ITEMS_READ))]
 CanWrite = Annotated[RequestContext, Depends(require_permission(Permission.ITEMS_WRITE))]
 CanRenew = Annotated[RequestContext, Depends(require_permission(Permission.ITEMS_RENEW))]
+
+
+@router.get("/categories", response_model=list[CategoryOut], summary="List categories (US-12)")
+def list_categories(ctx: Ctx) -> list[CategoryOut]:
+    return ItemService(ctx).list_categories()
+
+
+@router.post(
+    "/categories",
+    response_model=CategoryOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create custom category (US-12)",
+)
+def create_category(ctx: CanWrite, body: CategoryCreate) -> CategoryOut:
+    return ItemService(ctx).create_category(body)
 
 
 @router.get("", response_model=Page[ItemOut], summary="List items with filters (US-17)")
@@ -34,11 +50,35 @@ def create_item(ctx: CanWrite, body: ItemCreate) -> ItemOut:
     return ItemService(ctx).create(body)
 
 
-@router.get("/{item_id}", response_model=ItemOut, summary="Item detail")
-def get_item(ctx: CanRead, item_id: UUID) -> ItemOut:
+@router.get("/{item_id}", response_model=ItemDetailOut, summary="Item detail")
+def get_item(ctx: CanRead, item_id: UUID) -> ItemDetailOut:
     return ItemService(ctx).get(item_id)
+
+
+@router.patch("/{item_id}", response_model=ItemDetailOut, summary="Update item (US-07)")
+def update_item(ctx: CanWrite, item_id: UUID, body: ItemUpdate) -> ItemDetailOut:
+    return ItemService(ctx).update(item_id, body)
 
 
 @router.post("/{item_id}/renew", response_model=ItemOut, summary="Mark as renewed (US-09)")
 def renew_item(ctx: CanRenew, item_id: UUID, body: RenewRequest) -> ItemOut:
     return ItemService(ctx).renew(item_id, body)
+
+
+@router.post("/{item_id}/archive", response_model=ItemDetailOut, summary="Archive item (US-07)")
+def archive_item(ctx: CanWrite, item_id: UUID) -> ItemDetailOut:
+    return ItemService(ctx).archive(item_id)
+
+
+@router.post(
+    "/{item_id}/unarchive", response_model=ItemDetailOut, summary="Unarchive item (US-07)"
+)
+def unarchive_item(ctx: CanWrite, item_id: UUID) -> ItemDetailOut:
+    return ItemService(ctx).unarchive(item_id)
+
+
+@router.get(
+    "/{item_id}/history", response_model=list[ItemCycleOut], summary="Cycle history (US-09)"
+)
+def item_history(ctx: CanRead, item_id: UUID) -> list[ItemCycleOut]:
+    return ItemService(ctx).history(item_id)

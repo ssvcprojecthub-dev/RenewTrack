@@ -1,12 +1,24 @@
-"""Audit endpoints. TODO(sprint): implement — see docs/architecture/03-api-design.md."""
+"""Audit log endpoints (US-26)."""
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query
+
+from app.api.deps import require_permission
+from app.domain.permissions import Permission
+from app.schemas.common import Page, PageMeta
+from app.schemas.workspace import AuditLogOut, AuditLogQuery
+from app.services.context import RequestContext
+from app.services.workspace import AuditService
 
 router = APIRouter(prefix="/audit", tags=["audit"])
 
+CanReadAudit = Annotated[RequestContext, Depends(require_permission(Permission.AUDIT_READ))]
 
-@router.get("", summary="List audit entries (US-26)", status_code=status.HTTP_501_NOT_IMPLEMENTED)
-def get_audit_0() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-26 not implemented yet")
+
+@router.get("", response_model=Page[AuditLogOut], summary="List audit entries (US-26)")
+def list_audit(ctx: CanReadAudit, q: Annotated[AuditLogQuery, Query()]) -> Page[AuditLogOut]:
+    data, total = AuditService(ctx).list(q)
+    return Page(data=data, meta=PageMeta(page=q.page, page_size=q.page_size, total=total))

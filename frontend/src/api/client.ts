@@ -10,6 +10,7 @@ let accessToken: string | null = null; // in memory only — never localStorage 
 export const setAccessToken = (t: string | null) => {
   accessToken = t;
 };
+export const getAccessToken = () => accessToken;
 
 const auth: Middleware = {
   async onRequest({ request }) {

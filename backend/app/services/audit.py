@@ -2,12 +2,23 @@
 
 from __future__ import annotations
 
+import ipaddress
 from typing import Any
 from uuid import UUID
 
 from sqlalchemy.orm import Session
 
 from app.models import AuditLog
+
+
+def _safe_ip(ip: str | None) -> str | None:
+    if not ip:
+        return None
+    try:
+        ipaddress.ip_address(ip)
+    except ValueError:
+        return None
+    return ip
 
 
 def record(
@@ -29,7 +40,7 @@ def record(
             entity_type=entity_type,
             entity_id=entity_id,
             changes=changes,
-            ip=ip,
+            ip=_safe_ip(ip),
         )
     )
 
