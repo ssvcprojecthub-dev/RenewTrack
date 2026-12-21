@@ -5542,10 +5542,10 @@
     203
    ],
    "seq": 21,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-21",
+   "completed_on": "2026-12-21",
+   "completed_by": "Narayana",
    "pr": null,
    "notes": null
   },
@@ -6352,10 +6352,10 @@
     231
    ],
    "seq": 23,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-21",
+   "completed_on": "2026-12-21",
+   "completed_by": "Narayana",
    "pr": null,
    "notes": null
   },
@@ -6548,8 +6548,8 @@
     240
    ],
    "seq": 24,
-   "status": "To Do",
-   "started_on": null,
+   "status": "In Progress",
+   "started_on": "2026-12-21",
    "completed_on": null,
    "completed_by": null,
    "pr": null,
@@ -11300,6 +11300,27 @@
    "to": "Done",
    "by": "surya29916",
    "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8"
+  },
+  {
+   "date": "2026-12-21",
+   "id": 205,
+   "from": "To Do",
+   "to": "Done",
+   "by": "Narayana"
+  },
+  {
+   "date": "2026-12-21",
+   "id": 234,
+   "from": "To Do",
+   "to": "Done",
+   "by": "Narayana"
+  },
+  {
+   "date": "2026-12-21",
+   "id": 241,
+   "from": "To Do",
+   "to": "In Progress",
+   "by": "Narayana"
   }
  ]
 }

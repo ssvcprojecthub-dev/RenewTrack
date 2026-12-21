@@ -48,8 +48,11 @@ export function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
 
-  // Close the mobile menu whenever the route changes.
-  useEffect(() => setMenuOpen(false), [location.pathname]);
+  // On every route change: close the mobile menu and start the new page at the top.
+  useEffect(() => {
+    setMenuOpen(false);
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
 
   return (
     <div className="min-h-screen md:flex">

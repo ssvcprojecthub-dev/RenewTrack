@@ -1,215 +1,320 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useId, useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router-dom";
+import clsx from "clsx";
+import type { ReactNode } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
 
-import { apiRequest, type ItemCycle, type ItemDetail } from "@/api/workspace";
-import { ArchiveIcon, ArrowLeftIcon, CheckCircleIcon } from "@/components/icons";
+import { ApiRequestError } from "@/api/errors";
+import {
+  AlertIcon,
+  ArchiveIcon,
+  CalendarIcon,
+  CheckCircleIcon,
+  ChevronRightIcon,
+  ClockIcon,
+  FileIcon,
+  SlidersIcon,
+} from "@/components/icons";
 import { QueryError } from "@/components/QueryError";
 import { StatusBadge } from "@/components/StatusBadge";
-import { formatDate } from "@/lib/dates";
+import { Tabs } from "@/components/Tabs";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { can } from "@/features/auth/permissions";
+import { CYCLE_LABEL } from "@/lib/recurrence";
+import { DocumentsPanel } from "@/features/documents/DocumentsPanel";
+import { describeDaysLeft, formatDate } from "@/lib/dates";
 
-// US-07, US-09
+import { useItem, useItemHistory, useItemNames, useSetArchived } from "./api";
+import type { ItemDetail } from "./types";
+
+export type RenewedState = { renewedTo?: string; failedUploads?: string[] };
+
+// US-09, US-13, US-14: item detail. Renew is two clicks from the dashboard (row → Renew).
 export function ItemDetailPage() {
-  const { itemId } = useParams();
-  const qc = useQueryClient();
-  const [newExpiry, setNewExpiry] = useState("");
-  const [notice, setNotice] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const renewId = useId();
+  const { itemId = "" } = useParams();
+  const location = useLocation();
+  const { renewedTo, failedUploads = [] } = (location.state as RenewedState | null) ?? {};
+  const { role } = useAuth();
+  const item = useItem(itemId);
+  const archive = useSetArchived(itemId);
 
-  const item = useQuery({
-    queryKey: ["item", itemId],
-    queryFn: () => apiRequest<ItemDetail>(`/api/v1/items/${itemId}`),
-    enabled: Boolean(itemId),
-  });
-  const history = useQuery({
-    queryKey: ["item-history", itemId],
-    queryFn: () => apiRequest<ItemCycle[]>(`/api/v1/items/${itemId}/history`),
-    enabled: Boolean(itemId),
-  });
-
-  const renew = useMutation({
-    mutationFn: () =>
-      apiRequest<ItemDetail>(`/api/v1/items/${itemId}/renew`, {
-        method: "POST",
-        body: JSON.stringify({ new_expiry_date: newExpiry }),
-      }),
-    onSuccess: () => {
-      setNewExpiry("");
-      setError(null);
-      setNotice("Item renewed and a new cycle has been opened.");
-      void qc.invalidateQueries({ queryKey: ["item", itemId] });
-      void qc.invalidateQueries({ queryKey: ["item-history", itemId] });
-      void qc.invalidateQueries({ queryKey: ["items"] });
-    },
-    onError: (err) => setError(err instanceof Error ? err.message : "Could not renew item."),
-  });
-
-  const toggleArchive = useMutation({
-    mutationFn: (archived: boolean) =>
-      apiRequest<ItemDetail>(`/api/v1/items/${itemId}/${archived ? "unarchive" : "archive"}`, {
-        method: "POST",
-      }),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["item", itemId] });
-      void qc.invalidateQueries({ queryKey: ["items"] });
-    },
-  });
-
-  function onRenew(e: FormEvent) {
-    e.preventDefault();
-    if (!newExpiry) return setError("Choose a new expiry date.");
-    renew.mutate();
+  if (item.isPending) {
+    return (
+      <p aria-busy="true" className="text-slate-600">
+        Loading item…
+      </p>
+    );
+  }
+  if (!item.data) {
+    if (item.error instanceof ApiRequestError && item.error.status === 404) {
+      return (
+        <section aria-labelledby="page-title" className="mx-auto max-w-3xl">
+          <h1 id="page-title" className="text-2xl font-semibold">
+            Item not found
+          </h1>
+          <p className="mt-2 text-slate-600">
+            It may have been deleted, or you may not have access to it.
+          </p>
+          <Link to="/items" className="mt-4 inline-block font-semibold text-brand-600">
+            Back to items
+          </Link>
+        </section>
+      );
+    }
+    return <QueryError error={item.error} onRetry={() => void item.refetch()} />;
   }
 
-  if (item.isPending) return <p className="p-6 text-slate-600">Loading item…</p>;
-  if (item.isError) return <QueryError error={item.error} onRetry={() => void item.refetch()} />;
-  const d = item.data;
+  const data = item.data;
+  const canRenew = can(role, "items.renew") && !data.archived;
+  const canEdit = can(role, "items.write");
+  const subtitle = [data.issuing_authority, data.reference_number].filter(Boolean).join(" · ");
 
   return (
-    <section aria-labelledby="page-title" className="mx-auto max-w-4xl">
-      <Link
-        to="/items"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
-      >
-        <ArrowLeftIcon className="h-4 w-4" />
-        Back to items
-      </Link>
+    <section aria-labelledby="page-title" className="mx-auto max-w-6xl">
+      <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
+        <ol className="flex flex-wrap items-center gap-1">
+          <li>
+            <Link to="/items" className="hover:text-slate-800 hover:underline">
+              Items
+            </Link>
+          </li>
+          <li aria-hidden="true">
+            <ChevronRightIcon className="h-4 w-4" />
+          </li>
+          <li aria-current="page" className="font-medium text-slate-700">
+            {data.title}
+          </li>
+        </ol>
+      </nav>
 
-      <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <StatusBadge status={d.status} />
-          <h1 id="page-title" className="mt-2 text-2xl font-semibold sm:text-[2rem] sm:leading-10">
-            {d.title}
-          </h1>
-          <p className="mt-1 text-slate-600">
-            Expires <time dateTime={d.expiry_date}>{formatDate(d.expiry_date)}</time>
-            {d.reference_number ? ` · Ref: ${d.reference_number}` : ""}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link
-            to={`/items/${d.id}/edit`}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50"
-          >
-            Edit
-          </Link>
-          <button
-            type="button"
-            onClick={() => toggleArchive.mutate(d.archived)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50"
-          >
-            <ArchiveIcon className="h-4 w-4" />
-            {d.archived ? "Unarchive" : "Archive"}
-          </button>
-        </div>
-      </div>
-
-      {notice && (
+      {renewedTo && (
         <p
           role="status"
-          className="mt-4 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-status-healthy"
+          className="mt-4 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-status-healthy"
         >
-          <CheckCircleIcon className="h-4 w-4" />
-          {notice}
+          <CheckCircleIcon className="h-5 w-5 shrink-0" />
+          Renewed. The new expiry date is {formatDate(renewedTo)}.
         </p>
       )}
-      {error && (
+
+      {failedUploads.length > 0 && (
         <p
           role="alert"
-          className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-status-expired"
+          className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3"
         >
-          {error}
+          <AlertIcon className="mt-0.5 h-5 w-5 shrink-0" />
+          Not uploaded: {failedUploads.join(", ")}. Add them again under Documents.
         </p>
       )}
-
-      <div className="mt-6 grid gap-6 md:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="text-base font-semibold">Details</h2>
-          <dl className="mt-4 space-y-2.5 text-sm">
-            <div className="flex justify-between gap-2">
-              <dt className="text-slate-500">Cycle</dt>
-              <dd className="font-medium capitalize">{d.cycle_type.replace("_", " ")}</dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-slate-500">Issuing authority</dt>
-              <dd className="font-medium">{d.issuing_authority || "—"}</dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-slate-500">Days until expiry</dt>
-              <dd className="font-medium tabular-nums">{d.days_until_expiry}</dd>
-            </div>
-            {d.notes && (
-              <div className="pt-2">
-                <dt className="text-slate-500">Notes</dt>
-                <dd className="mt-1 whitespace-pre-wrap text-slate-800">{d.notes}</dd>
-              </div>
-            )}
-          </dl>
+      {archive.isError && (
+        <div className="mt-3">
+          <QueryError error={archive.error} onRetry={() => archive.mutate(!data.archived)} />
         </div>
+      )}
 
-        <form
-          onSubmit={onRenew}
-          className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-        >
-          <h2 className="text-base font-semibold">Mark as renewed</h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Closes the current cycle, cancels pending reminders, and opens a new validity period.
-          </p>
-          <label htmlFor={renewId} className="mt-4 block text-sm font-medium text-slate-700">
-            New expiry date
-          </label>
-          <input
-            id={renewId}
-            type="date"
-            value={newExpiry}
-            onChange={(e) => setNewExpiry(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
-          <button
-            type="submit"
-            disabled={renew.isPending}
-            className="mt-4 w-full rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
-          >
-            {renew.isPending ? "Renewing…" : "Renew item"}
-          </button>
-        </form>
+      <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 id="page-title" className="text-2xl font-semibold sm:text-[2rem] sm:leading-10">
+              {data.title}
+            </h1>
+            <StatusBadge status={data.status} />
+          </div>
+          {subtitle && <p className="mt-1 text-slate-600">{subtitle}</p>}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {canRenew && (
+            <Link
+              to={`/items/${data.id}/renew`}
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 font-semibold text-white shadow-sm hover:bg-brand-700"
+            >
+              <ClockIcon className="h-5 w-5" />
+              Renew
+            </Link>
+          )}
+          {canEdit && (
+            <Link
+              to={`/items/${data.id}/edit`}
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-semibold hover:bg-slate-50"
+            >
+              <SlidersIcon className="h-5 w-5" />
+              Edit
+            </Link>
+          )}
+          {canEdit && (
+            <button
+              type="button"
+              onClick={() => archive.mutate(!data.archived)}
+              disabled={archive.isPending}
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-semibold hover:bg-slate-50 disabled:opacity-60"
+            >
+              <ArchiveIcon className="h-5 w-5" />
+              {data.archived ? "Unarchive" : "Archive"}
+            </button>
+          )}
+        </div>
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 px-5 py-3.5">
-          <h2 className="text-base font-semibold">Renewal history</h2>
-        </div>
-        {history.isPending ? (
-          <p className="p-5 text-slate-600">Loading history…</p>
-        ) : (history.data ?? []).length === 0 ? (
-          <p className="p-5 text-slate-600">No cycles recorded.</p>
-        ) : (
-          <ul className="divide-y divide-slate-200 text-sm">
-            {(history.data ?? []).map((c) => (
-              <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
-                <div>
-                  <p className="font-medium text-slate-900">
-                    Expires <time dateTime={c.expiry_date}>{formatDate(c.expiry_date)}</time>
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    {c.issue_date ? `Issued ${formatDate(c.issue_date)}` : "No issue date"}
-                  </p>
-                </div>
-                <span
-                  className={`rounded-md border px-2 py-0.5 text-xs font-medium ${
-                    c.is_current
-                      ? "border-blue-200 bg-blue-50 text-status-exp90"
-                      : "border-slate-200 bg-slate-50 text-slate-600"
-                  }`}
-                >
-                  {c.is_current ? "Current cycle" : "Renewed"}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
+      <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+        <Tabs
+          label="Item sections"
+          tabs={[
+            {
+              id: "overview",
+              label: "Overview",
+              content: <Overview item={data} canRenew={canRenew} />,
+            },
+            {
+              id: "history",
+              label: "Renewal history",
+              content: <History itemId={data.id} />,
+            },
+            {
+              id: "documents",
+              label: "Documents",
+              content: <DocumentsPanel itemId={data.id} canUpload={canEdit} />,
+            },
+          ]}
+        />
       </div>
     </section>
+  );
+}
+
+function Overview({ item, canRenew }: { item: ItemDetail; canRenew: boolean }) {
+  const names = useItemNames(item).data;
+  const rows: [string, ReactNode][] = [
+    ["Status", <StatusBadge key="s" status={item.status} />],
+    [
+      "Expiry date",
+      <span key="e">
+        <time dateTime={item.expiry_date} className="font-medium">
+          {formatDate(item.expiry_date)}
+        </time>{" "}
+        <span className={item.days_until_expiry < 0 ? "text-status-expired" : "text-slate-600"}>
+          ({describeDaysLeft(item.days_until_expiry)})
+        </span>
+      </span>,
+    ],
+    [
+      "Renewal frequency",
+      item.cycle_type === "custom" && item.cycle_custom_days
+        ? `Every ${item.cycle_custom_days} days`
+        : CYCLE_LABEL[item.cycle_type],
+    ],
+    ["Issue date", item.issue_date ? formatDate(item.issue_date) : "—"],
+    ["Location", names?.location ?? "—"],
+    ["Category", names?.category ?? "—"],
+    ["Responsible person", names?.responsible ?? "—"],
+    ["Issuing authority", item.issuing_authority ?? "—"],
+    ["Reference number", item.reference_number ?? "—"],
+    ["Tags", item.tags.length ? item.tags.join(", ") : "—"],
+    ["Notes", item.notes ? <span className="whitespace-pre-wrap">{item.notes}</span> : "—"],
+  ];
+  return (
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <section aria-labelledby="key-info" className="rounded-lg border border-slate-200 p-4">
+        <h2 id="key-info" className="font-semibold">
+          Key information
+        </h2>
+        <dl className="mt-3 divide-y divide-slate-100 text-sm">
+          {rows.map(([term, value]) => (
+            <div
+              key={term}
+              className="grid grid-cols-[7rem_minmax(0,1fr)] gap-3 py-2.5 sm:grid-cols-[9rem_minmax(0,1fr)]"
+            >
+              <dt className="text-slate-500">{term}</dt>
+              <dd className="break-words text-slate-900">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <NextAction item={item} canRenew={canRenew} />
+    </div>
+  );
+}
+
+function NextAction({ item, canRenew }: { item: ItemDetail; canRenew: boolean }) {
+  const days = item.days_until_expiry;
+  const [tone, Icon, message] =
+    item.status === "archived"
+      ? ["slate", FileIcon, "This item is archived. No reminders are sent for it."]
+      : item.status === "expired"
+        ? ["red", AlertIcon, "This item has expired. Renew it to stay compliant."]
+        : item.status === "expiring_7" || item.status === "expiring_30"
+          ? ["amber", ClockIcon, `${describeDaysLeft(days)}. Start the renewal now.`]
+          : item.status === "expiring_90"
+            ? ["blue", CalendarIcon, `${describeDaysLeft(days)}. Plan the renewal.`]
+            : ["green", CheckCircleIcon, "Nothing to do right now. You'll be reminded in time."];
+  return (
+    <section
+      aria-labelledby="next-action"
+      className={clsx(
+        "flex flex-col self-start rounded-lg border p-4",
+        tone === "red" && "border-red-200 bg-red-50",
+        tone === "amber" && "border-amber-200 bg-amber-50",
+        tone === "blue" && "border-blue-200 bg-blue-50",
+        tone === "green" && "border-green-200 bg-green-50",
+        tone === "slate" && "border-slate-200 bg-slate-50",
+      )}
+    >
+      <h2 id="next-action" className="font-semibold">
+        Next action
+      </h2>
+      <p className="mt-2 flex items-start gap-2 text-slate-800">
+        <Icon className="mt-0.5 h-5 w-5 shrink-0" />
+        {message}
+      </p>
+      {canRenew && item.status !== "healthy" && (
+        <Link
+          to={`/items/${item.id}/renew`}
+          className="mt-4 rounded-lg bg-brand-600 px-4 py-2.5 text-center font-semibold text-white hover:bg-brand-700"
+        >
+          Renew now
+        </Link>
+      )}
+    </section>
+  );
+}
+
+function History({ itemId }: { itemId: string }) {
+  const history = useItemHistory(itemId);
+  if (history.isPending) {
+    return (
+      <p aria-busy="true" className="text-slate-600">
+        Loading history…
+      </p>
+    );
+  }
+  if (history.isError) {
+    return <QueryError error={history.error} onRetry={() => void history.refetch()} />;
+  }
+  return (
+    <ol
+      aria-label="Renewal history"
+      className="divide-y divide-slate-200 rounded-lg border border-slate-200"
+    >
+      {history.data.map((cycle) => (
+        <li key={cycle.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
+          <div>
+            <p className="font-medium">
+              Expiry date <time dateTime={cycle.expiry_date}>{formatDate(cycle.expiry_date)}</time>
+            </p>
+            <p className="text-sm text-slate-500">
+              {cycle.issue_date ? `Issued ${formatDate(cycle.issue_date)}` : "No issue date"}
+              {cycle.renewed_at && ` · Renewed ${formatDate(cycle.renewed_at.slice(0, 10))}`}
+            </p>
+          </div>
+          <span
+            className={clsx(
+              "rounded-md border px-2 py-0.5 text-sm font-medium",
+              cycle.is_current
+                ? "border-blue-200 bg-blue-50 text-brand-700"
+                : "border-slate-200 bg-slate-50 text-slate-600",
+            )}
+          >
+            {cycle.is_current ? "Current cycle" : "Renewed"}
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }

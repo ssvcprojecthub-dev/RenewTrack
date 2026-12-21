@@ -45,6 +45,8 @@ class Settings(BaseSettings):
     STORAGE_BACKEND: Literal["local", "s3"] = "local"
     LOCAL_STORAGE_PATH: str = "./.storage"
     S3_ENDPOINT_URL: str | None = None
+    # Address browsers use for presigned links, when it differs from the API's own.
+    S3_PUBLIC_ENDPOINT_URL: str | None = None
     S3_BUCKET: str = "renewtrack-documents"
     S3_ACCESS_KEY: SecretStr | None = None
     S3_SECRET_KEY: SecretStr | None = None
