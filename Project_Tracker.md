@@ -15,7 +15,7 @@
 | MVP story points | 0 / 144 | `░░░░░░░░░░░░░░░░░░░░` 0% |
 | All items incl. stretch | 7 / 361 | `░░░░░░░░░░░░░░░░░░░░` 2% |
 
-**Work items by status:** ✅ Done: **7**  ·  👀 In Review: **0**  ·  🔄 In Progress: **1**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **353**
+**Work items by status:** ✅ Done: **7**  ·  👀 In Review: **0**  ·  🔄 In Progress: **5**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **349**
 
 ## 2. Sprint progress
 
@@ -90,11 +90,11 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | Person | Items done | In progress / review | Blocked | Hours done | Progress | Next up |
 |---|---|---|---|---|---|---|
 | **Venu Thota** | 0 / 78 | 1 | 0 | 0h / 332h | `░░░░░░░░░░` 0% | RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR |
-| **Afisha** | 0 / 44 | 0 | 0 | 0h / 232h | `░░░░░░░░░░` 0% | RT-96 Environment setup and onboarding checklist - Afisha |
+| **Afisha** | 0 / 44 | 3 | 0 | 0h / 232h | `░░░░░░░░░░` 0% | RT-252 GET /dashboard/summary with per-location counts (Expired, 7/30/90… |
 | **Nanda** | 0 / 56 | 0 | 0 | 0h / 247h | `░░░░░░░░░░` 0% | RT-95 Environment setup and onboarding checklist - Nanda |
 | **Narayana** | 3 / 40 | 0 | 0 | 23h / 275h | `█░░░░░░░░░` 8% | RT-97 Environment setup and onboarding checklist - Narayana |
 | **Surya** | 3 / 53 | 0 | 0 | 19h / 275h | `█░░░░░░░░░` 6% | RT-94 Environment setup and onboarding checklist - Surya |
-| **Vishnu** | 1 / 62 | 0 | 0 | 20h / 335h | `░░░░░░░░░░` 2% | RT-98 Environment setup and onboarding checklist - Vishnu |
+| **Vishnu** | 1 / 62 | 1 | 0 | 20h / 335h | `░░░░░░░░░░` 2% | RT-257 API tests (positive, negative, authorization): dashboard counts |
 
 _Counts cover MVP sprints only (stretch backlog excluded). “Next up” = first item in the person's sequence whose dependencies are done._
 
@@ -108,16 +108,24 @@ _None._
 
 _None._
 
-**🔄 In progress (1)**
+**🔄 In progress (5)**
 
 | Item | Owner | Sprint | Detail |
 |---|---|---|---|
 | RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR | Venu Thota | Sprint 0 (Wk 1-2) | since 2026-12-08 |
+| RT-252 GET /dashboard/summary with per-location counts (Expired, 7/30/90 days, Healthy) | Afisha | Sprint 2 (Wk 5-6) | since 2026-12-21 |
+| RT-253 Configurable status thresholds at organization level | Afisha | Sprint 2 (Wk 5-6) | since 2026-12-21 |
+| RT-256 Unit tests: dashboard counts | Afisha | Sprint 2 (Wk 5-6) | since 2026-12-21 |
+| RT-257 API tests (positive, negative, authorization): dashboard counts | Vishnu | Sprint 2 (Wk 5-6) | since 2026-12-21 |
 
 ## 7. Recent activity
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-21 | RT-257 API tests (positive, negative, authorization): dashboard counts | To Do → **In Progress** | Surya |   |
+| 2026-12-21 | RT-256 Unit tests: dashboard counts | To Do → **In Progress** | Surya |   |
+| 2026-12-21 | RT-253 Configurable status thresholds at organization level | To Do → **In Progress** | Surya |   |
+| 2026-12-21 | RT-252 GET /dashboard/summary with per-location counts (Expired, 7/30/90 days, Healthy) | To Do → **In Progress** | Surya |   |
 | 2026-12-21 | RT-151 Login, forgot-password and reset-password pages with accessible errors | To Do → **Done** | vishnu0218 | [#9](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9)  |
 | 2026-12-21 | RT-150 Password reset: single-use token, 30-minute expiry, email | To Do → **Done** | vishnu0218 | [#9](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9)  |
 | 2026-12-21 | RT-149 Rate limiting and temporary lockout after 5 failed attempts | To Do → **Done** | vishnu0218 | [#9](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9)  |
@@ -435,13 +443,13 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 #### EP-07 Dashboard, Search & Calendar (PRD Epic 4)
 
 - 🔄 **US-16: Dashboard with status counts per location** (RT-251) — Afisha · 8 SP
-  - [ ] `RT-252` GET /dashboard/summary with per-location counts (Expired, 7/30/90 days, Healthy) — Afisha · 8h · W5
-  - [ ] `RT-253` Configurable status thresholds at organization level — Afisha · 4h · W5
-  - [ ] `RT-256` Unit tests: dashboard counts — Afisha · 4h · W5
+  - [ ] `RT-252` GET /dashboard/summary with per-location counts (Expired, 7/30/90 days, Healthy) — Afisha · 8h · W5 · 🔄 In Progress
+  - [ ] `RT-253` Configurable status thresholds at organization level — Afisha · 4h · W5 · 🔄 In Progress
+  - [ ] `RT-256` Unit tests: dashboard counts — Afisha · 4h · W5 · 🔄 In Progress
   - [ ] `RT-258` Playwright e2e test automation (dev writes, QA reviews): dashboard counts — Afisha · 4h · W5
   - [x] `RT-254` Dashboard UI with count cards and items needing action this week — Narayana · 12h · W5 · ✅ Done 2026-12-15 · [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6)
   - [x] `RT-255` Click-through links to filtered item list — Narayana · 3h · W5 · ✅ Done 2026-12-15 · [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6)
-  - [ ] `RT-257` API tests (positive, negative, authorization): dashboard counts — Vishnu · 4h · W5
+  - [ ] `RT-257` API tests (positive, negative, authorization): dashboard counts — Vishnu · 4h · W5 · 🔄 In Progress
 - ⬜ **US-18: Month calendar view** (RT-267) — Afisha · 5 SP
   - [ ] `RT-268` Calendar endpoint (items by month with location time zone) — Afisha · 5h · W6
   - [ ] `RT-270` Time-zone correctness tests for calendar dates — Afisha · 4h · W6

@@ -1,4 +1,4 @@
-"""Workspace services: locations, org/members/invites, templates, dashboard, calendar,
+"""Workspace services: locations, org/members/invites, templates, calendar,
 notifications, settings, audit log."""
 
 from __future__ import annotations
@@ -59,7 +59,6 @@ from app.schemas.workspace import (
     AuditLogQuery,
     CalendarDayOut,
     CalendarOut,
-    DashboardSummaryOut,
     InviteCreate,
     InviteOut,
     LocationCreate,
@@ -635,57 +634,14 @@ class TemplateService:
         )
 
 
-# ---------- Dashboard & Calendar (US-16, US-18) ----------
+# ---------- Calendar (US-18) ----------
 
 
-class DashboardService:
+class CalendarService:
     def __init__(self, ctx: RequestContext, clock: Clock = system_clock) -> None:
         self.ctx = ctx
         self.clock = clock
         self.items = ItemRepository(ctx.session, ctx.organization_id)
-
-    def summary(self) -> DashboardSummaryOut:
-        scope = scope_for(self.ctx.actor.role, Permission.ITEMS_READ)
-        if scope is None:
-            raise PermissionDenied()
-        org = self.ctx.session.get(Organization, self.ctx.organization_id)
-        if org is None:
-            raise NotFound("Organization")
-        stmt = self.items.filtered(
-            location_ids=self.ctx.actor.location_ids,
-            restrict_to_locations=scope is not Scope.ALL,
-            include_archived=True,
-        )
-        rows = self.ctx.session.scalars(stmt).all()
-        thresholds = (
-            StatusThresholds(**org.status_thresholds)
-            if org.status_thresholds
-            else StatusThresholds()
-        )
-        counts: dict[str, int] = {
-            "expired": 0,
-            "expiring_7": 0,
-            "expiring_30": 0,
-            "expiring_90": 0,
-            "healthy": 0,
-            "archived": 0,
-        }
-        loc_cache: dict[UUID, str] = {}
-        for item in rows:
-            if item.location_id not in loc_cache:
-                loc = self.ctx.session.get(Location, item.location_id)
-                loc_cache[item.location_id] = loc.timezone if loc else org.default_timezone
-            today = local_today(self.clock, loc_cache[item.location_id])
-            st = compute_status(
-                item.current_expiry_date,
-                today,
-                archived=item.archived_at is not None,
-                thresholds=thresholds,
-            )
-            counts[st.value] = counts.get(st.value, 0) + 1
-        active = sum(v for k, v in counts.items() if k != "archived")
-        compliant = round(((active - counts["expired"]) / active) * 100) if active > 0 else 100
-        return DashboardSummaryOut(total=len(rows), counts=counts, compliant_percent=compliant)
 
     def calendar(self, month: str) -> CalendarOut:
         scope = scope_for(self.ctx.actor.role, Permission.ITEMS_READ)

@@ -97,7 +97,8 @@ def test_full_workspace_lifecycle() -> None:
     # Dashboard summary & Calendar
     summary = client.get("/api/v1/dashboard/summary", headers=headers)
     assert summary.status_code == 200
-    assert summary.json()["total"] == 1
+    assert summary.json()["total_active"] == 1
+    assert summary.json()["locations"][0]["location_name"] == "Main Clinic"
 
     month = new_expiry[:7]
     cal = client.get(f"/api/v1/calendar?month={month}", headers=headers)

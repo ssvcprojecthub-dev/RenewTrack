@@ -10,7 +10,7 @@ from app.api.deps import require_permission
 from app.domain.permissions import Permission
 from app.schemas.workspace import CalendarOut
 from app.services.context import RequestContext
-from app.services.workspace import DashboardService
+from app.services.workspace import CalendarService
 
 router = APIRouter(prefix="/calendar", tags=["calendar"])
 
@@ -22,4 +22,4 @@ def get_calendar(
     ctx: CanRead,
     month: Annotated[str, Query(pattern=r"^\d{4}-\d{2}$")],
 ) -> CalendarOut:
-    return DashboardService(ctx).calendar(month)
+    return CalendarService(ctx).calendar(month)

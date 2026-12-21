@@ -183,13 +183,7 @@ class ItemDetailOut(BaseModel):
     archived_at: datetime | None = None
 
 
-# ---------- Dashboard & Calendar (US-16, US-18) ----------
-
-
-class DashboardSummaryOut(BaseModel):
-    total: int
-    counts: dict[str, int]
-    compliant_percent: int
+# ---------- Calendar (US-18) ----------
 
 
 class CalendarDayOut(BaseModel):

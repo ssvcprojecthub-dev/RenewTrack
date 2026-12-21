@@ -171,6 +171,8 @@ def test_filters_cannot_reach_another_org(org_a: Org, org_b: Org, client_for: Cl
     ):
         r = c.get(f"{API}/items", params={k: str(v) for k, v in query.items()})
         assert r.json()["data"] == [], query
+    r = c.get(f"{API}/dashboard/summary", params={"location_id": str(org_a.ids["location_id"])})
+    assert r.status_code == 404
 
 
 def test_read_all_leaves_other_orgs_notifications_unread(
