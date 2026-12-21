@@ -21,6 +21,10 @@ const LOCATION_MAIN = "4b0f6a52-1c3e-4f0a-9a51-0d6f1b8e2a01";
 const LOCATION_BRANCH = "4b0f6a52-1c3e-4f0a-9a51-0d6f1b8e2a02";
 const CATEGORY = "8c1e2d3f-5a6b-4c7d-8e9f-0a1b2c3d4e01";
 const OWNER = "a71d0c4e-2b3a-4d5e-9f60-718293a4b501";
+const STAFF = "a71d0c4e-2b3a-4d5e-9f60-718293a4b504";
+
+/** The user a dev fixture session acts as. Staff get their own share of the items. */
+export const fixtureUserId = (role: string | null) => (role === "staff" ? STAFF : OWNER);
 
 // Mirrors backend/app/domain/status.py with default thresholds 7/30/90.
 function statusFor(days: number, archived: boolean): ItemStatus {
@@ -98,7 +102,7 @@ const archivedChanges = new Map<string, boolean>();
 
 export const FIXTURE_NAMES = {
   category: "Licences & permits",
-  responsible: "Sample Owner",
+  people: { [OWNER]: "Sample Owner", [STAFF]: "Sample Staff" } as Record<string, string>,
   locations: { [LOCATION_MAIN]: "Main Clinic", [LOCATION_BRANCH]: "East Branch" } as Record<
     string,
     string
@@ -117,7 +121,7 @@ function buildItems(): Item[] {
       title: s.title,
       location_id: s.location,
       category_id: CATEGORY,
-      responsible_user_id: OWNER,
+      responsible_user_id: i % 2 === 0 ? OWNER : STAFF,
       expiry_date: expiry,
       cycle_type: s.cycle ?? "yearly",
       status: statusFor(days, archived),

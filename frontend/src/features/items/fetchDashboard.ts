@@ -2,19 +2,22 @@ import { api } from "@/api/client";
 import { toApiRequestError } from "@/api/errors";
 import type { DevDataset } from "@/features/auth/devSession";
 
-import { listFixtureItems } from "./fixtures";
+import { FIXTURE_NAMES, fixtureUserId, listFixtureItems } from "./fixtures";
 import type { DashboardSummary, StatusCountsMap } from "./types";
+
+export type SummaryQuery = { location_id?: string; mine?: boolean };
 
 /** GET /api/v1/dashboard/summary. In a dev fixture session, aggregated from fixtures. */
 export async function fetchDashboardSummary(
-  locationId: string | undefined,
+  query: SummaryQuery,
   dataset: DevDataset | null,
 ): Promise<DashboardSummary> {
   if (dataset) {
     const page = await listFixtureItems(dataset, {
       page_size: 100,
       include_archived: true,
-      location_id: locationId,
+      location_id: query.location_id,
+      responsible_user_id: query.mine ? fixtureUserId("staff") : undefined,
     });
     const totals: StatusCountsMap = {
       expired: 0,
@@ -38,9 +41,9 @@ export async function fetchDashboardSummary(
       locCounts[item.status] += 1;
       byLocation.set(item.location_id, locCounts);
     }
-    const locations = Array.from(byLocation.entries()).map(([id, counts], idx) => ({
+    const locations = Array.from(byLocation.entries()).map(([id, counts]) => ({
       location_id: id,
-      location_name: `Location ${idx + 1}`,
+      location_name: FIXTURE_NAMES.locations[id],
       timezone: "UTC",
       counts,
       total_active:
@@ -64,7 +67,7 @@ export async function fetchDashboardSummary(
   }
 
   const { data, error, response } = await api.GET("/api/v1/dashboard/summary", {
-    params: { query: locationId ? { location_id: locationId } : undefined },
+    params: { query },
   });
   if (error !== undefined || !data) throw toApiRequestError(error, response);
   return data;

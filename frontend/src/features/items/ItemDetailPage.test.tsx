@@ -2,12 +2,14 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiRequestError } from "@/api/errors";
+import { fetchMe } from "@/features/auth/fetchMe";
 import { renderPage } from "@/test/render";
 
 import { fetchHistory, fetchItem, fetchNames, setArchived } from "./fetchItems";
 import { ItemDetailPage } from "./ItemDetailPage";
 import type { ItemDetail } from "./types";
 
+vi.mock("@/features/auth/fetchMe", () => ({ fetchMe: vi.fn() }));
 vi.mock("./fetchItems", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./fetchItems")>()),
   fetchItem: vi.fn(),
@@ -38,6 +40,13 @@ const at = { path: "/items/item-1", routePath: "/items/:itemId" };
 // Braces matter: a function returned from beforeEach is run as a teardown.
 beforeEach(() => {
   fetchItemMock.mockReset();
+  vi.mocked(fetchMe).mockResolvedValue({
+    user_id: "user-1",
+    name: "Asha",
+    organization_name: "Clinic",
+    role: "owner",
+    location_ids: ["loc"],
+  });
   vi.mocked(fetchHistory).mockReset();
   vi.mocked(setArchived).mockReset();
   vi.mocked(fetchNames).mockResolvedValue({ location: "Main Clinic", responsible: "Asha" });
@@ -107,6 +116,20 @@ describe("ItemDetailPage", () => {
     renderPage(<ItemDetailPage />, at);
     expect(await screen.findByText("Main Clinic")).toBeInTheDocument();
     expect(screen.getByText("Asha")).toBeInTheDocument();
+  });
+
+  it("lets staff change only items they are responsible for", async () => {
+    fetchItemMock.mockResolvedValue({ ...ITEM, responsible_user_id: "someone-else" });
+    const { unmount } = renderPage(<ItemDetailPage />, { ...at, role: "staff" });
+    await screen.findByText("Asha");
+    expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Renew" })).not.toBeInTheDocument();
+    unmount();
+
+    fetchItemMock.mockResolvedValue({ ...ITEM, responsible_user_id: "user-1" });
+    renderPage(<ItemDetailPage />, { ...at, role: "staff" });
+    expect(await screen.findByRole("link", { name: "Edit" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Renew" })).toBeInTheDocument();
   });
 
   it("archives the item", async () => {

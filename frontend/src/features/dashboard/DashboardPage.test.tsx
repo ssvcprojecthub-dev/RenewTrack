@@ -13,10 +13,14 @@ import type {
   StatusCountsMap,
 } from "@/features/items/types";
 import { localDatePlus } from "@/lib/dates";
+import { fetchMe } from "@/features/auth/fetchMe";
 import { renderPage } from "@/test/render";
 
 import { DashboardPage } from "./DashboardPage";
+import { fetchActivity } from "./fetchActivity";
 
+vi.mock("@/features/auth/fetchMe", () => ({ fetchMe: vi.fn() }));
+vi.mock("./fetchActivity", () => ({ fetchActivity: vi.fn() }));
 vi.mock("@/features/items/fetchItems", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/items/fetchItems")>()),
   fetchItems: vi.fn(),
@@ -52,7 +56,7 @@ const ITEMS = [
   item("Old Lease", "archived", -40),
 ];
 
-/** Fake GET /dashboard/summary + GET /items over a fixed list, honouring status + page_size. */
+/** Fake GET /dashboard/summary + GET /items over a fixed list, honouring the due date, person and page size. */
 function serve(items: Item[]) {
   const totals: StatusCountsMap = {
     expired: 0,
@@ -70,11 +74,24 @@ function serve(items: Item[]) {
     total_active:
       totals.expired + totals.expiring_7 + totals.expiring_30 + totals.expiring_90 + totals.healthy,
     thresholds: { expiring_7: 7, expiring_30: 30, expiring_90: 90 },
-    locations: [],
+    locations: ["Main Clinic", "East Branch"].map((name) => ({
+      location_id: name,
+      location_name: name,
+      timezone: "UTC",
+      counts: totals,
+      total_active: items.length,
+    })),
   };
   fetchSummaryMock.mockResolvedValue(summary);
   fetchItemsMock.mockImplementation(async (query: ItemListQuery): Promise<ItemPage> => {
-    const matches = items.filter((i) => !query.status || i.status === query.status);
+    const matches = items
+      .filter(
+        (i) =>
+          !i.archived &&
+          (!query.expiry_to || i.days_until_expiry <= 7) &&
+          (!query.responsible_user_id || i.responsible_user_id === query.responsible_user_id),
+      )
+      .sort((a, b) => a.days_until_expiry - b.days_until_expiry);
     return {
       data: matches.slice(0, query.page_size ?? 25),
       meta: { page: 1, page_size: query.page_size ?? 25, total: matches.length },
@@ -88,6 +105,26 @@ const card = (label: string) => new RegExp(`^\\d+\\s*${label}\\s*View list$`);
 beforeEach(() => {
   fetchItemsMock.mockReset();
   fetchSummaryMock.mockReset();
+  vi.mocked(fetchActivity).mockReset();
+  vi.mocked(fetchActivity).mockResolvedValue([
+    {
+      id: 1,
+      actor_user_id: null,
+      action: "item.renewed",
+      entity_type: "item",
+      entity_id: null,
+      changes: null,
+      ip: null,
+      created_at: "2026-12-01T10:00:00Z",
+    },
+  ]);
+  vi.mocked(fetchMe).mockResolvedValue({
+    user_id: "user-1",
+    name: "Asha",
+    organization_name: "Clinic",
+    role: "owner",
+    location_ids: ["loc"],
+  });
 });
 
 describe("DashboardPage", () => {
@@ -168,6 +205,56 @@ describe("DashboardPage", () => {
       "/items/new",
     );
     expect(screen.getByRole("link", { name: "Apply an industry template" })).toBeInTheDocument();
+  });
+
+  it.each([
+    ["owner", /across your organization/, true, true, 6],
+    ["admin", /every location, person and renewal/, true, true, 5],
+    ["manager", /at the locations you manage/, true, false, 4],
+    ["staff", /you're responsible for/, false, false, 3],
+    ["viewer", /Read-only view/, true, false, 1],
+  ] as const)(
+    "gives a %s their own dashboard",
+    async (role, intro, byLocation, activity, quickActions) => {
+      serve(ITEMS);
+      renderPage(<DashboardPage />, { role });
+      const quick = await screen.findByRole("region", { name: "Quick actions" });
+      expect(within(quick).getAllByRole("link")).toHaveLength(quickActions);
+      expect(screen.getByText(intro)).toBeInTheDocument();
+      await screen.findByRole("link", { name: card("Archived") }); // counts have loaded
+      expect(screen.queryByRole("region", { name: "By location" }) !== null).toBe(byLocation);
+      expect(screen.queryByRole("region", { name: "Recent activity" }) !== null).toBe(activity);
+      expect(vi.mocked(fetchActivity).mock.calls.length > 0).toBe(activity);
+    },
+  );
+
+  it("counts and lists only a staff member's own items", async () => {
+    serve([
+      { ...item("My permit", "expired", -1), responsible_user_id: "user-1" },
+      item("Someone else's permit", "expired", -2),
+    ]);
+    renderPage(<DashboardPage />, { role: "staff" });
+    const section = await screen.findByRole("region", { name: /Your renewals to do/ });
+    expect(await within(section).findByText("My permit")).toBeInTheDocument();
+    expect(within(section).queryByText("Someone else's permit")).not.toBeInTheDocument();
+    expect(fetchSummaryMock).toHaveBeenCalledWith({ mine: true }, null);
+    expect(screen.getByRole("link", { name: card("Expired") })).toHaveAttribute(
+      "href",
+      "/items?status=expired&responsible_user_id=user-1",
+    );
+  });
+
+  it("tells a manager without a location what to do", async () => {
+    serve([]);
+    vi.mocked(fetchMe).mockResolvedValue({
+      user_id: "user-1",
+      name: "Asha",
+      organization_name: "Clinic",
+      role: "manager",
+      location_ids: [],
+    });
+    renderPage(<DashboardPage />, { role: "manager" });
+    expect(await screen.findByText(/aren't assigned to a location yet/)).toBeInTheDocument();
   });
 
   it("offers role-appropriate quick actions", async () => {

@@ -1,7 +1,10 @@
 import type { ItemListQuery, ItemStatus } from "./types";
 
 /** The item-list filters that live in the URL, so dashboard cards can link to a filtered list. */
-export type ItemFilters = Pick<ItemListQuery, "status" | "location_id" | "q" | "expiry_to">;
+export type ItemFilters = Pick<
+  ItemListQuery,
+  "status" | "location_id" | "responsible_user_id" | "q" | "expiry_to"
+>;
 
 const STATUSES: readonly ItemStatus[] = [
   "expired",
@@ -23,6 +26,8 @@ export function parseItemFilters(params: URLSearchParams): ItemFilters {
   if (isStatus(status)) filters.status = status;
   const locationId = params.get("location_id");
   if (locationId) filters.location_id = locationId;
+  const responsible = params.get("responsible_user_id");
+  if (responsible) filters.responsible_user_id = responsible;
   const q = params.get("q")?.trim();
   if (q) filters.q = q;
   const expiryTo = params.get("expiry_to");
@@ -35,6 +40,9 @@ export function itemsListHref(filters: ItemFilters = {}): string {
   const params = new URLSearchParams();
   if (filters.status) params.set("status", filters.status);
   if (filters.location_id) params.set("location_id", filters.location_id);
+  if (filters.responsible_user_id) {
+    params.set("responsible_user_id", filters.responsible_user_id);
+  }
   if (filters.q) params.set("q", filters.q);
   if (filters.expiry_to) params.set("expiry_to", filters.expiry_to);
   const qs = params.toString();

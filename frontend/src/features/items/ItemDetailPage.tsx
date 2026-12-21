@@ -17,7 +17,8 @@ import { QueryError } from "@/components/QueryError";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Tabs } from "@/components/Tabs";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { can } from "@/features/auth/permissions";
+import { canOnItem } from "@/features/auth/permissions";
+import { useMe } from "@/features/auth/useMe";
 import { CYCLE_LABEL } from "@/lib/recurrence";
 import { DocumentsPanel } from "@/features/documents/DocumentsPanel";
 import { describeDaysLeft, formatDate } from "@/lib/dates";
@@ -33,6 +34,7 @@ export function ItemDetailPage() {
   const location = useLocation();
   const { renewedTo, failedUploads = [] } = (location.state as RenewedState | null) ?? {};
   const { role } = useAuth();
+  const userId = useMe().data?.user_id;
   const item = useItem(itemId);
   const archive = useSetArchived(itemId);
 
@@ -63,8 +65,8 @@ export function ItemDetailPage() {
   }
 
   const data = item.data;
-  const canRenew = can(role, "items.renew") && !data.archived;
-  const canEdit = can(role, "items.write");
+  const canRenew = canOnItem(role, userId, "items.renew", data) && !data.archived;
+  const canEdit = canOnItem(role, userId, "items.write", data);
   const subtitle = [data.issuing_authority, data.reference_number].filter(Boolean).join(" · ");
 
   return (
@@ -170,7 +172,12 @@ export function ItemDetailPage() {
             {
               id: "documents",
               label: "Documents",
-              content: <DocumentsPanel itemId={data.id} canUpload={canEdit} />,
+              content: (
+                <DocumentsPanel
+                  itemId={data.id}
+                  canUpload={canOnItem(role, userId, "documents.write", data)}
+                />
+              ),
             },
           ]}
         />

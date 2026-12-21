@@ -2758,6 +2758,8 @@ export interface operations {
     parameters: {
       query?: {
         location_id?: string | null;
+        /** @description Only items the caller is responsible for */
+        mine?: boolean;
       };
       header?: never;
       path?: never;

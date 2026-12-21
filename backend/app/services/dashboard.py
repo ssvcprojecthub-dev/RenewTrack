@@ -45,7 +45,9 @@ class DashboardService:
         self.items = ItemRepository(ctx.session, ctx.organization_id)
         self.locations = LocationRepository(ctx.session, ctx.organization_id)
 
-    def summary(self, *, location_id: UUID | None = None) -> DashboardSummaryOut:
+    def summary(
+        self, *, location_id: UUID | None = None, mine: bool = False
+    ) -> DashboardSummaryOut:
         scope = scope_for(self.ctx.actor.role, Permission.ITEMS_READ)
         if scope is None:
             raise PermissionDenied()
@@ -70,6 +72,7 @@ class DashboardService:
             location_ids=self.ctx.actor.location_ids,
             restrict_to_locations=restrict,
             location_id=location_id,
+            responsible_user_id=self.ctx.actor.user_id if mine else None,
         )
 
         by_location: dict[UUID, list[ComplianceItem]] = defaultdict(list)

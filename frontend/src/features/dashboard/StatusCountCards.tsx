@@ -3,13 +3,20 @@ import { Link } from "react-router-dom";
 
 import { ArrowRightIcon } from "@/components/icons";
 import { STATUS_META } from "@/components/StatusBadge";
-import { itemsListHref } from "@/features/items/filters";
+import { itemsListHref, type ItemFilters } from "@/features/items/filters";
 import type { ItemStatus } from "@/features/items/types";
 
 export type StatusCount = { status: ItemStatus; count: number | undefined };
 
 /** One tinted card per status bucket, most urgent first. Each opens the filtered item list. */
-export function StatusCountCards({ counts }: { counts: readonly StatusCount[] }) {
+export function StatusCountCards({
+  counts,
+  filters = {},
+}: {
+  counts: readonly StatusCount[];
+  /** Added to every link, so a card opens the items it counted. */
+  filters?: ItemFilters;
+}) {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
       {counts.map(({ status, count }) => {
@@ -18,7 +25,7 @@ export function StatusCountCards({ counts }: { counts: readonly StatusCount[] })
         return (
           <li key={status}>
             <Link
-              to={itemsListHref({ status })}
+              to={itemsListHref({ ...filters, status })}
               aria-busy={loading}
               className={clsx(
                 "group flex h-full items-center gap-3 rounded-xl border p-3 transition hover:-translate-y-0.5 hover:shadow-md sm:flex-col sm:items-stretch sm:gap-0 sm:p-4",

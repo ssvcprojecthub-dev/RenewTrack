@@ -19,9 +19,10 @@ import {
 } from "@/components/icons";
 import { Logo } from "@/components/Logo";
 import { useAuth, type Role } from "@/features/auth/AuthProvider";
-import { can } from "@/features/auth/permissions";
+import { can, PAGE_NEEDS, type GuardedPath } from "@/features/auth/permissions";
+import { useMe } from "@/features/auth/useMe";
 
-type NavItem = { to: string; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> };
+type NavItem = { to: GuardedPath; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> };
 
 const NAV: readonly NavItem[] = [
   { to: "/dashboard", label: "Dashboard", Icon: HomeIcon },
@@ -44,9 +45,16 @@ const ROLE_LABEL: Record<Role, string> = {
 };
 
 export function AppLayout() {
-  const { role, signOut } = useAuth();
+  const { role, signOut, updateRole } = useAuth();
+  const me = useMe().data;
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+
+  // The server decides the role; follow it if an admin changed it since sign-in.
+  const serverRole = me?.role as Role | undefined;
+  useEffect(() => {
+    if (serverRole && serverRole !== role) updateRole(serverRole);
+  }, [serverRole, role, updateRole]);
 
   // On every route change: close the mobile menu and start the new page at the top.
   useEffect(() => {
@@ -111,10 +119,10 @@ export function AppLayout() {
                 aria-hidden="true"
                 className="grid h-9 w-9 place-items-center rounded-full bg-brand-600 text-sm font-semibold text-white"
               >
-                {role ? ROLE_LABEL[role].slice(0, 2).toUpperCase() : "?"}
+                {(me?.name ?? (role ? ROLE_LABEL[role] : "?")).slice(0, 2).toUpperCase()}
               </span>
               <div className="hidden text-sm leading-tight sm:block">
-                <p className="font-semibold">Signed in</p>
+                <p className="max-w-[12rem] truncate font-semibold">{me?.name ?? "Signed in"}</p>
                 <p className="text-slate-500">{role ? ROLE_LABEL[role] : ""}</p>
               </div>
               <button
@@ -154,9 +162,10 @@ function Brand({ dark = false, compact = false }: { dark?: boolean; compact?: bo
 }
 
 function NavList({ light = false }: { light?: boolean }) {
+  const { role } = useAuth();
   return (
     <ul className="space-y-1">
-      {NAV.map(({ to, label, Icon }) => (
+      {NAV.filter(({ to }) => can(role, PAGE_NEEDS[to])).map(({ to, label, Icon }) => (
         <li key={to}>
           <NavLink
             to={to}

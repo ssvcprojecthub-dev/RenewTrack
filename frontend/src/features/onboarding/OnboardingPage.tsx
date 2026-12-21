@@ -5,9 +5,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { apiRequest, type LocationItem, type Template } from "@/api/workspace";
 import { CheckCircleIcon, LayersIcon } from "@/components/icons";
 import { QueryError } from "@/components/QueryError";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { can } from "@/features/auth/permissions";
 
 // US-10
 export function OnboardingPage() {
+  const { role } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [locationId, setLocationId] = useState("");
@@ -52,10 +55,16 @@ export function OnboardingPage() {
 
       {locations.data?.length === 0 && (
         <p className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-status-exp30">
-          Create a location first before applying a template.{" "}
-          <Link to="/locations" className="font-semibold underline">
-            Go to Locations
-          </Link>
+          {can(role, "locations.manage") ? (
+            <>
+              You need a location first.{" "}
+              <Link to="/locations" className="font-semibold underline">
+                Create a location
+              </Link>
+            </>
+          ) : (
+            "You aren't assigned to a location yet. Ask an owner or admin to add you to one."
+          )}
         </p>
       )}
 

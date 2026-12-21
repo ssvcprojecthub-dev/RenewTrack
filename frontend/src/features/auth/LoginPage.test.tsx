@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,16 +20,18 @@ const requestResetMock = vi.mocked(requestPasswordReset);
 
 function renderLogin(initialEntry: string | { pathname: string; state?: unknown } = "/login") {
   return render(
-    <AuthProvider>
-      <MemoryRouter initialEntries={[initialEntry]}>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/dashboard" element={<h1>Dashboard home</h1>} />
-          <Route path="/items" element={<h1>Items list</h1>} />
-          <Route path="/register" element={<h1>Register page</h1>} />
-        </Routes>
-      </MemoryRouter>
-    </AuthProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <AuthProvider>
+        <MemoryRouter initialEntries={[initialEntry]}>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/dashboard" element={<h1>Dashboard home</h1>} />
+            <Route path="/items" element={<h1>Items list</h1>} />
+            <Route path="/register" element={<h1>Register page</h1>} />
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>
+    </QueryClientProvider>,
   );
 }
 

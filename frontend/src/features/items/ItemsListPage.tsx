@@ -6,6 +6,7 @@ import { QueryError } from "@/components/QueryError";
 import { STATUS_META } from "@/components/StatusBadge";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { can } from "@/features/auth/permissions";
+import { useMe } from "@/features/auth/useMe";
 import { formatDate } from "@/lib/dates";
 
 import { useItems } from "./api";
@@ -18,6 +19,7 @@ export function ItemsListPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { role } = useAuth();
+  const me = useMe().data;
   const searchId = useId();
   const filters = parseItemFilters(params);
   const items = useItems({ ...filters, page_size: 100 });
@@ -94,6 +96,14 @@ export function ItemsListPage() {
                 />
               )}
               {filters.q && <FilterChip label={`Search: “${filters.q}”`} href={without("q")} />}
+              {filters.responsible_user_id && (
+                <FilterChip
+                  label={
+                    filters.responsible_user_id === me?.user_id ? "Assigned to you" : "One person"
+                  }
+                  href={without("responsible_user_id")}
+                />
+              )}
               {filters.location_id && (
                 <FilterChip label="One location" href={without("location_id")} />
               )}

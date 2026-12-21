@@ -13,7 +13,14 @@ function pct(part: number, whole: number) {
  * Donut of active items by status plus a text legend (counts and shares), so the chart is never
  * the only way to read the numbers. "Compliant" = active items that are not expired.
  */
-export function RenewalHealth({ counts }: { counts: readonly StatusCount[] }) {
+export function RenewalHealth({
+  counts,
+  scope,
+}: {
+  counts: readonly StatusCount[];
+  /** Which items these are, e.g. "All locations". */
+  scope: string;
+}) {
   const known = counts.map((c) => ({ ...c, n: c.count ?? 0 }));
   const total = known.reduce((sum, c) => sum + c.n, 0);
   const active = known.filter((c) => c.status !== "archived");
@@ -40,7 +47,7 @@ export function RenewalHealth({ counts }: { counts: readonly StatusCount[] }) {
         Renewal health
       </h2>
       <p className="text-sm text-slate-500">
-        All locations · {total} {total === 1 ? "item" : "items"}
+        {scope} · {total} {total === 1 ? "item" : "items"}
       </p>
 
       <div className="relative mx-auto mt-4 h-44 w-44">

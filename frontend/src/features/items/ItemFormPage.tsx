@@ -10,6 +10,10 @@ import {
   type Member,
 } from "@/api/workspace";
 import { ArrowLeftIcon } from "@/components/icons";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { can, canOnItem } from "@/features/auth/permissions";
+import { NoAccess } from "@/features/auth/RequirePermission";
+import { useMe } from "@/features/auth/useMe";
 
 const CYCLES = ["none", "monthly", "quarterly", "half_yearly", "yearly", "custom"] as const;
 
@@ -17,6 +21,8 @@ const CYCLES = ["none", "monthly", "quarterly", "half_yearly", "yearly", "custom
 export function ItemFormPage() {
   const { itemId } = useParams();
   const isEdit = Boolean(itemId);
+  const { role } = useAuth();
+  const me = useMe().data;
   const navigate = useNavigate();
   const qc = useQueryClient();
 
@@ -83,17 +89,8 @@ export function ItemFormPage() {
   useEffect(() => {
     if (!isEdit && !locationId && locations.data?.length) setLocationId(locations.data[0].id);
     if (!isEdit && !categoryId && categories.data?.length) setCategoryId(categories.data[0].id);
-    if (!isEdit && !responsibleId && members.data?.length)
-      setResponsibleId(members.data[0].user_id);
-  }, [
-    isEdit,
-    locationId,
-    categoryId,
-    responsibleId,
-    locations.data,
-    categories.data,
-    members.data,
-  ]);
+    if (!isEdit && !responsibleId && me) setResponsibleId(me.user_id);
+  }, [isEdit, locationId, categoryId, responsibleId, locations.data, categories.data, me]);
 
   const createCategory = useMutation({
     mutationFn: (name: string) =>
@@ -161,6 +158,19 @@ export function ItemFormPage() {
     save.mutate();
   }
 
+  if (isEdit) {
+    if (!can(role, "items.write")) return <NoAccess />;
+    if (existing.data && me && !canOnItem(role, me.user_id, "items.write", existing.data)) {
+      return <NoAccess />;
+    }
+  }
+  // Staff can only be responsible themselves; the API rejects anyone else.
+  const people = (members.data ?? []).filter(
+    (m) =>
+      m.user_id === responsibleId ||
+      (m.status === "active" && (role !== "staff" || m.user_id === me?.user_id)),
+  );
+
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-3xl">
       <Link
@@ -176,11 +186,16 @@ export function ItemFormPage() {
 
       {!isEdit && locations.data?.length === 0 && (
         <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-status-exp30">
-          You need at least one location before adding items.{" "}
-          <Link to="/locations" className="font-semibold underline">
-            Create a location
-          </Link>
-          .
+          {can(role, "locations.manage") ? (
+            <>
+              You need a location first.{" "}
+              <Link to="/locations" className="font-semibold underline">
+                Create a location
+              </Link>
+            </>
+          ) : (
+            "You aren't assigned to a location yet. Ask an owner or admin to add you to one."
+          )}
         </p>
       )}
 
@@ -239,7 +254,7 @@ export function ItemFormPage() {
               onChange={(e) => setResponsibleId(e.target.value)}
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
             >
-              {(members.data ?? []).map((m) => (
+              {people.map((m) => (
                 <option key={m.user_id} value={m.user_id}>
                   {m.name} ({m.email})
                 </option>

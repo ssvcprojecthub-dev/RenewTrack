@@ -31,8 +31,9 @@ CanManageOrg = Annotated[RequestContext, Depends(require_permission(Permission.O
 def get_dashboard_summary(
     ctx: CanRead,
     location_id: Annotated[UUID | None, Query()] = None,
+    mine: Annotated[bool, Query(description="Only items the caller is responsible for")] = False,
 ) -> DashboardSummaryOut:
-    return DashboardService(ctx).summary(location_id=location_id)
+    return DashboardService(ctx).summary(location_id=location_id, mine=mine)
 
 
 @router.patch(
