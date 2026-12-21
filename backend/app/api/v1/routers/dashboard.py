@@ -1,16 +1,22 @@
-"""Dashboard endpoints. TODO(sprint): implement — see docs/architecture/03-api-design.md."""
+"""Dashboard summary endpoint (US-16)."""
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
+
+from app.api.deps import require_permission
+from app.domain.permissions import Permission
+from app.schemas.workspace import DashboardSummaryOut
+from app.services.context import RequestContext
+from app.services.workspace import DashboardService
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
+CanRead = Annotated[RequestContext, Depends(require_permission(Permission.ITEMS_READ))]
 
-@router.get(
-    "/summary",
-    summary="Status counts per location (US-16)",
-    status_code=status.HTTP_501_NOT_IMPLEMENTED,
-)
-def get_dashboard_0() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-16 not implemented yet")
+
+@router.get("/summary", response_model=DashboardSummaryOut, summary="Status counts (US-16)")
+def dashboard_summary(ctx: CanRead) -> DashboardSummaryOut:
+    return DashboardService(ctx).summary()

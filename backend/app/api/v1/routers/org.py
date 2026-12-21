@@ -1,49 +1,80 @@
-"""Organization endpoints. TODO(sprint): implement — see docs/architecture/03-api-design.md."""
+"""Organization, membership, and invitation endpoints (US-03, US-05, US-27)."""
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, status
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, status
+
+from app.api.deps import Ctx, require_permission
+from app.domain.permissions import Permission
+from app.schemas.workspace import (
+    InviteCreate,
+    InviteOut,
+    MemberOut,
+    MemberUpdate,
+    MeOut,
+    OrganizationOut,
+    OrganizationUpdate,
+)
+from app.services.context import RequestContext
+from app.services.workspace import OrgService
 
 router = APIRouter(prefix="/org", tags=["organization"])
 
-
-@router.get("", summary="Get organization (US-27)", status_code=status.HTTP_501_NOT_IMPLEMENTED)
-def get_organization_0() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-27 not implemented yet")
+CanManageOrg = Annotated[RequestContext, Depends(require_permission(Permission.ORG_MANAGE))]
+CanManageUsers = Annotated[RequestContext, Depends(require_permission(Permission.USERS_MANAGE))]
 
 
-@router.patch(
-    "", summary="Update organization settings (US-27)", status_code=status.HTTP_501_NOT_IMPLEMENTED
-)
-def patch_organization_1() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-27 not implemented yet")
+@router.get("/me", response_model=MeOut, summary="Current user profile & permissions")
+def get_me(ctx: Ctx) -> MeOut:
+    return OrgService(ctx).me()
 
 
-@router.get("/members", summary="List members (US-03)", status_code=status.HTTP_501_NOT_IMPLEMENTED)
-def get_organization_2() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-03 not implemented yet")
+@router.get("", response_model=OrganizationOut, summary="Get organization (US-27)")
+def get_org(ctx: Ctx) -> OrganizationOut:
+    return OrgService(ctx).get_org()
+
+
+@router.patch("", response_model=OrganizationOut, summary="Update organization settings (US-27)")
+def update_org(ctx: CanManageOrg, body: OrganizationUpdate) -> OrganizationOut:
+    return OrgService(ctx).update_org(body)
+
+
+@router.get("/members", response_model=list[MemberOut], summary="List members (US-03)")
+def list_members(ctx: Ctx) -> list[MemberOut]:
+    return OrgService(ctx).list_members()
 
 
 @router.patch(
     "/members/{member_id}",
+    response_model=MemberOut,
     summary="Change role / deactivate (US-05)",
-    status_code=status.HTTP_501_NOT_IMPLEMENTED,
 )
-def patch_organization_3() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-05 not implemented yet")
+def update_member(ctx: CanManageUsers, member_id: UUID, body: MemberUpdate) -> MemberOut:
+    return OrgService(ctx).update_member(member_id, body)
+
+
+@router.get("/invites", response_model=list[InviteOut], summary="List invites (US-03)")
+def list_invites(ctx: CanManageUsers) -> list[InviteOut]:
+    return OrgService(ctx).list_invites()
 
 
 @router.post(
-    "/invites", summary="Invite a team member (US-03)", status_code=status.HTTP_501_NOT_IMPLEMENTED
+    "/invites",
+    response_model=InviteOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Invite a team member (US-03)",
 )
-def post_organization_4() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-03 not implemented yet")
+def create_invite(ctx: CanManageUsers, body: InviteCreate) -> InviteOut:
+    return OrgService(ctx).create_invite(body)
 
 
 @router.delete(
     "/invites/{invite_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
     summary="Revoke invite (US-03)",
-    status_code=status.HTTP_501_NOT_IMPLEMENTED,
 )
-def delete_organization_5() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-03 not implemented yet")
+def revoke_invite(ctx: CanManageUsers, invite_id: UUID) -> None:
+    OrgService(ctx).revoke_invite(invite_id)

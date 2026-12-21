@@ -1,32 +1,32 @@
-"""Notifications endpoints. TODO(sprint): implement — see docs/architecture/03-api-design.md."""
+"""In-app notifications endpoints (US-22)."""
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, status
+from uuid import UUID
+
+from fastapi import APIRouter
+
+from app.api.deps import Ctx
+from app.schemas.workspace import NotificationListOut, NotificationOut
+from app.services.workspace import NotificationService
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
 
 
-@router.get(
-    "",
-    summary="List notifications + unread count (US-22)",
-    status_code=status.HTTP_501_NOT_IMPLEMENTED,
-)
-def get_notifications_0() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-22 not implemented yet")
+@router.get("", response_model=NotificationListOut, summary="List notifications (US-22)")
+def list_notifications(ctx: Ctx) -> NotificationListOut:
+    return NotificationService(ctx).list()
 
 
 @router.patch(
     "/{notification_id}/read",
+    response_model=NotificationOut,
     summary="Mark read (US-22)",
-    status_code=status.HTTP_501_NOT_IMPLEMENTED,
 )
-def patch_notifications_1() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-22 not implemented yet")
+def mark_read(ctx: Ctx, notification_id: UUID) -> NotificationOut:
+    return NotificationService(ctx).mark_read(notification_id)
 
 
-@router.post(
-    "/read-all", summary="Mark all read (US-22)", status_code=status.HTTP_501_NOT_IMPLEMENTED
-)
-def post_notifications_2() -> None:
-    raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, "US-22 not implemented yet")
+@router.post("/read-all", summary="Mark all read (US-22)")
+def mark_all_read(ctx: Ctx) -> dict[str, int]:
+    return {"updated": NotificationService(ctx).mark_all_read()}
