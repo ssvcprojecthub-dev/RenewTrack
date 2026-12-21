@@ -8,6 +8,7 @@ from fastapi import APIRouter, Request, Response, status
 
 from app.api.deps import DbSession
 from app.core.config import get_settings
+from app.core.errors import AppError, ErrorCode
 from app.schemas.auth import (
     LoginRequest,
     PasswordResetConfirm,
@@ -72,7 +73,8 @@ def register(
     outcome = auth_service.register(session, body, ip=_client_ip(request))
     if outcome.error is not None:
         raise outcome.error
-    assert outcome.token_response is not None and outcome.refresh_token is not None
+    if outcome.token_response is None or outcome.refresh_token is None:
+        raise AppError(ErrorCode.INTERNAL_ERROR, "Authentication failed", status_code=500)
     _set_refresh_cookie(response, outcome.refresh_token)
     return outcome.token_response
 
@@ -93,7 +95,8 @@ def login(
         # Commit failed_login_count / locked_until before raising the HTTP error.
         session.commit()
         raise outcome.error
-    assert outcome.token_response is not None and outcome.refresh_token is not None
+    if outcome.token_response is None or outcome.refresh_token is None:
+        raise AppError(ErrorCode.INTERNAL_ERROR, "Authentication failed", status_code=500)
     _set_refresh_cookie(response, outcome.refresh_token)
     return outcome.token_response
 
@@ -114,7 +117,8 @@ def refresh(
         session.commit()
         _clear_refresh_cookie(response)
         raise outcome.error
-    assert outcome.token_response is not None and outcome.refresh_token is not None
+    if outcome.token_response is None or outcome.refresh_token is None:
+        raise AppError(ErrorCode.INTERNAL_ERROR, "Session refresh failed", status_code=500)
     _set_refresh_cookie(response, outcome.refresh_token)
     return outcome.token_response
 

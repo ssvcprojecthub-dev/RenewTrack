@@ -70,9 +70,7 @@ def archive_item(ctx: CanWrite, item_id: UUID) -> ItemDetailOut:
     return ItemService(ctx).archive(item_id)
 
 
-@router.post(
-    "/{item_id}/unarchive", response_model=ItemDetailOut, summary="Unarchive item (US-07)"
-)
+@router.post("/{item_id}/unarchive", response_model=ItemDetailOut, summary="Unarchive item (US-07)")
 def unarchive_item(ctx: CanWrite, item_id: UUID) -> ItemDetailOut:
     return ItemService(ctx).unarchive(item_id)
 

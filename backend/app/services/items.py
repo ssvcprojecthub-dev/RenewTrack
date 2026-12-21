@@ -71,8 +71,7 @@ class ItemService:
             .order_by(Category.name.asc())
         ).all()
         return [
-            CategoryOut(id=c.id, name=c.name, is_custom=c.organization_id is not None)
-            for c in rows
+            CategoryOut(id=c.id, name=c.name, is_custom=c.organization_id is not None) for c in rows
         ]
 
     def create_category(self, data: CategoryCreate) -> CategoryOut:

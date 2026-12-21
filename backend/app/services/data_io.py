@@ -176,11 +176,12 @@ class DataIOService:
             if limit is not None and current_count + imported >= limit:
                 errors.append(f"plan limit: maximum {limit} active items reached")
 
-            if errors:
+            if errors or loc is None:
+                if not errors:
+                    errors.append("location: create at least one location before importing")
                 report.append({"line": idx, "errors": errors})
                 continue
 
-            assert loc is not None
             cat = self.ctx.session.scalars(
                 select(Category).where(
                     or_(

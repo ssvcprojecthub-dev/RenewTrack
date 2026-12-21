@@ -247,7 +247,8 @@ class OrgService:
             org.default_timezone = _validate_tz(data.default_timezone)
         if data.status_thresholds is not None:
             org.status_thresholds = {
-                k: int(v) for k, v in data.status_thresholds.items()
+                k: int(v)
+                for k, v in data.status_thresholds.items()
                 if k in {"expiring_7", "expiring_30", "expiring_90"} and int(v) > 0
             }
         after = {
@@ -304,9 +305,7 @@ class OrgService:
             try:
                 target_role = Role(data.role)
             except ValueError as exc:
-                raise AppError(
-                    ErrorCode.VALIDATION_ERROR, "Invalid role", status_code=422
-                ) from exc
+                raise AppError(ErrorCode.VALIDATION_ERROR, "Invalid role", status_code=422) from exc
             if not can_grant_role(self.ctx.actor.role, target_role):
                 raise PermissionDenied("You cannot assign this role.")
             member.role = target_role.value
@@ -790,9 +789,7 @@ class SettingsService:
             )
         else:
             if data.offsets_days is not None:
-                rule.offsets_days = sorted(
-                    {d for d in data.offsets_days if d > 0}, reverse=True
-                )
+                rule.offsets_days = sorted({d for d in data.offsets_days if d > 0}, reverse=True)
             if data.overdue_repeat_days is not None:
                 rule.overdue_repeat_days = data.overdue_repeat_days
             if data.escalate_owner_after_days is not None:
