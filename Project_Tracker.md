@@ -9,13 +9,13 @@
 
 | Measure | Done / Total | Progress |
 |---|---|---|
-| MVP work items (tasks + sub-tasks) | 7 / 333 | `░░░░░░░░░░░░░░░░░░░░` 2% |
-| MVP effort (hours) | 62h / 1696h | `█░░░░░░░░░░░░░░░░░░░` 4% |
+| MVP work items (tasks + sub-tasks) | 11 / 333 | `█░░░░░░░░░░░░░░░░░░░` 3% |
+| MVP effort (hours) | 82h / 1696h | `█░░░░░░░░░░░░░░░░░░░` 5% |
 | MVP features (user stories) | 0 / 25 | `░░░░░░░░░░░░░░░░░░░░` 0% |
 | MVP story points | 0 / 144 | `░░░░░░░░░░░░░░░░░░░░` 0% |
-| All items incl. stretch | 7 / 361 | `░░░░░░░░░░░░░░░░░░░░` 2% |
+| All items incl. stretch | 11 / 361 | `█░░░░░░░░░░░░░░░░░░░` 3% |
 
-**Work items by status:** ✅ Done: **7**  ·  👀 In Review: **0**  ·  🔄 In Progress: **5**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **349**
+**Work items by status:** ✅ Done: **11**  ·  👀 In Review: **0**  ·  🔄 In Progress: **1**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **349**
 
 ## 2. Sprint progress
 
@@ -23,7 +23,7 @@
 |---|---|---|---|---|---|---|
 | **Sprint 0 (Wk 1-2)** | Discovery, planning, design, scaffolding | 0 / 71 | 0h / 302h | 0 / 0 | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
 | **Sprint 1 (Wk 3-4)** | Foundation: auth, orgs, roles, locations, items CRUD, first deploy | 4 / 91 | 27h / 481h | 0 / 45 | `█░░░░░░░░░░░` 4% | 🔄 In Progress |
-| **Sprint 2 (Wk 5-6)** | Core features — feature freeze at end of week 6 | 3 / 118 | 35h / 626h | 0 / 99 | `░░░░░░░░░░░░` 3% | 🔄 In Progress |
+| **Sprint 2 (Wk 5-6)** | Core features — feature freeze at end of week 6 | 7 / 118 | 55h / 626h | 0 / 99 | `█░░░░░░░░░░░` 6% | 🔄 In Progress |
 | **Sprint 3 (Wk 7)** | Hardening: bugs, performance, security, a11y, load | 0 / 33 | 0h / 208h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | **Sprint 4 (Wk 8)** | Release, QA sign-off, pilot onboarding, handover | 0 / 20 | 0h / 79h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | **Stretch Backlog** | Should-have items, outside MVP capacity | 0 / 28 | 0h / 196h | 0 / 34 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
@@ -39,7 +39,7 @@
 | EP-04 Accounts, Organizations & Roles (PRD Epic 1) | 0 / 5 | 4 / 36 | 27h / 213h | `█░░░░░░░░░░░` 11% | 🔄 In Progress |
 | EP-05 Compliance Items (PRD Epic 2) | 0 / 7 | 0 / 43 | 0h / 253h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | EP-06 Documents (PRD Epic 3) | 0 / 3 | 0 / 18 | 0h / 92h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
-| EP-07 Dashboard, Search & Calendar (PRD Epic 4) | 0 / 4 | 2 / 23 | 15h / 127h | `█░░░░░░░░░░░` 9% | 🔄 In Progress |
+| EP-07 Dashboard, Search & Calendar (PRD Epic 4) | 0 / 4 | 6 / 23 | 35h / 127h | `███░░░░░░░░░` 26% | 🔄 In Progress |
 | EP-08 Reminders & Escalation (PRD Epic 5) | 0 / 6 | 0 / 32 | 0h / 183h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | EP-09 Audit, Settings & Plans (PRD Epic 6) | 0 / 4 | 0 / 21 | 0h / 111h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | EP-10 QA & Test Automation | — | 1 / 21 | 20h / 173h | `█░░░░░░░░░░░` 5% | 🔄 In Progress |
@@ -68,7 +68,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-13: Upload documents to an item** (RT-230) | Nanda | Sprint 2 (Wk 5-6) | 8 | 0 / 8 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-14: View and download documents** (RT-239) | Nanda | Sprint 2 (Wk 5-6) | 5 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-15: Delete a document** (RT-246) | Nanda | Sprint 2 (Wk 5-6) | 2 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
-| **US-16: Dashboard with status counts per location** (RT-251) | Afisha | Sprint 2 (Wk 5-6) | 8 | 2 / 7 | `███░░░░░░░` 29% | 🔄 In Progress |  | [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6) |
+| **US-16: Dashboard with status counts per location** (RT-251) | Afisha | Sprint 2 (Wk 5-6) | 8 | 6 / 7 | `█████████░` 86% | 🔄 In Progress |  | [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6) [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8) |
 | **US-17: Search and filter item list** (RT-259) | Afisha | Sprint 1 (Wk 3-4) | 8 | 0 / 7 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-18: Month calendar view** (RT-267) | Afisha | Sprint 2 (Wk 5-6) | 5 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-19: Export filtered list to CSV** (RT-273) | Nanda | Sprint 2 (Wk 5-6) | 3 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -90,11 +90,11 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | Person | Items done | In progress / review | Blocked | Hours done | Progress | Next up |
 |---|---|---|---|---|---|---|
 | **Venu Thota** | 0 / 78 | 1 | 0 | 0h / 332h | `░░░░░░░░░░` 0% | RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR |
-| **Afisha** | 0 / 44 | 3 | 0 | 0h / 232h | `░░░░░░░░░░` 0% | RT-252 GET /dashboard/summary with per-location counts (Expired, 7/30/90… |
+| **Afisha** | 3 / 44 | 0 | 0 | 16h / 232h | `█░░░░░░░░░` 7% | RT-96 Environment setup and onboarding checklist - Afisha |
 | **Nanda** | 0 / 56 | 0 | 0 | 0h / 247h | `░░░░░░░░░░` 0% | RT-95 Environment setup and onboarding checklist - Nanda |
 | **Narayana** | 3 / 40 | 0 | 0 | 23h / 275h | `█░░░░░░░░░` 8% | RT-97 Environment setup and onboarding checklist - Narayana |
 | **Surya** | 3 / 53 | 0 | 0 | 19h / 275h | `█░░░░░░░░░` 6% | RT-94 Environment setup and onboarding checklist - Surya |
-| **Vishnu** | 1 / 62 | 1 | 0 | 20h / 335h | `░░░░░░░░░░` 2% | RT-257 API tests (positive, negative, authorization): dashboard counts |
+| **Vishnu** | 2 / 62 | 0 | 0 | 24h / 335h | `░░░░░░░░░░` 3% | RT-98 Environment setup and onboarding checklist - Vishnu |
 
 _Counts cover MVP sprints only (stretch backlog excluded). “Next up” = first item in the person's sequence whose dependencies are done._
 
@@ -108,20 +108,20 @@ _None._
 
 _None._
 
-**🔄 In progress (5)**
+**🔄 In progress (1)**
 
 | Item | Owner | Sprint | Detail |
 |---|---|---|---|
 | RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR | Venu Thota | Sprint 0 (Wk 1-2) | since 2026-12-08 |
-| RT-252 GET /dashboard/summary with per-location counts (Expired, 7/30/90 days, Healthy) | Afisha | Sprint 2 (Wk 5-6) | since 2026-12-21 |
-| RT-253 Configurable status thresholds at organization level | Afisha | Sprint 2 (Wk 5-6) | since 2026-12-21 |
-| RT-256 Unit tests: dashboard counts | Afisha | Sprint 2 (Wk 5-6) | since 2026-12-21 |
-| RT-257 API tests (positive, negative, authorization): dashboard counts | Vishnu | Sprint 2 (Wk 5-6) | since 2026-12-21 |
 
 ## 7. Recent activity
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-21 | RT-257 API tests (positive, negative, authorization): dashboard counts | In Progress → **Done** | surya29916 | [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8)  |
+| 2026-12-21 | RT-256 Unit tests: dashboard counts | In Progress → **Done** | surya29916 | [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8)  |
+| 2026-12-21 | RT-253 Configurable status thresholds at organization level | In Progress → **Done** | surya29916 | [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8)  |
+| 2026-12-21 | RT-252 GET /dashboard/summary with per-location counts (Expired, 7/30/90 days, Healthy) | In Progress → **Done** | surya29916 | [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8)  |
 | 2026-12-21 | RT-257 API tests (positive, negative, authorization): dashboard counts | To Do → **In Progress** | Surya |   |
 | 2026-12-21 | RT-256 Unit tests: dashboard counts | To Do → **In Progress** | Surya |   |
 | 2026-12-21 | RT-253 Configurable status thresholds at organization level | To Do → **In Progress** | Surya |   |
@@ -147,7 +147,7 @@ _None._
 | Week 2 | 37 | 0 | 191h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 3 | 45 | 4 | 273h | 27h | `█░░░░░░░░░░░` 9% |
 | Week 4 | 46 | 0 | 208h | 0h | `░░░░░░░░░░░░` 0% |
-| Week 5 | 65 | 3 | 387h | 35h | `█░░░░░░░░░░░` 5% |
+| Week 5 | 65 | 7 | 387h | 55h | `█░░░░░░░░░░░` 11% |
 | Week 6 | 53 | 0 | 239h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 7 | 33 | 0 | 208h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 8 | 20 | 0 | 79h | 0h | `░░░░░░░░░░░░` 0% |
@@ -368,7 +368,7 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 </details>
 
 <details open>
-<summary><b>Sprint 2 (Wk 5-6)</b> — 3 / 118 done · 35h / 626h</summary>
+<summary><b>Sprint 2 (Wk 5-6)</b> — 7 / 118 done · 55h / 626h</summary>
 
 #### EP-00 Project Administration & Intern Program
 
@@ -443,13 +443,13 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 #### EP-07 Dashboard, Search & Calendar (PRD Epic 4)
 
 - 🔄 **US-16: Dashboard with status counts per location** (RT-251) — Afisha · 8 SP
-  - [ ] `RT-252` GET /dashboard/summary with per-location counts (Expired, 7/30/90 days, Healthy) — Afisha · 8h · W5 · 🔄 In Progress
-  - [ ] `RT-253` Configurable status thresholds at organization level — Afisha · 4h · W5 · 🔄 In Progress
-  - [ ] `RT-256` Unit tests: dashboard counts — Afisha · 4h · W5 · 🔄 In Progress
+  - [x] `RT-252` GET /dashboard/summary with per-location counts (Expired, 7/30/90 days, Healthy) — Afisha · 8h · W5 · ✅ Done 2026-12-21 · [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8)
+  - [x] `RT-253` Configurable status thresholds at organization level — Afisha · 4h · W5 · ✅ Done 2026-12-21 · [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8)
+  - [x] `RT-256` Unit tests: dashboard counts — Afisha · 4h · W5 · ✅ Done 2026-12-21 · [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8)
   - [ ] `RT-258` Playwright e2e test automation (dev writes, QA reviews): dashboard counts — Afisha · 4h · W5
   - [x] `RT-254` Dashboard UI with count cards and items needing action this week — Narayana · 12h · W5 · ✅ Done 2026-12-15 · [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6)
   - [x] `RT-255` Click-through links to filtered item list — Narayana · 3h · W5 · ✅ Done 2026-12-15 · [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6)
-  - [ ] `RT-257` API tests (positive, negative, authorization): dashboard counts — Vishnu · 4h · W5 · 🔄 In Progress
+  - [x] `RT-257` API tests (positive, negative, authorization): dashboard counts — Vishnu · 4h · W5 · ✅ Done 2026-12-21 · [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8)
 - ⬜ **US-18: Month calendar view** (RT-267) — Afisha · 5 SP
   - [ ] `RT-268` Calendar endpoint (items by month with location time zone) — Afisha · 5h · W6
   - [ ] `RT-270` Time-zone correctness tests for calendar dates — Afisha · 4h · W6

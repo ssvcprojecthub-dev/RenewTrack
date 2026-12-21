@@ -6856,11 +6856,11 @@
     180
    ],
    "seq": 14,
-   "status": "In Progress",
+   "status": "Done",
    "started_on": "2026-12-21",
-   "completed_on": null,
-   "completed_by": null,
-   "pr": null,
+   "completed_on": "2026-12-21",
+   "completed_by": "surya29916",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8",
    "notes": null
   },
   {
@@ -6884,11 +6884,11 @@
     252
    ],
    "seq": 15,
-   "status": "In Progress",
+   "status": "Done",
    "started_on": "2026-12-21",
-   "completed_on": null,
-   "completed_by": null,
-   "pr": null,
+   "completed_on": "2026-12-21",
+   "completed_by": "surya29916",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8",
    "notes": null
   },
   {
@@ -6968,11 +6968,11 @@
     253
    ],
    "seq": 16,
-   "status": "In Progress",
+   "status": "Done",
    "started_on": "2026-12-21",
-   "completed_on": null,
-   "completed_by": null,
-   "pr": null,
+   "completed_on": "2026-12-21",
+   "completed_by": "surya29916",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8",
    "notes": null
   },
   {
@@ -6996,11 +6996,11 @@
     253
    ],
    "seq": 32,
-   "status": "In Progress",
+   "status": "Done",
    "started_on": "2026-12-21",
-   "completed_on": null,
-   "completed_by": null,
-   "pr": null,
+   "completed_on": "2026-12-21",
+   "completed_by": "surya29916",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8",
    "notes": null
   },
   {
@@ -11268,6 +11268,38 @@
    "from": "To Do",
    "to": "In Progress",
    "by": "Surya"
+  },
+  {
+   "date": "2026-12-21",
+   "id": 252,
+   "from": "In Progress",
+   "to": "Done",
+   "by": "surya29916",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8"
+  },
+  {
+   "date": "2026-12-21",
+   "id": 253,
+   "from": "In Progress",
+   "to": "Done",
+   "by": "surya29916",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8"
+  },
+  {
+   "date": "2026-12-21",
+   "id": 256,
+   "from": "In Progress",
+   "to": "Done",
+   "by": "surya29916",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8"
+  },
+  {
+   "date": "2026-12-21",
+   "id": 257,
+   "from": "In Progress",
+   "to": "Done",
+   "by": "surya29916",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8"
   }
  ]
 }
