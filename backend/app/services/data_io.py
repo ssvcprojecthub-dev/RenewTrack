@@ -12,7 +12,7 @@ from app.core.errors import AppError, ErrorCode, NotFound, PermissionDenied
 from app.domain.permissions import Permission, Scope, scope_for
 from app.domain.plans import LIMITS, Plan
 from app.domain.recurrence import CycleType
-from app.models import Category, Organization
+from app.models import Category, Location, Organization
 from app.repositories.items import CycleRepository, ItemRepository
 from app.repositories.locations import LocationRepository
 from app.repositories.workspace import ImportJobRepository
@@ -135,9 +135,15 @@ class DataIOService:
         limit = LIMITS[Plan(org.plan)].max_active_items
         current_count = self.items.active_count()
 
+        # Only locations this user may import into; others are reported as unknown.
+        scope = scope_for(self.ctx.actor.role, Permission.DATA_IMPORT_EXPORT)
+        if scope is None:
+            raise PermissionDenied()
+        loc_stmt = self.locations.query()
+        if scope is not Scope.ALL:
+            loc_stmt = loc_stmt.where(Location.id.in_(self.ctx.actor.location_ids))
         loc_by_name = {
-            loc.name.strip().lower(): loc
-            for loc in self.ctx.session.scalars(self.locations.query()).all()
+            loc.name.strip().lower(): loc for loc in self.ctx.session.scalars(loc_stmt).all()
         }
         report: list[dict[str, object]] = []
         imported = 0
@@ -149,7 +155,7 @@ class DataIOService:
             loc_name = (row.get("location") or "").strip()
             expiry_raw = (row.get("expiry_date") or "").strip()
             issue_raw = (row.get("issue_date") or "").strip()
-            cycle_raw = (row.get("cycle_type") or "none").strip().lower()
+            cycle_raw = (row.get("cycle_type") or "").strip().lower() or CycleType.NONE.value
 
             if len(title) < 2:
                 errors.append("title: at least 2 characters required")
@@ -165,20 +171,20 @@ class DataIOService:
                 except ValueError:
                     errors.append("issue_date: expected YYYY-MM-DD")
             if cycle_raw not in {c.value for c in CycleType}:
-                cycle_raw = CycleType.NONE.value
+                errors.append(f"cycle_type: unknown value '{cycle_raw}'")
 
-            loc = loc_by_name.get(loc_name.lower()) if loc_name else None
+            loc = loc_by_name.get(loc_name.lower())
+            if not loc_name and len(loc_by_name) == 1:
+                loc = next(iter(loc_by_name.values()))
             if loc is None:
-                loc = next(iter(loc_by_name.values()), None)
-            if loc is None:
-                errors.append("location: create at least one location before importing")
+                errors.append(
+                    f"location: '{loc_name}' was not found" if loc_name else "location: required"
+                )
 
             if limit is not None and current_count + imported >= limit:
                 errors.append(f"plan limit: maximum {limit} active items reached")
 
             if errors or loc is None:
-                if not errors:
-                    errors.append("location: create at least one location before importing")
                 report.append({"line": idx, "errors": errors})
                 continue
 

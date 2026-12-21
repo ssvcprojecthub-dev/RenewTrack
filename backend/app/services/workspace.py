@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import calendar as pycalendar
 from collections import defaultdict
+from dataclasses import asdict
 from datetime import date, timedelta
 from typing import cast
 from uuid import UUID
@@ -18,9 +19,11 @@ from app.core.security import generate_opaque_token
 from app.domain.permissions import (
     MATRIX,
     Permission,
+    ResourceRef,
     Role,
     Scope,
     can_grant_role,
+    is_allowed,
     scope_for,
 )
 from app.domain.plans import LIMITS, Plan, check_capacity
@@ -78,6 +81,11 @@ from app.schemas.workspace import (
 )
 from app.services import audit
 from app.services.context import RequestContext
+from app.services.references import (
+    require_active_user,
+    require_locations,
+    require_membership,
+)
 
 
 def _validate_tz(tz: str) -> str:
@@ -89,6 +97,19 @@ def _validate_tz(tz: str) -> str:
             "Invalid timezone identifier",
             status_code=422,
         ) from exc
+
+
+def _merge_thresholds(current: dict[str, int] | None, changes: dict[str, int]) -> dict[str, int]:
+    """Validate before saving: every item read builds StatusThresholds from this value."""
+    try:
+        merged = StatusThresholds(**{**(current or {}), **changes})
+    except (TypeError, ValueError) as exc:
+        raise AppError(
+            ErrorCode.VALIDATION_ERROR,
+            "Status thresholds must satisfy 0 <= expiring_7 < expiring_30 < expiring_90.",
+            status_code=422,
+        ) from exc
+    return asdict(merged)
 
 
 # ---------- Locations (US-04) ----------
@@ -118,6 +139,8 @@ class LocationService:
             self.repo.count(),
             resource="locations",
         )
+        if data.manager_membership_id is not None:
+            require_membership(self.ctx, data.manager_membership_id)
         loc = self.repo.add(
             name=data.name,
             address=data.address,
@@ -141,6 +164,8 @@ class LocationService:
         if loc is None:
             raise NotFound("Location")
         normalized_tz = _validate_tz(data.timezone) if data.timezone is not None else None
+        if data.manager_membership_id is not None:
+            require_membership(self.ctx, data.manager_membership_id)
         before = {"name": loc.name, "address": loc.address, "timezone": loc.timezone}
         if data.name is not None:
             loc.name = data.name
@@ -246,11 +271,7 @@ class OrgService:
         if data.default_timezone is not None:
             org.default_timezone = _validate_tz(data.default_timezone)
         if data.status_thresholds is not None:
-            org.status_thresholds = {
-                k: int(v)
-                for k, v in data.status_thresholds.items()
-                if k in {"expiring_7", "expiring_30", "expiring_90"} and int(v) > 0
-            }
+            org.status_thresholds = _merge_thresholds(org.status_thresholds, data.status_thresholds)
         after = {
             "name": org.name,
             "default_timezone": org.default_timezone,
@@ -299,6 +320,12 @@ class OrgService:
         member = self.memberships.get(member_id)
         if member is None:
             raise NotFound("Member")
+        # Same hierarchy as granting: an admin must not demote or deactivate an owner or a peer.
+        if not can_grant_role(self.ctx.actor.role, Role(member.role)):
+            raise PermissionDenied("You cannot change a member with this role.")
+        if data.location_ids is not None:
+            require_locations(self.ctx, data.location_ids)
+        self._keep_an_owner(member, data)
         before = {"role": member.role, "status": member.status}
 
         if data.role is not None:
@@ -337,7 +364,7 @@ class OrgService:
                     MembershipLocation.membership_id == member.id,
                 )
             )
-            for loc_id in data.location_ids:
+            for loc_id in set(data.location_ids):
                 self.mem_locations.add(membership_id=member.id, location_id=loc_id)
 
         audit.record(
@@ -370,6 +397,26 @@ class OrgService:
             created_at=member.created_at,
         )
 
+    def _keep_an_owner(self, member: Membership, data: MemberUpdate) -> None:
+        """An organization must always have an active owner."""
+        stays_owner = data.role in (None, Role.OWNER.value) and data.status in (None, "active")
+        if member.role != Role.OWNER.value or member.status != "active" or stays_owner:
+            return
+        # Lock the owner rows so two owners cannot demote each other at the same time.
+        owners = self.ctx.session.scalars(
+            self.memberships.query()
+            .where(Membership.role == Role.OWNER.value, Membership.status == "active")
+            .order_by(Membership.id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        ).all()
+        if not any(o.id != member.id for o in owners):
+            raise AppError(
+                ErrorCode.VALIDATION_ERROR,
+                "Make someone else an owner first. An organization needs at least one owner.",
+                status_code=422,
+            )
+
     def list_invites(self) -> list[InviteOut]:
         rows = self.ctx.session.scalars(
             self.invites.query().order_by(Invitation.created_at.desc())
@@ -383,6 +430,7 @@ class OrgService:
             raise AppError(ErrorCode.VALIDATION_ERROR, "Invalid role", status_code=422) from exc
         if not can_grant_role(self.ctx.actor.role, target_role):
             raise PermissionDenied("You cannot invite a user with this role.")
+        require_locations(self.ctx, data.location_ids)
 
         org = self.ctx.session.get(Organization, self.ctx.organization_id)
         if org is None:
@@ -486,6 +534,14 @@ class TemplateService:
         loc = self.locations.get(data.location_id)
         if loc is None:
             raise NotFound("Location")
+        responsible = data.responsible_user_id or self.ctx.actor.user_id
+        if not is_allowed(
+            self.ctx.actor,
+            Permission.ITEMS_WRITE,
+            ResourceRef(location_id=loc.id, responsible_user_id=responsible),
+        ):
+            raise PermissionDenied()
+        require_active_user(self.ctx, responsible)
         org = self.ctx.session.get(Organization, self.ctx.organization_id)
         if org is None:
             raise NotFound("Organization")
@@ -504,7 +560,6 @@ class TemplateService:
         if limit is not None and current + len(t_items) > limit:
             check_capacity(limit, limit, resource="items")
 
-        responsible = data.responsible_user_id or self.ctx.actor.user_id
         expiry = data.default_expiry_date or (local_today(self.clock, loc.timezone) + timedelta(90))
         created_ids: list[UUID] = []
 

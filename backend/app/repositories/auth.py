@@ -111,8 +111,9 @@ def create_refresh_token(
 
 
 def get_refresh_token_by_hash(session: Session, token_hash: str) -> RefreshToken | None:
+    """Locks the row, so a token presented twice at once cannot start two sessions."""
     return session.scalars(
-        select(RefreshToken).where(RefreshToken.token_hash == token_hash)
+        select(RefreshToken).where(RefreshToken.token_hash == token_hash).with_for_update()
     ).one_or_none()
 
 

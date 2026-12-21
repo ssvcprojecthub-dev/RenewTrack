@@ -49,6 +49,13 @@ class ItemUpdate(Schema):
     notes: str | None = None
     tags: list[str] | None = None
 
+    @model_validator(mode="after")
+    def _validate(self) -> ItemUpdate:
+        for field in ("title", "category_id", "responsible_user_id", "cycle_type", "tags"):
+            if field in self.model_fields_set and getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be null")
+        return self
+
 
 class RenewRequest(Schema):
     """US-09."""

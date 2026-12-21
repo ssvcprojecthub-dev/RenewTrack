@@ -9,7 +9,7 @@ from uuid import UUID
 from sqlalchemy import or_, select, update
 
 from app.core.clock import Clock, local_today, system_clock
-from app.core.errors import NotFound, PermissionDenied
+from app.core.errors import AppError, ErrorCode, NotFound, PermissionDenied
 from app.domain.permissions import Permission, ResourceRef, Scope, is_allowed, scope_for
 from app.domain.plans import LIMITS, Plan, check_capacity
 from app.domain.status import StatusThresholds, compute_status, days_until_expiry
@@ -20,6 +20,7 @@ from app.schemas.items import ItemCreate, ItemListQuery, ItemOut, ItemUpdate, Re
 from app.schemas.workspace import CategoryCreate, CategoryOut, ItemCycleOut, ItemDetailOut
 from app.services import audit
 from app.services.context import RequestContext
+from app.services.references import require_active_user, require_category
 
 
 class ItemService:
@@ -110,6 +111,8 @@ class ItemService:
             raise PermissionDenied()
         if self.locations.get(data.location_id) is None:
             raise NotFound("Location")
+        require_category(self.ctx, data.category_id)
+        require_active_user(self.ctx, data.responsible_user_id)
 
         org = self.ctx.session.get(Organization, self.ctx.organization_id)
         if org is None:
@@ -155,6 +158,10 @@ class ItemService:
         item = self._load_readable(item_id)
         if not is_allowed(self.ctx.actor, Permission.ITEMS_WRITE, self._ref(item)):
             raise PermissionDenied()
+        if data.category_id is not None:
+            require_category(self.ctx, data.category_id)
+        if data.responsible_user_id is not None:
+            require_active_user(self.ctx, data.responsible_user_id)
         before = {
             "title": item.title,
             "category_id": str(item.category_id),
@@ -244,6 +251,13 @@ class ItemService:
             raise NotFound("Item")
         if not is_allowed(self.ctx.actor, Permission.ITEMS_RENEW, self._ref(item)):
             raise PermissionDenied()
+
+        if data.new_expiry_date <= item.current_expiry_date:
+            raise AppError(
+                ErrorCode.VALIDATION_ERROR,
+                "The new expiry date must be after the current expiry date.",
+                status_code=422,
+            )
 
         old = self.cycles.get(item.current_cycle_id) if item.current_cycle_id else None
         now = datetime.now(UTC)
