@@ -127,3 +127,100 @@ def test_full_workspace_lifecycle() -> None:
     exp = client.get("/api/v1/items/export", headers=headers)
     assert exp.status_code == 200
     assert "Updated Fire Cert" in exp.text
+
+    # CSV import (1 valid row + 1 invalid row)
+    csv_data = (
+        b"title,category,location,expiry_date,cycle_type\n"
+        b"Imported Permit,Safety,Main Clinic,2027-06-30,yearly\n"
+        b"X,Safety,Main Clinic,bad-date,none\n"
+    )
+    imp = client.post(
+        "/api/v1/items/import",
+        headers=headers,
+        files={"file": ("test.csv", csv_data, "text/csv")},
+    )
+    assert imp.status_code == 200, imp.text
+    assert imp.json()["rows_imported"] == 1
+    assert imp.json()["rows_failed"] == 1
+
+    # Org update & members list & location update
+    org_upd = client.patch(
+        "/api/v1/org",
+        headers=headers,
+        json={"name": "Updated Workspace Org"},
+    )
+    assert org_upd.status_code == 200
+    assert org_upd.json()["name"] == "Updated Workspace Org"
+    assert len(client.get("/api/v1/org/members", headers=headers).json()) == 1
+
+    loc_upd = client.patch(
+        f"/api/v1/locations/{loc_id}",
+        headers=headers,
+        json={"name": "Main Clinic HQ", "timezone": "Asia/Calcutta"},
+    )
+    assert loc_upd.status_code == 200
+    assert loc_upd.json()["timezone"] == "Asia/Kolkata"
+
+    # Invites create / list / revoke
+    inv = client.post(
+        "/api/v1/org/invites",
+        headers=headers,
+        json={"email": f"inv-{uuid4().hex[:8]}@example.com", "role": "staff"},
+    )
+    assert inv.status_code == 201, inv.text
+    inv_id = inv.json()["id"]
+    assert len(client.get("/api/v1/org/invites", headers=headers).json()) >= 1
+    assert client.delete(f"/api/v1/org/invites/{inv_id}", headers=headers).status_code == 204
+
+    # Reminder planner worker & detect_stuck run cleanly against live DB
+    from app.workers.tasks.reminders import detect_stuck, plan_reminders
+
+    assert plan_reminders() >= 0
+    assert detect_stuck() >= 0
+
+    # Password reset request + confirm end-to-end
+    reset_email = f"rst-{uuid4().hex[:10]}@example.com"
+    r_reg = client.post(
+        "/api/v1/auth/register",
+        json={
+            "organization_name": "Reset Org",
+            "name": "Resetter",
+            "email": reset_email,
+            "password": "Str0ng-Password!",
+        },
+    )
+    assert r_reg.status_code == 201
+    assert (
+        client.post("/api/v1/auth/password-reset/request", json={"email": reset_email}).status_code
+        == 204
+    )
+    assert (
+        client.post(
+            "/api/v1/auth/password-reset/confirm",
+            json={"token": "invalid-token", "new_password": "NewStr0ng-Password!"},
+        ).status_code
+        == 400
+    )
+
+    # Storage sniff & key helpers + local storage round-trip
+    from uuid import UUID
+
+    from app.integrations.storage import LocalStorage, build_storage_key, sniff_content_type
+
+    assert sniff_content_type(b"%PDF-1.7 hello") == "application/pdf"
+    assert sniff_content_type(b"\x89PNG\r\n\x1a\n") == "image/png"
+    assert sniff_content_type(b"\xff\xd8\xff\xe0") == "image/jpeg"
+    assert sniff_content_type(b"MZexecutable") is None
+    key = build_storage_key(UUID(loc.json()["id"]), UUID(item_id))
+    ls = LocalStorage("/tmp/rt-test-storage")
+    ls.write(key, b"%PDF-1.4 test")
+    assert ls.read_head(key, 5) == b"%PDF-"
+    assert ls.size(key) > 0
+    ls.delete(key)
+
+    # Templates list endpoint
+    tpls = client.get("/api/v1/templates", headers=headers)
+    assert tpls.status_code == 200
+    if tpls.json():
+        tpl_id = tpls.json()[0]["id"]
+        assert client.get(f"/api/v1/templates/{tpl_id}", headers=headers).status_code == 200

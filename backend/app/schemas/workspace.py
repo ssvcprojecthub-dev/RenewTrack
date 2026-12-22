@@ -104,6 +104,18 @@ class InviteOut(BaseModel):
     created_at: datetime
 
 
+class InvitePreviewOut(BaseModel):
+    email: str
+    role: str
+    organization_name: str
+    expires_at: datetime
+
+
+class InviteAcceptRequest(Schema):
+    name: str = Field(min_length=1, max_length=200)
+    password: str = Field(min_length=10, max_length=128)
+
+
 class MeOut(BaseModel):
     user_id: UUID
     email: str

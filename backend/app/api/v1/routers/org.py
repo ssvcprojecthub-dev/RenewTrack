@@ -5,13 +5,18 @@ from __future__ import annotations
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Request, Response, status
 
-from app.api.deps import Ctx, require_permission
+from app.api.deps import Ctx, DbSession, require_permission
+from app.api.v1.routers.auth import _set_refresh_cookie
+from app.core.config import get_settings
 from app.domain.permissions import Permission
+from app.schemas.auth import TokenResponse
 from app.schemas.workspace import (
+    InviteAcceptRequest,
     InviteCreate,
     InviteOut,
+    InvitePreviewOut,
     MemberOut,
     MemberUpdate,
     MeOut,
@@ -19,7 +24,7 @@ from app.schemas.workspace import (
     OrganizationUpdate,
 )
 from app.services.context import RequestContext
-from app.services.workspace import OrgService
+from app.services.workspace import OrgService, accept_invite, preview_invite
 
 router = APIRouter(prefix="/org", tags=["organization"])
 
@@ -78,3 +83,38 @@ def create_invite(ctx: CanManageUsers, body: InviteCreate) -> InviteOut:
 )
 def revoke_invite(ctx: CanManageUsers, invite_id: UUID) -> None:
     OrgService(ctx).revoke_invite(invite_id)
+
+
+invites_router = APIRouter(prefix="/invites", tags=["organization"])
+
+
+@invites_router.get("/{token}", response_model=InvitePreviewOut, summary="Preview invite (US-03)")
+def get_invite_preview(token: str, session: DbSession) -> InvitePreviewOut:
+    return preview_invite(session, token)
+
+
+@invites_router.post(
+    "/{token}/accept",
+    response_model=TokenResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Accept invite and create account (US-03)",
+)
+def accept_invite_endpoint(
+    token: str,
+    body: InviteAcceptRequest,
+    request: Request,
+    response: Response,
+    session: DbSession,
+) -> TokenResponse:
+    access_token, role, raw_refresh = accept_invite(
+        session,
+        token,
+        body,
+        ip=request.client.host if request.client else None,
+    )
+    _set_refresh_cookie(response, raw_refresh)
+    return TokenResponse(
+        access_token=access_token,
+        expires_in=get_settings().ACCESS_TOKEN_TTL_MINUTES * 60,
+        role=role,
+    )

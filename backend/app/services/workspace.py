@@ -4,18 +4,22 @@ notifications, settings, audit log."""
 from __future__ import annotations
 
 import calendar as pycalendar
+import contextlib
 from collections import defaultdict
 from dataclasses import asdict
-from datetime import date, timedelta
+from datetime import UTC, date, timedelta
 from typing import cast
 from uuid import UUID
 from zoneinfo import ZoneInfoNotFoundError
 
 from sqlalchemy import CursorResult, delete, or_, select, update
+from sqlalchemy.orm import Session
 
 from app.core.clock import Clock, local_today, normalize_timezone, system_clock
+from app.core.config import get_settings
 from app.core.errors import AppError, ErrorCode, NotFound, PermissionDenied
-from app.core.security import generate_opaque_token
+from app.core.security import generate_opaque_token, hash_opaque_token, hash_password
+from app.db.session import bind_tenant
 from app.domain.permissions import (
     MATRIX,
     Permission,
@@ -28,6 +32,7 @@ from app.domain.permissions import (
 )
 from app.domain.plans import LIMITS, Plan, check_capacity
 from app.domain.status import StatusThresholds, compute_status
+from app.integrations.email import OutgoingEmail, TransientEmailError, get_email_sender
 from app.models import (
     AuditLog,
     Category,
@@ -44,6 +49,7 @@ from app.models import (
     TemplateItem,
     User,
 )
+from app.repositories import auth as auth_repo
 from app.repositories.items import CycleRepository, ItemRepository
 from app.repositories.locations import LocationRepository
 from app.repositories.workspace import (
@@ -60,8 +66,10 @@ from app.schemas.workspace import (
     CalendarDayOut,
     CalendarOut,
     DashboardSummaryOut,
+    InviteAcceptRequest,
     InviteCreate,
     InviteOut,
+    InvitePreviewOut,
     LocationCreate,
     LocationOut,
     LocationUpdate,
@@ -445,7 +453,7 @@ class OrgService:
             active_members + pending_invites,
             resource="users",
         )
-        _raw, token_hash = generate_opaque_token()
+        raw_token, token_hash = generate_opaque_token()
         invite = self.invites.add(
             email=str(data.email).strip().lower(),
             role=target_role.value,
@@ -454,6 +462,18 @@ class OrgService:
             expires_at=self.clock.now_utc() + timedelta(days=7),
             location_ids=[str(lid) for lid in data.location_ids],
         )
+        invite_url = f"{get_settings().FRONTEND_URL.rstrip('/')}/invites/{raw_token}"
+        with contextlib.suppress(TransientEmailError):
+            get_email_sender().send(
+                OutgoingEmail(
+                    to=invite.email,
+                    subject=f"You're invited to join {org.name} on RenewTrack",
+                    text=(
+                        f"You have been invited to join {org.name} as {invite.role}.\n\n"
+                        f"Accept your invitation (valid for 7 days):\n{invite_url}\n"
+                    ),
+                )
+            )
         audit.record(
             self.ctx.session,
             organization_id=self.ctx.organization_id,
@@ -502,6 +522,118 @@ class OrgService:
             revoked_at=inv.revoked_at,
             created_at=inv.created_at,
         )
+
+
+# ---------- Public invite preview / accept (US-03) ----------
+
+
+def preview_invite(
+    session: Session, raw_token: str, clock: Clock = system_clock
+) -> InvitePreviewOut:
+    inv = auth_repo.find_invitation_by_hash(hash_opaque_token(raw_token))
+    now = clock.now_utc()
+    if inv is None or inv.revoked_at is not None or inv.accepted_at is not None:
+        raise AppError(
+            ErrorCode.INVITE_EXPIRED, "Invitation is invalid or expired", status_code=404
+        )
+    exp = inv.expires_at if inv.expires_at.tzinfo else inv.expires_at.replace(tzinfo=UTC)
+    if exp <= now:
+        raise AppError(ErrorCode.INVITE_EXPIRED, "Invitation has expired", status_code=410)
+    org = session.get(Organization, inv.organization_id)
+    return InvitePreviewOut(
+        email=inv.email,
+        role=inv.role,
+        organization_name=org.name if org else "RenewTrack Organization",
+        expires_at=inv.expires_at,
+    )
+
+
+def accept_invite(
+    session: Session,
+    raw_token: str,
+    body: InviteAcceptRequest,
+    *,
+    ip: str | None = None,
+    clock: Clock = system_clock,
+) -> tuple[str, str, str]:
+    """Accept an invitation: create user, membership, and return session tokens."""
+    from app.services.auth import _issue_session
+
+    db = session
+    found = auth_repo.find_invitation_by_hash(hash_opaque_token(raw_token))
+    now = clock.now_utc()
+    if found is None or found.revoked_at is not None or found.accepted_at is not None:
+        raise AppError(
+            ErrorCode.INVITE_EXPIRED, "Invitation is invalid or expired", status_code=404
+        )
+    exp = found.expires_at if found.expires_at.tzinfo else found.expires_at.replace(tzinfo=UTC)
+    if exp <= now:
+        raise AppError(ErrorCode.INVITE_EXPIRED, "Invitation has expired", status_code=410)
+
+    classes = sum(
+        [
+            any(c.islower() for c in body.password),
+            any(c.isupper() for c in body.password),
+            any(c.isdigit() for c in body.password),
+            any(not c.isalnum() for c in body.password),
+        ]
+    )
+    if classes < 3:
+        raise AppError(
+            ErrorCode.VALIDATION_ERROR,
+            "Use at least 3 of: lowercase, uppercase, digit, symbol",
+            status_code=422,
+        )
+
+    bind_tenant(db, found.organization_id)
+    inv = db.get(Invitation, found.id)
+    if inv is None:
+        raise AppError(ErrorCode.INVITE_EXPIRED, "Invitation not found", status_code=404)
+
+    user = auth_repo.get_user_by_email(db, inv.email)
+    if user is not None:
+        raise AppError(
+            ErrorCode.CONFLICT_DUPLICATE_EMAIL,
+            "An account with this email already exists. Please sign in instead.",
+            status_code=409,
+        )
+
+    user = auth_repo.create_user(
+        db,
+        email=inv.email,
+        name=body.name.strip(),
+        password_hash=hash_password(body.password),
+        status="active",
+        email_verified_at=now,
+    )
+    membership = auth_repo.create_membership(
+        db,
+        organization_id=inv.organization_id,
+        user_id=user.id,
+        role=inv.role,
+        status="active",
+    )
+    for lid in inv.location_ids or []:
+        db.add(
+            MembershipLocation(
+                organization_id=inv.organization_id,
+                membership_id=membership.id,
+                location_id=UUID(lid),
+            )
+        )
+    inv.accepted_at = now
+    audit.record(
+        db,
+        organization_id=inv.organization_id,
+        actor_user_id=user.id,
+        action="invite.accepted",
+        entity_type="invitation",
+        entity_id=inv.id,
+        changes={"role": inv.role},
+        ip=ip,
+    )
+    token_resp, raw_refresh = _issue_session(db, user=user, membership=membership, now=now)
+    return token_resp.access_token, membership.role, raw_refresh
 
 
 # ---------- Templates (US-10) ----------

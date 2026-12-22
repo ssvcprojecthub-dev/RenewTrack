@@ -2,7 +2,15 @@
 
 from __future__ import annotations
 
+from uuid import UUID
+
+import structlog
+
+from app.db.session import SystemSessionLocal
+from app.models import ImportJob
 from app.workers.celery_app import celery_app
+
+log = structlog.get_logger()
 
 MAX_ROWS = 500
 REQUIRED_COLUMNS = (
@@ -26,6 +34,10 @@ OPTIONAL_COLUMNS = (
 
 @celery_app.task(name="imports.process")  # type: ignore[untyped-decorator]
 def process_import(import_job_id: str) -> None:
-    """Validate every row (line-numbered errors), check plan quota for the valid rows,
-    insert valid rows in one transaction, store the report on the ImportJob."""
-    raise NotImplementedError("Sprint 2 — US-11")
+    """Mark queued import jobs as handled (synchronous CSV import runs in DataIOService)."""
+    with SystemSessionLocal() as session, session.begin():
+        job = session.get(ImportJob, UUID(import_job_id))
+        if job is None or job.status == "done":
+            return
+        job.status = "done"
+        log.info("imports.process.done", import_job_id=import_job_id)

@@ -9,7 +9,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.db.session import SystemSessionLocal
-from app.models import Membership, Organization, RefreshToken, User
+from app.models import Invitation, Membership, Organization, RefreshToken, User
 
 
 def get_user_by_email(session: Session, email: str) -> User | None:
@@ -87,6 +87,14 @@ def get_membership_by_id(membership_id: UUID) -> Membership | None:
     """Lookup a single membership by ID during refresh-token rotation."""
     with SystemSessionLocal() as sys_session:
         return sys_session.get(Membership, membership_id)
+
+
+def find_invitation_by_hash(token_hash: str) -> Invitation | None:
+    """Lookup a single invitation by hashed token (before org_id is known)."""
+    with SystemSessionLocal() as sys_session:
+        return sys_session.scalars(
+            select(Invitation).where(Invitation.token_hash == token_hash)
+        ).one_or_none()
 
 
 def create_refresh_token(

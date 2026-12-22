@@ -2,6 +2,8 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from "re
 
 import { setAccessToken } from "@/api/client";
 
+import { devDataset } from "./devSession";
+
 export type Role = "owner" | "admin" | "manager" | "staff" | "viewer";
 export type AuthState = { token: string | null; role: Role | null };
 type AuthCtx = AuthState & { signIn: (token: string, role: Role) => void; signOut: () => void };
@@ -28,8 +30,14 @@ export function AuthProvider({
         setState({ token, role });
       },
       signOut: () => {
+        const currentToken = state.token;
         setAccessToken(null);
         setState({ token: null, role: null });
+        if (currentToken && !devDataset(currentToken)) {
+          void fetch("/api/v1/auth/logout", { method: "POST", credentials: "include" }).catch(
+            () => undefined,
+          );
+        }
       },
     }),
     [state],

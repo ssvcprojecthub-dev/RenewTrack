@@ -1,21 +1,51 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { apiRequest, type ItemCycle, type ItemDetail } from "@/api/workspace";
-import { ArchiveIcon, ArrowLeftIcon, CheckCircleIcon } from "@/components/icons";
+import {
+  ArchiveIcon,
+  ArrowLeftIcon,
+  CheckCircleIcon,
+  FileIcon,
+  UploadIcon,
+} from "@/components/icons";
 import { QueryError } from "@/components/QueryError";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatDate } from "@/lib/dates";
 
-// US-07, US-09
+type DocItem = {
+  id: string;
+  item_id: string;
+  original_name: string;
+  content_type: string;
+  size_bytes: number;
+  status: string;
+  created_at: string;
+};
+
+type DocInit = {
+  document_id: string;
+  upload_url: string;
+  storage_key: string;
+};
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+// US-07, US-09, US-13, US-14, US-15
 export function ItemDetailPage() {
   const { itemId } = useParams();
   const qc = useQueryClient();
   const [newExpiry, setNewExpiry] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
   const renewId = useId();
+  const fileId = useId();
 
   const item = useQuery({
     queryKey: ["item", itemId],
@@ -25,6 +55,11 @@ export function ItemDetailPage() {
   const history = useQuery({
     queryKey: ["item-history", itemId],
     queryFn: () => apiRequest<ItemCycle[]>(`/api/v1/items/${itemId}/history`),
+    enabled: Boolean(itemId),
+  });
+  const docs = useQuery({
+    queryKey: ["item-documents", itemId],
+    queryFn: () => apiRequest<DocItem[]>(`/api/v1/items/${itemId}/documents`),
     enabled: Boolean(itemId),
   });
 
@@ -55,6 +90,47 @@ export function ItemDetailPage() {
       void qc.invalidateQueries({ queryKey: ["items"] });
     },
   });
+
+  const deleteDoc = useMutation({
+    mutationFn: (docId: string) =>
+      apiRequest<void>(`/api/v1/documents/${docId}`, { method: "DELETE" }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["item-documents", itemId] }),
+    onError: (err) => setError(err instanceof Error ? err.message : "Could not delete document."),
+  });
+
+  async function onUpload(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !itemId) return;
+    setError(null);
+    setNotice(null);
+    setUploading(true);
+    try {
+      const init = await apiRequest<DocInit>(`/api/v1/items/${itemId}/documents`, {
+        method: "POST",
+        body: JSON.stringify({
+          filename: file.name,
+          content_type: file.type || "application/octet-stream",
+          size_bytes: file.size,
+        }),
+      });
+      const putRes = await fetch(init.upload_url, {
+        method: "PUT",
+        headers: { "Content-Type": file.type || "application/octet-stream" },
+        body: file,
+      });
+      if (!putRes.ok) throw new Error("Upload to storage failed.");
+      await apiRequest<DocItem>(`/api/v1/documents/${init.document_id}/complete`, {
+        method: "POST",
+      });
+      setNotice(`Uploaded ${file.name}.`);
+      void qc.invalidateQueries({ queryKey: ["item-documents", itemId] });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not upload document.");
+    } finally {
+      setUploading(false);
+    }
+  }
 
   function onRenew(e: FormEvent) {
     e.preventDefault();
@@ -174,6 +250,60 @@ export function ItemDetailPage() {
             {renew.isPending ? "Renewing…" : "Renew item"}
           </button>
         </form>
+      </div>
+
+      {/* Documents Vault (US-13, US-14, US-15) */}
+      <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5">
+          <h2 className="flex items-center gap-2 text-base font-semibold">
+            <FileIcon className="h-4 w-4 text-slate-500" />
+            Evidence &amp; documents
+          </h2>
+          <div>
+            <label
+              htmlFor={fileId}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <UploadIcon className="h-3.5 w-3.5" />
+              {uploading ? "Uploading…" : "Upload PDF/PNG/JPEG"}
+            </label>
+            <input
+              id={fileId}
+              type="file"
+              accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
+              disabled={uploading}
+              onChange={(e) => void onUpload(e)}
+              className="sr-only"
+            />
+          </div>
+        </div>
+        {docs.isPending ? (
+          <p className="p-5 text-sm text-slate-600">Loading documents…</p>
+        ) : (docs.data ?? []).length === 0 ? (
+          <p className="p-5 text-sm text-slate-600">No documents attached yet.</p>
+        ) : (
+          <ul className="divide-y divide-slate-200 text-sm">
+            {(docs.data ?? []).map((doc) => (
+              <li key={doc.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <div>
+                  <p className="font-medium text-slate-900">{doc.original_name}</p>
+                  <p className="text-xs text-slate-500">
+                    {doc.content_type} · {formatBytes(doc.size_bytes)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (window.confirm(`Delete "${doc.original_name}"?`)) deleteDoc.mutate(doc.id);
+                  }}
+                  className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-red-50 hover:text-status-expired"
+                >
+                  Delete
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
