@@ -52,7 +52,12 @@ ID_ROUTES: dict[tuple[str, str], dict[str, Any] | None] = {
     ("PATCH", "/notifications/{notification_id}/read"): None,
 }
 # Templates are a catalogue shared by every organization, not tenant data.
-GLOBAL_ID_ROUTES = {("GET", "/templates/{template_id}"), ("POST", "/templates/{template_id}/apply")}
+GLOBAL_ID_ROUTES = {
+    ("GET", "/templates/{template_id}"),
+    ("POST", "/templates/{template_id}/apply"),
+    ("GET", "/invites/{token}"),
+    ("POST", "/invites/{token}/accept"),
+}
 
 READ_ROUTES = [
     "/org",
@@ -70,7 +75,7 @@ READ_ROUTES = [
     "/settings/reminders",
     "/audit?page_size=100",
 ]
-PUBLIC_PREFIXES = ("/health", "/auth/")
+PUBLIC_PREFIXES = ("/health", "/auth/", "/invites/")
 
 TENANT_TABLES = sorted(
     m.class_.__tablename__
