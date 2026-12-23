@@ -1,4 +1,4 @@
-"""Service unit tests for editing and archiving items (US-07, RT-192). No database."""
+"""Service unit tests for items (US-07, RT-192, US-09, RT-207). No database."""
 
 from __future__ import annotations
 
@@ -51,7 +51,10 @@ def setup(*, role: Role = Role.OWNER, locations=(HERE,), **changes):
     service.items.get.return_value = item
     service.items.active_count.return_value = 0
     service.cycles = MagicMock()
-    service.cycles.get.return_value = SimpleNamespace(issue_date=None)
+    service.cycles.get.return_value = SimpleNamespace(
+        id=item.current_cycle_id, issue_date=None, expiry_date=item.current_expiry_date
+    )
+    service.cycles.add.side_effect = lambda **values: SimpleNamespace(id=uuid4(), **values)
 
     def audited():
         added = [c.args[0] for c in session.add.call_args_list]
@@ -120,4 +123,61 @@ def test_who_is_refused(role, locations, responsible, refusal, action):
     )
     with pytest.raises(refusal):
         getattr(service, action)(item.id)
+    assert audited() == []
+
+
+# Renewing
+
+
+def test_renewing_closes_the_old_cycle_and_opens_a_new_one():
+    service, item, session, audited = setup()
+    old = service.cycles.get.return_value
+    seen = service.renew(item.id, RenewRequest(new_expiry_date=date(2028, 6, 1)))
+    assert (old.is_current, old.renewed_at, old.renewed_by) == (False, NOW, ME)
+    added = service.cycles.add.call_args.kwargs
+    assert (added["item_id"], added["is_current"]) == (item.id, True)
+    assert item.current_cycle_id not in (None, old.id)
+    assert seen.expiry_date == item.current_expiry_date == date(2028, 6, 1)
+    assert session.execute.call_count == 1  # the reminders
+    assert audited() == [
+        ("item.renewed", {"expiry_date": {"from": "2027-06-01", "to": "2028-06-01"}})
+    ]
+
+
+@pytest.mark.parametrize(
+    ("new", "confirmed", "accepted"),
+    [
+        (date(2027, 6, 2), False, True),
+        (date(2027, 6, 1), False, False),
+        (date(2027, 6, 1), True, False),
+        (date(2027, 5, 31), False, False),
+        (date(2027, 5, 31), True, True),
+    ],
+)
+def test_which_new_dates_are_accepted(new, confirmed, accepted):
+    service, item, _, audited = setup()
+    request = RenewRequest(new_expiry_date=new, confirm_earlier_date=confirmed)
+    if accepted:
+        assert service.renew(item.id, request).expiry_date == new
+    else:
+        with pytest.raises(AppError, match="must be after"):
+            service.renew(item.id, request)
+        assert service.cycles.get.return_value.expiry_date == item.current_expiry_date
+    assert len(audited()) == int(accepted)
+
+
+@pytest.mark.parametrize(
+    ("role", "locations", "responsible", "refusal"),
+    [
+        (Role.MANAGER, (), ME, NotFound),
+        (Role.STAFF, (HERE,), uuid4(), PermissionDenied),
+        (Role.VIEWER, (HERE,), ME, PermissionDenied),
+    ],
+)
+def test_who_may_not_renew(role, locations, responsible, refusal):
+    service, item, _, audited = setup(
+        role=role, locations=locations, responsible_user_id=responsible
+    )
+    with pytest.raises(refusal):
+        service.renew(item.id, RenewRequest(new_expiry_date=date(2028, 6, 1)))
     assert audited() == []

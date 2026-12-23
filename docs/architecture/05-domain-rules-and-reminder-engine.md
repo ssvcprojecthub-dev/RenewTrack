@@ -33,7 +33,7 @@ Implementation: [`app/domain/status.py`](../../backend/app/domain/status.py)
 | `monthly` | `E + 1 month` |
 | `quarterly` | `E + 3 months` |
 | `yearly` | `E + 12 months` |
-| `custom` | `E + N days` |
+| `custom` | `E + N days`, N from 1 to 3650, required (also a database check) |
 
 **Month-end rule ("sticky end of month")**: adding months clamps to the last
 day of the target month, and if `E` was the last day of its month the result is
@@ -49,7 +49,11 @@ the last day of the target month.
 Computed next expiry is a **suggestion**; the user always confirms the actual
 date printed on the new certificate (US-09).
 
-Implementation: [`app/domain/recurrence.py`](../../backend/app/domain/recurrence.py)
+The API returns it as `suggested_next_expiry` on `GET /items/{id}`. The forms calculate it as
+the user types with a copy of the same rules; both run the same test cases.
+
+Implementation: [`app/domain/recurrence.py`](../../backend/app/domain/recurrence.py),
+[`lib/recurrence.ts`](../../frontend/src/lib/recurrence.ts)
 
 ## 3. Renewal workflow (US-09)
 
@@ -57,13 +61,14 @@ Single DB transaction in `ItemService.renew()`:
 
 1. Lock item row (`SELECT ... FOR UPDATE`).
 2. Validate permission and `new_expiry_date > current_cycle.expiry_date`
-   (allow override with explicit flag for corrected dates).
+   (`confirm_earlier_date` allows an earlier one, if the recorded date was wrong; the same
+   date is always refused, so a renewal sent twice counts once).
 3. Mark current cycle `is_current = false, renewed_at, renewed_by`.
 4. Insert new cycle `is_current = true`; update item `current_cycle_id`,
    `current_expiry_date`.
 5. `UPDATE reminder_logs SET status='cancelled' WHERE cycle_id = old AND status='pending'`.
-6. Attach uploaded document (if any) to the new cycle.
-7. Write audit entry `item.renewed` with old/new expiry.
+6. Documents are uploaded after the renewal, and so belong to the new cycle.
+7. Write audit entry `item.renewed` with old/new expiry and issue date.
 
 Archived items cannot be renewed. Archiving an item cancels its pending reminders, as in step 5.
 
@@ -72,7 +77,12 @@ Archived items cannot be renewed. Archiving an item cancels its pending reminder
 ### 4.1 Offsets
 
 Default rule: `offsets = [90, 60, 30, 14, 7, 1]`, `overdue_repeat_days = 3`,
-`escalate_owner_after_days = 7`. Item-level rule overrides org default.
+`escalate_owner_after_days = 7`. Item-level rule overrides org default: it starts as a copy
+of the default, and later changes to the default do not affect it.
+
+Reminders go to the responsible person. If that person is no longer active, the
+organization's owners get them instead. A change of schedule never brings back a step
+earlier than the last one sent.
 
 For an active cycle with expiry `E` in location TZ, at local date `T`:
 
@@ -99,19 +109,26 @@ enqueued. Re-running the planner, restarting workers, or overlapping beats
 cannot create a second row, so cannot send twice.
 
 The sender claims rows with `SELECT ... FOR UPDATE SKIP LOCKED WHERE status='pending'`,
-so two workers never send the same row.
+so two workers never send the same row. It commits the claim (`status='sending'`) before the
+email leaves. A worker that dies in between therefore never causes a second email; the row is
+closed as `failed` after an hour, because nobody knows whether the email went out.
+
+While claiming, it checks the item again: if it was renewed or archived, or the recipient was
+deactivated, the row becomes `cancelled`. A `pending` row that nobody has touched for 30
+minutes has lost its task, and the planner queues it again.
 
 ### 4.3 Retry & failure
 
-- Transient failure → retry with exponential backoff (1 min, 5 min, 25 min), max 3 attempts.
+- Transient failure → retry with exponential backoff (1 min, 5 min, 25 min): the first
+  try and 3 more, then `status = failed`.
 - Permanent failure / bounce webhook → `status = bounced`, in-app notification to
-  the org admins ("Reminder to sana@... bounced").
-- A stuck-pending monitor (rows pending > 1 h) logs an error → Sentry alert.
+  the org's owners and admins.
+- A stuck-pending monitor (rows `pending` or `sending` > 1 h) logs an error → Sentry alert.
 
 ### 4.4 Opt-out
 
-Users may opt out of non-critical email (e.g. 90/60-day reminders, weekly
-summary). `escalation_*` and overdue reminders **cannot** be disabled.
+Users may opt out of non-critical email: reminders more than 30 days before
+expiry (and later the weekly summary). `escalation_*` and overdue reminders **cannot** be disabled.
 
 ## 5. Plan limits (US-28)
 

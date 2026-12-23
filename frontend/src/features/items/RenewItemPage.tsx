@@ -69,10 +69,21 @@ export function RenewItemPage() {
 
 type Errors = { newExpiry?: string; issueDate?: string };
 
-function validate(item: ItemDetail, newExpiry: string, issueDate: string): Errors {
+/** A date before the recorded one can only be right if the recorded one was a mistake. */
+const isEarlier = (item: ItemDetail, newExpiry: string) =>
+  ISO_DATE.test(newExpiry) && newExpiry < item.expiry_date;
+
+function validate(
+  item: ItemDetail,
+  newExpiry: string,
+  issueDate: string,
+  earlierConfirmed: boolean,
+): Errors {
   const errors: Errors = {};
   if (!ISO_DATE.test(newExpiry)) errors.newExpiry = "Enter the new expiry date.";
-  else if (newExpiry <= item.expiry_date)
+  else if (isEarlier(item, newExpiry) && earlierConfirmed) {
+    // The user is correcting the recorded date.
+  } else if (newExpiry <= item.expiry_date)
     errors.newExpiry = `Must be after the current expiry date (${formatDate(item.expiry_date)}).`;
   if (issueDate && !ISO_DATE.test(issueDate)) errors.issueDate = "Enter a valid date.";
   else if (issueDate && ISO_DATE.test(newExpiry) && issueDate >= newExpiry)
@@ -97,6 +108,7 @@ function RenewWizard({ item: loaded }: { item: ItemDetail }) {
   const [period, setPeriod] = useState<Period>(initialPeriod);
   const [newExpiry, setNewExpiry] = useState(suggest(initialPeriod) ?? "");
   const [issueDate, setIssueDate] = useState("");
+  const [earlierConfirmed, setEarlierConfirmed] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const expiryRef = useRef<HTMLInputElement>(null);
   const issueRef = useRef<HTMLInputElement>(null);
@@ -109,15 +121,20 @@ function RenewWizard({ item: loaded }: { item: ItemDetail }) {
     requestAnimationFrame(() => headingRef.current?.focus());
   };
 
+  const onExpiry = (date: string) => {
+    setNewExpiry(date);
+    setEarlierConfirmed(false); // confirmed for one date only
+  };
+
   const onPeriod = (p: Period) => {
     setPeriod(p);
-    if (p !== "manual") setNewExpiry(suggest(p) ?? "");
+    if (p !== "manual") onExpiry(suggest(p) ?? "");
     setErrors({});
   };
 
   const onDetailsNext = (e: FormEvent) => {
     e.preventDefault();
-    const found = validate(item, newExpiry, issueDate);
+    const found = validate(item, newExpiry, issueDate, earlierConfirmed);
     setErrors(found);
     if (found.newExpiry) return expiryRef.current?.focus();
     if (found.issueDate) return issueRef.current?.focus();
@@ -132,6 +149,7 @@ function RenewWizard({ item: loaded }: { item: ItemDetail }) {
       const renewed = await renew.mutateAsync({
         new_expiry_date: newExpiry,
         issue_date: issueDate || null,
+        confirm_earlier_date: earlierConfirmed,
       });
       const failedUploads = await uploads.uploadReady();
       navigate(`/items/${item.id}`, {
@@ -222,7 +240,7 @@ function RenewWizard({ item: loaded }: { item: ItemDetail }) {
               label="New expiry date"
               required
               value={newExpiry}
-              onChange={setNewExpiry}
+              onChange={onExpiry}
               error={errors.newExpiry}
               hint={
                 suggested
@@ -230,6 +248,21 @@ function RenewWizard({ item: loaded }: { item: ItemDetail }) {
                   : "Enter the expiry date printed on the new certificate."
               }
             />
+            {isEarlier(item, newExpiry) && (
+              <label className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
+                <input
+                  type="checkbox"
+                  checked={earlierConfirmed}
+                  onChange={(e) => {
+                    setEarlierConfirmed(e.target.checked);
+                    setErrors({});
+                  }}
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300"
+                />
+                The certificate says {formatDate(newExpiry)}. The recorded date,{" "}
+                {formatDate(item.expiry_date)}, was wrong.
+              </label>
+            )}
             <DateField
               id={ids.issue}
               inputRef={issueRef}

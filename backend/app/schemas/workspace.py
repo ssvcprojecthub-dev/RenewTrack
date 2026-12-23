@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Annotated
 from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field
@@ -136,6 +137,13 @@ class MeOut(BaseModel):
     role: str
     location_ids: list[UUID]
     permissions: list[str]
+    email_opt_out_noncritical: bool
+
+
+class MeUpdate(Schema):
+    """US-21. Overdue reminders and escalations are always sent."""
+
+    email_opt_out_noncritical: bool
 
 
 # ---------- Templates (US-10) ----------
@@ -180,6 +188,7 @@ class ItemCycleOut(BaseModel):
     is_current: bool
     renewed_at: datetime | None = None
     renewed_by: UUID | None = None
+    renewed_by_name: str | None = None
     created_at: datetime
 
 
@@ -193,6 +202,8 @@ class ItemDetailOut(BaseModel):
     issue_date: date | None = None
     cycle_type: CycleType
     cycle_custom_days: int | None = None
+    # From the cycle (US-08). None: the user has to enter it.
+    suggested_next_expiry: date | None = None
     status: ItemStatus
     days_until_expiry: int
     issuing_authority: str | None = None
@@ -270,8 +281,16 @@ class ReminderRuleOut(BaseModel):
     escalate_owner_after_days: int
 
 
+class ItemReminderRuleOut(ReminderRuleOut):
+    custom: bool = Field(description="False: the item follows the organization's schedule")
+
+
 class ReminderRuleUpdate(Schema):
-    offsets_days: list[int] | None = Field(default=None, min_length=1, max_length=10)
+    """Only what is sent changes. Days before expiry are sorted, and repeats dropped."""
+
+    offsets_days: list[Annotated[int, Field(ge=1, le=365)]] | None = Field(
+        default=None, min_length=1, max_length=10
+    )
     overdue_repeat_days: int | None = Field(default=None, ge=1, le=30)
     escalate_owner_after_days: int | None = Field(default=None, ge=1, le=60)
 

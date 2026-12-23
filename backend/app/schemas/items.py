@@ -13,7 +13,8 @@ from app.schemas.common import PageQuery, Schema
 
 # The same limits for creating and editing; the database columns are no longer than this.
 Title = Annotated[str, Field(min_length=2, max_length=200)]
-CustomDays = Annotated[int, Field(ge=1, le=3650)]
+MAX_CUSTOM_DAYS = 3650
+CustomDays = Annotated[int, Field(ge=1, le=MAX_CUSTOM_DAYS)]
 Authority = Annotated[str, Field(max_length=200)]
 Reference = Annotated[str, Field(max_length=100)]
 Cost = Annotated[Decimal, Field(ge=0, max_digits=12, decimal_places=2)]
@@ -75,6 +76,8 @@ class RenewRequest(Schema):
 
     new_expiry_date: date
     issue_date: date | None = None
+    # The recorded date was wrong and the certificate says an earlier one.
+    confirm_earlier_date: bool = False
 
     @model_validator(mode="after")
     def _validate(self) -> RenewRequest:

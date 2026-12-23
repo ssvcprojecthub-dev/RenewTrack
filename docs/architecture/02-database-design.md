@@ -120,7 +120,7 @@ erDiagram
       uuid recipient_user_id FK
       timestamptz scheduled_for
       timestamptz sent_at
-      text status "pending|sent|failed|bounced|cancelled"
+      text status "pending|sending|sent|failed|bounced|cancelled"
       int attempts
       text last_error
     }
@@ -150,6 +150,7 @@ erDiagram
 | Rule | Implementation |
 |------|----------------|
 | No duplicate reminders (PRD §8.2) | `UNIQUE (cycle_id, kind, offset_days, channel, recipient_user_id)` on `reminder_logs` |
+| One default reminder schedule per org (US-20) | Partial unique index `ON reminder_rules(organization_id) WHERE item_id IS NULL` |
 | One current cycle per item | Partial unique index `ON item_cycles(item_id) WHERE is_current` |
 | Issue date before expiry (US-06) | `CHECK (issue_date IS NULL OR issue_date < expiry_date)` |
 | One membership per user per org | `UNIQUE (organization_id, user_id)` |

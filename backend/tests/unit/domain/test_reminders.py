@@ -9,7 +9,10 @@ from app.domain.reminders import (
     ReminderKind,
     ReminderRule,
     due_reminders,
+    is_optional,
+    reminder_day,
     scheduled_for_utc,
+    when_text,
 )
 
 EXPIRY = date(2027, 6, 30)
@@ -84,3 +87,56 @@ def test_send_time_handles_dst() -> None:
     # New York: EST (UTC-5) before 14 Mar 2027, EDT (UTC-4) after.
     assert scheduled_for_utc(date(2027, 3, 13), "America/New_York").hour == 14
     assert scheduled_for_utc(date(2027, 3, 15), "America/New_York").hour == 13
+
+
+@pytest.mark.parametrize(
+    ("tz", "now", "day"),
+    [
+        ("UTC", datetime(2027, 3, 1, 8, 59, 59, tzinfo=UTC), date(2027, 2, 28)),
+        ("UTC", datetime(2027, 3, 1, 9, tzinfo=UTC), date(2027, 3, 1)),
+        # New York changes its clocks on 14 March and 7 November 2027.
+        ("America/New_York", datetime(2027, 3, 13, 14, tzinfo=UTC), date(2027, 3, 13)),
+        ("America/New_York", datetime(2027, 3, 14, 12, 59, tzinfo=UTC), date(2027, 3, 13)),
+        ("America/New_York", datetime(2027, 3, 14, 13, tzinfo=UTC), date(2027, 3, 14)),
+        ("America/New_York", datetime(2027, 11, 7, 13, 59, tzinfo=UTC), date(2027, 11, 6)),
+        ("America/New_York", datetime(2027, 11, 7, 14, tzinfo=UTC), date(2027, 11, 7)),
+        # Already the next day there.
+        ("Pacific/Auckland", datetime(2027, 6, 1, 21, tzinfo=UTC), date(2027, 6, 2)),
+    ],
+)
+def test_the_day_starts_at_nine_local_time(tz, now, day) -> None:
+    assert reminder_day(now, tz) == day
+
+
+@pytest.mark.parametrize("tz", ["America/New_York", "Europe/London", "Asia/Kolkata"])
+def test_every_day_of_a_year_comes_exactly_once(tz) -> None:
+    now, days = datetime(2027, 1, 1, tzinfo=UTC), []
+    while now.year == 2027:  # as the planner runs: every 15 minutes
+        day = reminder_day(now, tz)
+        if not days or days[-1] != day:
+            days.append(day)
+            assert len(days) == 1 or now == scheduled_for_utc(day, tz)
+        now += timedelta(minutes=15)
+    assert days == [days[0] + timedelta(days=n) for n in range(len(days))]
+    assert len(days) >= 365
+
+
+def test_only_early_reminders_are_optional() -> None:
+    assert [o for o in (90, 31, 30, 7, 1, -1, -4) if is_optional(K.REMINDER, o)] == [90, 31]
+    assert not is_optional(K.ESCALATION_MANAGER, -1)
+    assert not is_optional(K.ESCALATION_OWNER, -7)
+
+
+@pytest.mark.parametrize(
+    ("days", "text"),
+    [
+        (30, "expires in 30 days"),
+        (2, "expires in 2 days"),
+        (1, "expires tomorrow"),
+        (0, "expires today"),
+        (-1, "expired yesterday"),
+        (-4, "expired 4 days ago"),
+    ],
+)
+def test_when_text(days, text) -> None:
+    assert when_text(days) == text

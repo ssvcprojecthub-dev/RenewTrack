@@ -222,7 +222,8 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    patch?: never;
+    /** Choose which emails I get (US-21) */
+    patch: operations["update_me_api_v1_org_me_patch"];
     trace?: never;
   };
   "/api/v1/org": {
@@ -570,6 +571,25 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  "/api/v1/items/{item_id}/reminder-rule": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** When reminders for this item are sent (US-20) */
+    get: operations["get_reminder_rule_api_v1_items__item_id__reminder_rule_get"];
+    put?: never;
+    post?: never;
+    /** Use the organization's reminder schedule again (US-20) */
+    delete: operations["reset_reminder_rule_api_v1_items__item_id__reminder_rule_delete"];
+    options?: never;
+    head?: never;
+    /** Give this item its own reminder schedule (US-20) */
+    patch: operations["update_reminder_rule_api_v1_items__item_id__reminder_rule_patch"];
     trace?: never;
   };
   "/api/v1/items/{item_id}/documents": {
@@ -1159,6 +1179,8 @@ export interface components {
       renewed_at?: string | null;
       /** Renewed By */
       renewed_by?: string | null;
+      /** Renewed By Name */
+      renewed_by_name?: string | null;
       /**
        * Created At
        * Format: date-time
@@ -1199,6 +1221,8 @@ export interface components {
       cycle_type: components["schemas"]["CycleType"];
       /** Cycle Custom Days */
       cycle_custom_days?: number | null;
+      /** Suggested Next Expiry */
+      suggested_next_expiry?: string | null;
       status: components["schemas"]["ItemStatus"];
       /** Days Until Expiry */
       days_until_expiry: number;
@@ -1270,6 +1294,20 @@ export interface components {
        * @default false
        */
       archived: boolean;
+    };
+    /** ItemReminderRuleOut */
+    ItemReminderRuleOut: {
+      /** Offsets Days */
+      offsets_days: number[];
+      /** Overdue Repeat Days */
+      overdue_repeat_days: number;
+      /** Escalate Owner After Days */
+      escalate_owner_after_days: number;
+      /**
+       * Custom
+       * @description False: the item follows the organization's schedule
+       */
+      custom: boolean;
     };
     /**
      * ItemStatus
@@ -1413,6 +1451,16 @@ export interface components {
       location_ids: string[];
       /** Permissions */
       permissions: string[];
+      /** Email Opt Out Noncritical */
+      email_opt_out_noncritical: boolean;
+    };
+    /**
+     * MeUpdate
+     * @description US-21. Overdue reminders and escalations are always sent.
+     */
+    MeUpdate: {
+      /** Email Opt Out Noncritical */
+      email_opt_out_noncritical: boolean;
     };
     /**
      * MemberItemsOut
@@ -1614,7 +1662,10 @@ export interface components {
       /** Escalate Owner After Days */
       escalate_owner_after_days: number;
     };
-    /** ReminderRuleUpdate */
+    /**
+     * ReminderRuleUpdate
+     * @description Only what is sent changes. Days before expiry are sorted, and repeats dropped.
+     */
     ReminderRuleUpdate: {
       /** Offsets Days */
       offsets_days?: number[] | null;
@@ -1635,6 +1686,11 @@ export interface components {
       new_expiry_date: string;
       /** Issue Date */
       issue_date?: string | null;
+      /**
+       * Confirm Earlier Date
+       * @default false
+       */
+      confirm_earlier_date: boolean;
     };
     /** StatusCountsOut */
     StatusCountsOut: {
@@ -2139,6 +2195,39 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MeOut"];
+        };
+      };
+    };
+  };
+  update_me_api_v1_org_me_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MeUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MeOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };
@@ -2927,6 +3016,103 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ItemCycleOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_reminder_rule_api_v1_items__item_id__reminder_rule_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ItemReminderRuleOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  reset_reminder_rule_api_v1_items__item_id__reminder_rule_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ItemReminderRuleOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_reminder_rule_api_v1_items__item_id__reminder_rule_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReminderRuleUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ItemReminderRuleOut"];
         };
       };
       /** @description Validation Error */

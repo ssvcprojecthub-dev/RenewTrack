@@ -21,6 +21,7 @@ import { can, canOnItem } from "@/features/auth/permissions";
 import { useMe } from "@/features/auth/useMe";
 import { CYCLE_LABEL } from "@/lib/recurrence";
 import { DocumentsPanel } from "@/features/documents/DocumentsPanel";
+import { ItemReminders } from "@/features/reminders/ItemReminders";
 import { describeDaysLeft, formatDate } from "@/lib/dates";
 
 import { ArchiveDialog } from "./ArchiveDialog";
@@ -226,6 +227,11 @@ export function ItemDetailPage() {
                 />
               ),
             },
+            {
+              id: "reminders",
+              label: "Reminders",
+              content: <ItemReminders itemId={data.id} canEdit={canEdit} />,
+            },
             // The audit log is for owners and admins only (security architecture, section 3).
             ...(can(role, "audit.read")
               ? [{ id: "activity", label: "Activity", content: <ItemActivity itemId={data.id} /> }]
@@ -257,6 +263,12 @@ function Overview({ item, canRenew }: { item: ItemDetail; canRenew: boolean }) {
       item.cycle_type === "custom" && item.cycle_custom_days
         ? `Every ${item.cycle_custom_days} days`
         : CYCLE_LABEL[item.cycle_type],
+    ],
+    [
+      "Next expiry",
+      item.suggested_next_expiry
+        ? `${formatDate(item.suggested_next_expiry)} (suggested when you renew)`
+        : "You enter it when you renew",
     ],
     ["Issue date", item.issue_date ? formatDate(item.issue_date) : "—"],
     ["Location", names?.location ?? "—"],
@@ -358,7 +370,8 @@ function History({ itemId }: { itemId: string }) {
             </p>
             <p className="text-sm text-slate-500">
               {cycle.issue_date ? `Issued ${formatDate(cycle.issue_date)}` : "No issue date"}
-              {cycle.renewed_at && ` · Renewed ${formatDate(cycle.renewed_at.slice(0, 10))}`}
+              {cycle.renewed_at && ` · Renewed ${formatDate(cycle.renewed_at)}`}
+              {cycle.renewed_by_name && ` by ${cycle.renewed_by_name}`}
             </p>
           </div>
           <span

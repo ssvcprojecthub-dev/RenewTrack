@@ -10,6 +10,7 @@ from app.models import (
     Membership,
     MembershipLocation,
     Notification,
+    ReminderLog,
     ReminderRule,
 )
 from app.repositories.base import TenantRepository
@@ -33,6 +34,10 @@ class DocumentRepository(TenantRepository[Document]):
 
 class NotificationRepository(TenantRepository[Notification]):
     model = Notification
+
+
+class ReminderLogRepository(TenantRepository[ReminderLog]):
+    model = ReminderLog
 
 
 class ReminderRuleRepository(TenantRepository[ReminderRule]):

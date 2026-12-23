@@ -48,15 +48,19 @@ def next_expiry(
     cycle_type: CycleType,
     custom_days: int | None = None,
 ) -> date | None:
-    """Suggest the next expiry date. Returns ``None`` for ``CycleType.NONE``.
+    """Suggest the next expiry date.
 
+    Returns ``None`` for ``CycleType.NONE``, and past the last date there is (year 9999).
     The result is a suggestion: the user confirms the date printed on the
     renewed certificate (US-09).
     """
     if cycle_type is CycleType.NONE:
         return None
-    if cycle_type is CycleType.CUSTOM:
-        if not custom_days or custom_days <= 0:
-            raise ValueError("custom cycle requires custom_days > 0")
-        return previous_expiry + timedelta(days=custom_days)
-    return add_months(previous_expiry, _MONTHS[cycle_type])
+    if cycle_type is CycleType.CUSTOM and (not custom_days or custom_days <= 0):
+        raise ValueError("custom cycle requires custom_days > 0")
+    try:
+        if cycle_type is CycleType.CUSTOM:
+            return previous_expiry + timedelta(days=custom_days or 0)
+        return add_months(previous_expiry, _MONTHS[cycle_type])
+    except (ValueError, OverflowError):
+        return None

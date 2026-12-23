@@ -99,6 +99,7 @@ export type ReminderRule = {
   overdue_repeat_days: number;
   escalate_owner_after_days: number;
 };
+export type ItemReminderRule = ReminderRule & { custom: boolean };
 export type AuditEntry = {
   id: number;
   actor_user_id: string | null;

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { apiRequest, type NotificationItem } from "@/api/workspace";
 import { BellIcon, CheckCircleIcon } from "@/components/icons";
 import { QueryError } from "@/components/QueryError";
+import { EmailPreference } from "@/features/reminders/EmailPreference";
 
 // US-22
 export function NotificationsPage() {
@@ -107,6 +108,7 @@ export function NotificationsPage() {
           </ul>
         )}
       </div>
+      <EmailPreference />
     </section>
   );
 }

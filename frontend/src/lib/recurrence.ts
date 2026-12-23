@@ -3,7 +3,7 @@
  * (05-domain-rules §2). The result is only a suggestion; the user confirms the date on the
  * renewed certificate, and the server validates what is sent.
  */
-import { addDays, format, getDaysInMonth, parseISO } from "date-fns";
+import { addDays, format, getDaysInMonth, isValid, parseISO } from "date-fns";
 
 import type { CycleType } from "@/features/items/types";
 
@@ -29,12 +29,22 @@ export function addMonthsSticky(isoDate: string, months: number): string {
   return format(new Date(year, month, day), "yyyy-MM-dd");
 }
 
-/** Suggested next expiry, or null when the user must enter it (one-off, or unknown custom days). */
+/**
+ * Suggested next expiry, or null when the user must enter it: one-off, unknown custom days, a
+ * date that is still being typed, or past the last date there is (year 9999).
+ */
 export function suggestNextExpiry(
   previousExpiry: string,
   cycle: CycleType,
   customDays?: number | null,
 ): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(previousExpiry) || !isValid(parseISO(previousExpiry)))
+    return null;
+  const next = calculate(previousExpiry, cycle, customDays);
+  return next?.length === 10 ? next : null;
+}
+
+function calculate(previousExpiry: string, cycle: CycleType, customDays?: number | null) {
   if (cycle === "custom") {
     return customDays && customDays > 0
       ? format(addDays(parseISO(previousExpiry), customDays), "yyyy-MM-dd")
