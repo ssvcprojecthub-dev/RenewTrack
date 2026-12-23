@@ -36,6 +36,7 @@ UPLOAD = {"filename": "a.pdf", "content_type": "application/pdf", "size_bytes": 
 ID_ROUTES: dict[tuple[str, str], dict[str, Any] | None] = {
     ("PATCH", "/org/members/{member_id}"): {"status": "deactivated"},
     ("DELETE", "/org/invites/{invite_id}"): None,
+    ("POST", "/org/invites/{invite_id}/resend"): None,
     ("PATCH", "/locations/{location_id}"): {"name": "Taken over"},
     ("DELETE", "/locations/{location_id}"): None,
     ("GET", "/items/{item_id}"): None,

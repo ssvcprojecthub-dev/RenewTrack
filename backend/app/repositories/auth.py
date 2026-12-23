@@ -9,7 +9,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.db.session import SystemSessionLocal
-from app.models import Membership, Organization, RefreshToken, User
+from app.models import Invitation, Membership, Organization, RefreshToken, User
 
 
 def get_user_by_email(session: Session, email: str) -> User | None:
@@ -80,6 +80,18 @@ def find_active_membership_for_user(user_id: UUID) -> Membership | None:
             .where(Membership.user_id == user_id, Membership.status == "active")
             .order_by(Membership.created_at.asc())
             .limit(1)
+        ).one_or_none()
+
+
+def find_invite_organization(token_hash: str) -> UUID | None:
+    """Which tenant an invitation belongs to, before anyone is signed in.
+
+    Like ``find_active_membership_for_user``: a narrow read-only lookup with the system role, only
+    to learn which tenant to bind. The invitation itself is then read under RLS.
+    """
+    with SystemSessionLocal() as sys_session:
+        return sys_session.scalars(
+            select(Invitation.organization_id).where(Invitation.token_hash == token_hash)
         ).one_or_none()
 
 

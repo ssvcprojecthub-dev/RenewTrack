@@ -5,9 +5,11 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import type { GuardedPath } from "@/features/auth/permissions";
 import { RequireAuth } from "@/features/auth/RequireAuth";
 import { RequirePermission } from "@/features/auth/RequirePermission";
+import { AcceptInvitePage } from "@/features/auth/AcceptInvitePage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { RegisterPage } from "@/features/auth/RegisterPage";
 import { ResetPasswordPage } from "@/features/auth/ResetPasswordPage";
+import { VerifyEmailPage } from "@/features/auth/VerifyEmailPage";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
 import { ItemsListPage } from "@/features/items/ItemsListPage";
 import { ItemDetailPage } from "@/features/items/ItemDetailPage";
@@ -31,6 +33,8 @@ export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
   { path: "/register", element: <RegisterPage /> },
   { path: "/reset-password", element: <ResetPasswordPage /> },
+  { path: "/verify-email", element: <VerifyEmailPage /> },
+  { path: "/accept-invite", element: <AcceptInvitePage /> },
   {
     element: (
       <RequireAuth>

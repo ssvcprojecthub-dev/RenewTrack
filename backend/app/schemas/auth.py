@@ -7,6 +7,20 @@ from pydantic import BaseModel, EmailStr, Field, field_validator
 from app.schemas.common import Schema
 
 
+def _check_password_strength(v: str) -> str:
+    classes = sum(
+        [
+            any(c.islower() for c in v),
+            any(c.isupper() for c in v),
+            any(c.isdigit() for c in v),
+            any(not c.isalnum() for c in v),
+        ]
+    )
+    if classes < 3:
+        raise ValueError("Use at least 3 of: lowercase, uppercase, digit, symbol")
+    return v
+
+
 class RegisterRequest(Schema):
     """US-01."""
 
@@ -19,17 +33,21 @@ class RegisterRequest(Schema):
     @field_validator("password")
     @classmethod
     def _strength(cls, v: str) -> str:
-        classes = sum(
-            [
-                any(c.islower() for c in v),
-                any(c.isupper() for c in v),
-                any(c.isdigit() for c in v),
-                any(not c.isalnum() for c in v),
-            ]
-        )
-        if classes < 3:
-            raise ValueError("Use at least 3 of: lowercase, uppercase, digit, symbol")
-        return v
+        return _check_password_strength(v)
+
+
+class RegisterResponse(BaseModel):
+    """The account opens once the emailed link is used, so there is no session yet."""
+
+    email: str
+
+
+class EmailVerifyRequest(Schema):
+    token: str = Field(min_length=1, max_length=200)
+
+
+class EmailVerifyResend(Schema):
+    email: EmailStr
 
 
 class LoginRequest(Schema):
@@ -60,3 +78,32 @@ class PasswordResetRequest(Schema):
 class PasswordResetConfirm(Schema):
     token: str
     new_password: str = Field(min_length=10, max_length=128)
+
+
+class InvitePreviewRequest(Schema):
+    """US-03. The token is in the body, not the URL, so it stays out of access logs."""
+
+    token: str = Field(min_length=1, max_length=200)
+
+
+class InvitePreviewOut(BaseModel):
+    organization_name: str
+    email: str
+    role: str
+
+
+class InviteAcceptRequest(InvitePreviewRequest):
+    name: str = Field(min_length=1, max_length=200)
+    password: str = Field(min_length=10, max_length=128)
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Enter your name")
+        return v.strip()
+
+    @field_validator("password")
+    @classmethod
+    def _strength(cls, v: str) -> str:
+        return _check_password_strength(v)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import hmac
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
@@ -25,10 +26,12 @@ from app.core.security import (
 )
 from app.db.session import bind_tenant
 from app.integrations.email import OutgoingEmail, TransientEmailError, get_email_sender
-from app.models import Membership, User
+from app.models import Membership, Organization, User
 from app.repositories import auth as auth_repo
 from app.schemas.auth import (
     AuthUserResponse,
+    EmailVerifyRequest,
+    EmailVerifyResend,
     LoginRequest,
     PasswordResetConfirm,
     PasswordResetRequest,
@@ -36,14 +39,18 @@ from app.schemas.auth import (
     TokenResponse,
 )
 from app.services import audit
+from app.services.mail import link_email, send_or_fail
 
 _DUMMY_PASSWORD_HASH = hash_password("dummy-timing-equalizer-password-123!")
 _RESET_KEY_PREFIX = "pwd_reset:"
+_VERIFY_KEY_PREFIX = "email_verify:"
 _RATE_LIMIT_PREFIX = "auth_rl:"
 _LOGIN_RATE_LIMIT_PER_IP = 30
 _LOGIN_RATE_LIMIT_WINDOW_SECONDS = 60
 _RESET_RATE_LIMIT_PER_EMAIL = 5
 _RESET_RATE_LIMIT_WINDOW_SECONDS = 300
+_VERIFY_RATE_LIMIT_PER_EMAIL = 5
+_VERIFY_RATE_LIMIT_WINDOW_SECONDS = 300
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,7 +79,7 @@ def _check_rate_limit(key: str, *, limit: int, window_seconds: int) -> bool:
         return True
 
 
-def _issue_session(
+def issue_session(
     session: Session,
     *,
     user: User,
@@ -124,7 +131,6 @@ def register(
     body: RegisterRequest,
     *,
     ip: str | None = None,
-    clock: Clock = system_clock,
 ) -> AuthOutcome:
     email = str(body.email).strip().lower()
     if body.password.lower() == email:
@@ -146,7 +152,8 @@ def register(
             )
         )
 
-    if auth_repo.get_user_by_email(session, email) is not None:
+    existing = auth_repo.get_user_by_email(session, email)
+    if existing is not None and existing.status != "pending":
         return AuthOutcome(
             error=AppError(
                 ErrorCode.CONFLICT_DUPLICATE_EMAIL,
@@ -154,30 +161,42 @@ def register(
                 status_code=409,
             )
         )
+    if not _may_send_verification(email):
+        return AuthOutcome(
+            error=AppError(
+                ErrorCode.RATE_LIMITED,
+                "Too many attempts for this email address. Wait a few minutes and try again.",
+                status_code=429,
+            )
+        )
 
-    now = clock.now_utc()
-    org = auth_repo.create_organization(
-        session,
-        name=body.organization_name.strip(),
-        default_timezone=timezone,
-    )
-    # Mark active immediately until the email-verification endpoint (US-01) is added.
-    user = auth_repo.create_user(
-        session,
-        email=email,
-        name=body.name.strip(),
-        password_hash=hash_password(body.password),
-        status="active",
-        email_verified_at=now,
-    )
-    bind_tenant(session, org.id)
-    membership = auth_repo.create_membership(
-        session,
-        organization_id=org.id,
-        user_id=user.id,
-        role="owner",
-        status="active",
-    )
+    name, organization_name = body.name.strip(), body.organization_name.strip()
+    # Nobody has proved they own a pending address yet, so signing up again starts over.
+    # Otherwise anyone could block an address by registering it first.
+    membership = auth_repo.find_active_membership_for_user(existing.id) if existing else None
+    org = session.get(Organization, membership.organization_id) if membership else None
+    if existing is not None and org is not None:
+        user = existing
+        user.name, user.password_hash = name, hash_password(body.password)
+        user.failed_login_count, user.locked_until = 0, None
+        org.name, org.default_timezone = organization_name, timezone
+        bind_tenant(session, org.id)
+    else:
+        org = auth_repo.create_organization(
+            session, name=organization_name, default_timezone=timezone
+        )
+        user = auth_repo.create_user(
+            session,
+            email=email,
+            name=name,
+            password_hash=hash_password(body.password),
+            status="pending",
+            email_verified_at=None,
+        )
+        bind_tenant(session, org.id)
+        auth_repo.create_membership(
+            session, organization_id=org.id, user_id=user.id, role="owner", status="active"
+        )
     audit.record(
         session,
         organization_id=org.id,
@@ -188,8 +207,102 @@ def register(
         changes={"role": "owner"},
         ip=ip,
     )
-    token_response, raw_refresh = _issue_session(session, user=user, membership=membership, now=now)
-    return AuthOutcome(token_response=token_response, refresh_token=raw_refresh)
+    session.flush()
+    _send_verification(user)
+    return AuthOutcome()
+
+
+def _may_send_verification(email: str) -> bool:
+    return _check_rate_limit(
+        f"verify:email:{hash_opaque_token(email)}",
+        limit=_VERIFY_RATE_LIMIT_PER_EMAIL,
+        window_seconds=_VERIFY_RATE_LIMIT_WINDOW_SECONDS,
+    )
+
+
+def _send_verification(user: User) -> None:
+    """Email a confirmation link. One key per user, so a new link replaces the previous one."""
+    settings = get_settings()
+    raw, token_hash = generate_opaque_token()
+    hours = settings.EMAIL_VERIFY_TTL_HOURS
+    try:
+        _redis_client().set(f"{_VERIFY_KEY_PREFIX}{user.id}", token_hash, ex=hours * 3600)
+    except RedisError as exc:
+        raise AppError(
+            ErrorCode.INTERNAL_ERROR,
+            "The email could not be sent. Try again in a few minutes.",
+            status_code=503,
+        ) from exc
+    send_or_fail(
+        link_email(
+            to=user.email,
+            subject="Confirm your email for RenewTrack",
+            intro=["Confirm that this is your email address to start using RenewTrack."],
+            button="Confirm email",
+            url=f"{settings.FRONTEND_URL.rstrip('/')}/verify-email?token={user.id}.{raw}",
+            footer=[
+                f"This link works once and expires in {hours} hours.",
+                "If you did not sign up for RenewTrack, you can safely ignore this email.",
+            ],
+        )
+    )
+
+
+def resend_verification(session: Session, body: EmailVerifyResend) -> None:
+    """Never says whether the account exists, is already confirmed, or was throttled."""
+    email = str(body.email).strip().lower()
+    if not _may_send_verification(email):
+        return
+    user = auth_repo.get_user_by_email(session, email)
+    if user is None or user.status != "pending":
+        return
+    with contextlib.suppress(AppError):
+        _send_verification(user)
+
+
+def verify_email(
+    session: Session,
+    body: EmailVerifyRequest,
+    *,
+    ip: str | None = None,
+    clock: Clock = system_clock,
+) -> None:
+    expired = AppError(
+        ErrorCode.AUTH_TOKEN_EXPIRED,
+        "This link is invalid or has expired. If you already confirmed your email, sign in.",
+        status_code=400,
+    )
+    raw_id, _, raw = body.token.partition(".")
+    try:
+        user_id = UUID(raw_id)
+    except ValueError:
+        raise expired from None
+    key = f"{_VERIFY_KEY_PREFIX}{user_id}"
+    try:
+        redis_client = _redis_client()
+        stored = redis_client.get(key)
+        if not stored or not hmac.compare_digest(str(stored), hash_opaque_token(raw)):
+            raise expired
+        redis_client.delete(key)
+    except RedisError:
+        raise expired from None
+
+    user = auth_repo.get_user_by_id(session, user_id)
+    membership = auth_repo.find_active_membership_for_user(user_id)
+    if user is None or user.status != "pending" or membership is None:
+        raise expired
+    user.status = "active"
+    user.email_verified_at = clock.now_utc()
+    bind_tenant(session, membership.organization_id)
+    audit.record(
+        session,
+        organization_id=membership.organization_id,
+        actor_user_id=user.id,
+        action="auth.email_verified",
+        entity_type="user",
+        entity_id=user.id,
+        ip=ip,
+    )
 
 
 def login(
@@ -243,15 +356,6 @@ def login(
         verify_password(body.password, _DUMMY_PASSWORD_HASH)
         return AuthOutcome(error=_invalid_credentials())
 
-    if user.status == "pending":
-        return AuthOutcome(
-            error=AppError(
-                ErrorCode.AUTH_EMAIL_NOT_VERIFIED,
-                "Please verify your email address before signing in.",
-                status_code=403,
-            )
-        )
-
     if not verify_password(body.password, user.password_hash):
         user.failed_login_count += 1
         if user.failed_login_count >= settings.LOGIN_MAX_FAILURES:
@@ -264,6 +368,16 @@ def login(
                 )
             )
         return AuthOutcome(error=_invalid_credentials())
+
+    # After the password check, so strangers cannot learn which addresses have accounts.
+    if user.status == "pending":
+        return AuthOutcome(
+            error=AppError(
+                ErrorCode.AUTH_EMAIL_NOT_VERIFIED,
+                "Please verify your email address before signing in.",
+                status_code=403,
+            )
+        )
 
     membership = auth_repo.find_active_membership_for_user(user.id)
     if membership is None:
@@ -285,7 +399,7 @@ def login(
         entity_id=user.id,
         ip=ip,
     )
-    token_response, raw_refresh = _issue_session(session, user=user, membership=membership, now=now)
+    token_response, raw_refresh = issue_session(session, user=user, membership=membership, now=now)
     return AuthOutcome(token_response=token_response, refresh_token=raw_refresh)
 
 
@@ -328,7 +442,7 @@ def refresh(
         return AuthOutcome(error=expired)
 
     row.used_at = now
-    token_response, new_refresh = _issue_session(
+    token_response, new_refresh = issue_session(
         session,
         user=user,
         membership=membership,

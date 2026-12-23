@@ -24,7 +24,7 @@ show up in PRs). This document defines the conventions.
 | Area | Method & path | Permission | Story |
 |------|---------------|-----------|-------|
 | Auth | `POST /auth/register` | public | US-01 |
-| | `POST /auth/verify-email` | public (token) | US-01 |
+| | `POST /auth/verify-email` · `POST /auth/verify-email/resend` | public (token, 48 h, single-use) / rate-limited | US-01 |
 | | `POST /auth/login` | public, rate-limited | US-02 |
 | | `POST /auth/refresh` | refresh cookie | US-02 |
 | | `POST /auth/logout` | auth | US-02 |
@@ -32,7 +32,8 @@ show up in PRs). This document defines the conventions.
 | | `POST /auth/password-reset/confirm` | public (token, 30 min, single-use) | US-02 |
 | Org | `GET/PATCH /org` | read: all / write: `org.manage` | US-27 |
 | | `GET /org/members` · `PATCH /org/members/{id}` | `users.manage` | US-03, US-05 |
-| | `POST /org/invites` · `DELETE /org/invites/{id}` · `POST /invites/{token}/accept` | `users.manage` / public | US-03 |
+| | `GET/POST /org/invites` · `POST /org/invites/{id}/resend` · `DELETE /org/invites/{id}` | `users.manage` | US-03 |
+| | `POST /auth/invites/preview` · `POST /auth/invites/accept` (token in the body, so it stays out of access logs) | public (token, 7 days, single-use) | US-03 |
 | Locations | `GET/POST /locations` · `PATCH/DELETE /locations/{id}` | `locations.manage` | US-04 |
 | Items | `GET/POST /items` · `GET/PATCH /items/{id}` | `items.read` / `items.write` | US-06, US-07, US-17 |
 | | `POST /items/{id}/renew` | `items.renew` | US-09 |

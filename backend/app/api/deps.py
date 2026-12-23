@@ -28,7 +28,9 @@ def get_db() -> Iterator[Session]:
         yield session
 
 
-DbSession = Annotated[Session, Depends(get_db)]
+# "function" scope commits before the response is sent, so a client never gets a success that was
+# not saved, and its next request always sees the change.
+DbSession = Annotated[Session, Depends(get_db, scope="function")]
 
 
 def get_context(

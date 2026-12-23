@@ -28,6 +28,7 @@ from app.models import (
     ReminderLog,
     ReminderRule,
 )
+from tests.accounts import register_and_login
 
 
 @dataclass
@@ -49,17 +50,14 @@ class Org:
 def _create_org() -> Org:
     marker = f"org{uuid4().hex[:12]}"
     http = TestClient(app)
-    r = http.post(
-        "/api/v1/auth/register",
-        json={
-            "organization_name": marker,
-            "name": f"Owner {marker}",
-            "email": f"{marker}@example.com",
-            "password": "Str0ng-Password!",
-            "timezone": "UTC",
-        },
+    r = register_and_login(
+        http,
+        organization_name=marker,
+        name=f"Owner {marker}",
+        email=f"{marker}@example.com",
+        password="Str0ng-Password!",
+        timezone="UTC",
     )
-    assert r.status_code == 201, r.text
     token, user = r.json()["access_token"], r.json()["user"]
     me = http.get("/api/v1/org/me", headers={"Authorization": f"Bearer {token}"}).json()
     org = Org(

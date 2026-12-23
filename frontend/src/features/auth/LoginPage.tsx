@@ -2,6 +2,7 @@ import clsx from "clsx";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
+import { ApiRequestError } from "@/api/errors";
 import {
   AlertIcon,
   ArrowLeftIcon,
@@ -159,6 +160,10 @@ export function LoginPage() {
       signIn(result.accessToken, result.role);
       navigate(safeRedirectPath(location.state), { replace: true });
     } catch (error) {
+      if (error instanceof ApiRequestError && error.code === "AUTH_EMAIL_NOT_VERIFIED") {
+        navigate("/verify-email", { state: { email: email.trim() } });
+        return;
+      }
       const friendly = authErrorMessage(error);
       setBanner({
         tone: friendly.unavailable ? "warning" : "error",

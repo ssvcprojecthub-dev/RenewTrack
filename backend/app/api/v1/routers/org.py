@@ -71,6 +71,15 @@ def create_invite(ctx: CanManageUsers, body: InviteCreate) -> InviteOut:
     return OrgService(ctx).create_invite(body)
 
 
+@router.post(
+    "/invites/{invite_id}/resend",
+    response_model=InviteOut,
+    summary="Send an invite again with a new link (US-03)",
+)
+def resend_invite(ctx: CanManageUsers, invite_id: UUID) -> InviteOut:
+    return OrgService(ctx).resend_invite(invite_id)
+
+
 @router.delete(
     "/invites/{invite_id}",
     status_code=status.HTTP_204_NO_CONTENT,
