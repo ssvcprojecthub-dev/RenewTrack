@@ -67,7 +67,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-12: Tags and custom categories (stretch)** (RT-225) | Nanda | Stretch Backlog | 5 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-13: Upload documents to an item** (RT-230) | Nanda | Sprint 2 (Wk 5-6) | 8 | 8 / 8 | `██████████` 100% | ✅ Done | 2026-12-23 | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28) |
 | **US-14: View and download documents** (RT-239) | Nanda | Sprint 2 (Wk 5-6) | 5 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28) |
-| **US-15: Delete a document** (RT-246) | Nanda | Sprint 2 (Wk 5-6) | 2 | 4 / 4 | `██████████` 100% | ✅ Done | 2026-12-23 |  |
+| **US-15: Delete a document** (RT-246) | Nanda | Sprint 2 (Wk 5-6) | 2 | 4 / 4 | `██████████` 100% | ✅ Done | 2026-12-23 | [#29](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/29) |
 | **US-16: Dashboard with status counts per location** (RT-251) | Afisha | Sprint 2 (Wk 5-6) | 8 | 6 / 7 | `█████████░` 86% | 🔄 In Progress |  | [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6) [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8) |
 | **US-17: Search and filter item list** (RT-259) | Afisha | Sprint 1 (Wk 3-4) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25) |
 | **US-18: Month calendar view** (RT-267) | Afisha | Sprint 2 (Wk 5-6) | 5 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -120,6 +120,10 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-250 API tests (positive, negative, authorization): document delete | Done → **Done** | SamppurnaTH | [#29](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/29)  |
+| 2026-12-23 | RT-249 Unit tests: document delete | Done → **Done** | SamppurnaTH | [#29](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/29)  |
+| 2026-12-23 | RT-248 Delete action with confirmation | Done → **Done** | SamppurnaTH | [#29](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/29)  |
+| 2026-12-23 | RT-247 DELETE /documents/{id} soft delete (deleted_at) and audit entry | Done → **Done** | SamppurnaTH | [#29](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/29)  |
 | 2026-12-23 | RT-250 API tests (positive, negative, authorization): document delete | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-249 Unit tests: document delete | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-248 Delete action with confirmation | To Do → **Done** | Venu Thota |   |
@@ -141,10 +145,6 @@ _None._
 | 2026-12-23 | RT-244 API tests (positive, negative, authorization): document access | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-243 Unit tests: document access | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-242 Cross-tenant and expired-link download tests | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-241 Document list and preview/download actions on item detail | In Progress → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-240 GET /documents/{id}: permission check and short-lived signed URL | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-238 Playwright e2e test automation (dev writes, QA reviews): document upload | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-237 API tests (positive, negative, authorization): document upload | To Do → **Done** | Venu Thota |   |
 
 ## 8. Weekly plan vs. actual
 
@@ -442,10 +442,10 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
   - [x] `RT-243` Unit tests: document access — Nanda · 4h · W5 · ✅ Done 2026-12-23 · [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)
   - [x] `RT-245` Playwright e2e test automation (dev writes, QA reviews): document access — Nanda · 4h · W5 · ✅ Done 2026-12-23 · [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)
 - ✅ **US-15: Delete a document** (RT-246) — Nanda · 2 SP
-  - [x] `RT-248` Delete action with confirmation — Narayana · 3h · W6 · ✅ Done 2026-12-23
-  - [x] `RT-250` API tests (positive, negative, authorization): document delete — Vishnu · 4h · W6 · ✅ Done 2026-12-23
-  - [x] `RT-247` DELETE /documents/{id} soft delete (deleted_at) and audit entry — Nanda · 4h · W6 · ✅ Done 2026-12-23
-  - [x] `RT-249` Unit tests: document delete — Nanda · 4h · W6 · ✅ Done 2026-12-23
+  - [x] `RT-248` Delete action with confirmation — Narayana · 3h · W6 · ✅ Done 2026-12-23 · [#29](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/29)
+  - [x] `RT-250` API tests (positive, negative, authorization): document delete — Vishnu · 4h · W6 · ✅ Done 2026-12-23 · [#29](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/29)
+  - [x] `RT-247` DELETE /documents/{id} soft delete (deleted_at) and audit entry — Nanda · 4h · W6 · ✅ Done 2026-12-23 · [#29](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/29)
+  - [x] `RT-249` Unit tests: document delete — Nanda · 4h · W6 · ✅ Done 2026-12-23 · [#29](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/29)
 
 #### EP-07 Dashboard, Search & Calendar (PRD Epic 4)
 
