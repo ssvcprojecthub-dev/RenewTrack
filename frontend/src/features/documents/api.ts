@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { api, getAccessToken } from "@/api/client";
+import { api, authorizedFetch } from "@/api/client";
 import { ApiRequestError, toApiRequestError } from "@/api/errors";
 import type { components } from "@/api/schema";
 import type { DevDataset } from "@/features/auth/devSession";
@@ -46,9 +46,9 @@ export async function downloadDocument(
   if (dataset) {
     throw new ApiRequestError("Sample documents cannot be downloaded.", 400, "DEV_FIXTURE");
   }
-  const response = await fetch(`/api/v1/documents/${doc.id}`, {
-    headers: { Authorization: `Bearer ${getAccessToken() ?? ""}` },
-  });
+  const response = await authorizedFetch((headers) =>
+    fetch(`/api/v1/documents/${doc.id}`, { headers }),
+  );
   if (!response.ok) {
     throw toApiRequestError(await response.json().catch(() => null), response);
   }

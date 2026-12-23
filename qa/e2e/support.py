@@ -149,7 +149,7 @@ def menu(page: Page) -> Locator:
 
 
 def open_page(page: Page, name: str) -> None:
-    """Use the menu: loading a URL would sign out, as the session is only kept in memory."""
+    """Use the menu, as people do."""
     menu(page).get_by_role("link", name=name, exact=True).click()
 
 

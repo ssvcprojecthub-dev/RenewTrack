@@ -3,9 +3,13 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 
 import { setAccessToken } from "@/api/client";
 import { ApiRequestError } from "@/api/errors";
+import { endSession, type Role } from "@/api/session";
 
-export type Role = "owner" | "admin" | "manager" | "staff" | "viewer";
+import { devDataset } from "./devSession";
+
+export type { Role };
 export type AuthState = {
+  /** From when this session started; requests use the current one in `@/api/client`. */
   token: string | null;
   role: Role | null;
   /** The user chose to sign out, so the next sign-in starts at the dashboard. */
@@ -37,7 +41,7 @@ export function AuthProvider({
   });
   const { token } = state;
   useEffect(() => {
-    if (!token) return;
+    if (!token || devDataset(token)) return;
     const endIfRefused = (error: unknown) => {
       if (!(error instanceof ApiRequestError) || error.status !== 401) return;
       queryClient.clear();
@@ -69,6 +73,7 @@ export function AuthProvider({
         setState({ token, role });
       },
       signOut: () => {
+        if (!devDataset(state.token)) void endSession();
         queryClient.clear();
         setAccessToken(null);
         setState({ token: null, role: null, signedOut: true });

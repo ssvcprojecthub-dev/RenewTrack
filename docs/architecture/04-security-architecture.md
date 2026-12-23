@@ -21,7 +21,7 @@ is the security checklist QA signs off against before release.
 | Password hashing | `argon2id` (`argon2-cffi`, default params: t=3, m=64 MiB, p=4) |
 | Password policy | ≥ 10 chars, not in top-10k breached list, not equal to email (US-01) |
 | Access token | JWT HS256, 15 min, claims: `sub`, `org`, `role`, `mid` (membership id), `jti`, `exp` |
-| Refresh token | Opaque random 256-bit, stored **hashed** in DB, 14 days, rotated on every use; reuse of a rotated token revokes the whole family |
+| Refresh token | Opaque random 256-bit, stored **hashed** in DB, 14 days, rotated on every use; reuse of a rotated token revokes the whole family. The web app renews on page load and when an access token is refused, one request at a time across tabs (`frontend/src/api/session.ts`) |
 | Email verification / reset / invite tokens | Random 256-bit, stored hashed, single-use; reset 30 min, invite 7 days, verify 48 h |
 | Deactivation (US-05) | Membership `status=deactivated` → all refresh tokens revoked; access tokens die within 15 min (and `get_current_user` re-checks status each request) |
 | CSRF | API uses Bearer tokens (not cookies) for state-changing calls; refresh cookie is `SameSite=Strict` and path-scoped |
