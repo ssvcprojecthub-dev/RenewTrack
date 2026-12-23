@@ -161,15 +161,19 @@ def test_manager_cannot_apply_template_to_other_location():
         tpl = ItemTemplate(industry=f"t-{uuid4().hex[:12]}", name="Clinic")
         s.add(tpl)
         s.flush()
-        s.add(
-            TemplateItem(
-                template_id=tpl.id, title="Licence", category="Safety", default_cycle="yearly"
-            )
+        licence = TemplateItem(
+            template_id=tpl.id, title="Licence", category="Safety", default_cycle="yearly"
         )
+        s.add(licence)
+        s.flush()
         tid = tpl.id
+        chosen = [{"template_item_id": str(licence.id), "expiry_date": "2027-05-01"}]
     url = f"{A}/templates/{tid}/apply"
-    assert client().post(url, headers=mh, json={"location_id": other}).status_code == 403
-    ok = client().post(url, headers=mh, json={"location_id": mine})
+    assert (
+        client().post(url, headers=mh, json={"location_id": other, "items": chosen}).status_code
+        == 403
+    )
+    ok = client().post(url, headers=mh, json={"location_id": mine, "items": chosen})
     assert ok.json()["created_count"] == 1, ok.text
 
 

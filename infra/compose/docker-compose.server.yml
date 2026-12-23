@@ -17,7 +17,7 @@ services:
 
   migrate:
     <<: *backend
-    command: ["alembic", "upgrade", "head"]
+    command: ["sh", "-c", "alembic upgrade head && python -m app.seeds.templates"]
     restart: "no"
 
   api:

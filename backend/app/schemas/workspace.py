@@ -8,7 +8,7 @@ from decimal import Decimal
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, model_validator
 
 from app.domain.recurrence import CycleType
 from app.domain.status import ItemStatus
@@ -156,6 +156,8 @@ class TemplateItemOut(BaseModel):
     default_cycle: str
     default_custom_days: int | None = None
     hint: str | None = None
+    # Whether the location asked about has an active item with this title.
+    already_there: bool = False
 
 
 class TemplateOut(BaseModel):
@@ -166,11 +168,23 @@ class TemplateOut(BaseModel):
     items: list[TemplateItemOut] = []
 
 
+class TemplateChoice(Schema):
+    template_item_id: UUID
+    expiry_date: date
+
+
 class TemplateApplyRequest(Schema):
+    """What applies to them, with the dates on their documents."""
+
     location_id: UUID
-    responsible_user_id: UUID | None = None
-    default_expiry_date: date | None = None
-    item_ids: list[UUID] | None = None
+    responsible_user_id: UUID | None = None  # the user, if not given
+    items: list[TemplateChoice] = Field(min_length=1, max_length=100)
+
+    @model_validator(mode="after")
+    def _once_each(self) -> TemplateApplyRequest:
+        if len({i.template_item_id for i in self.items}) != len(self.items):
+            raise ValueError("choose each template item only once")
+        return self
 
 
 class TemplateApplyResponse(BaseModel):

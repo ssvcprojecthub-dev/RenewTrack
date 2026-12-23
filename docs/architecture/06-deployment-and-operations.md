@@ -49,7 +49,7 @@ CD builds and publishes images to GHCR and skips deploy and smoke jobs. To enabl
 Performed by `infra/scripts/deploy.sh <env> <image_tag>` over SSH:
 
 1. `docker compose pull` (images tagged by git SHA — immutable).
-2. `docker compose run --rm migrate` (`alembic upgrade head`).
+2. `docker compose run --rm migrate` (`alembic upgrade head`, then the industry templates).
 3. `docker compose up -d api worker beat web` (rolling restart).
 4. Poll `/health/ready` for 60 s; if it fails → automatic rollback.
 5. Record deployed SHA in `/opt/renewtrack/.deployed` and keep the previous one.

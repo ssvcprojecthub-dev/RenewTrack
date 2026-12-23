@@ -720,7 +720,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Template detail (US-10) */
+    /**
+     * Template detail (US-10)
+     * @description With a location, says which items it already has.
+     */
     get: operations["get_template_api_v1_templates__template_id__get"];
     put?: never;
     post?: never;
@@ -1837,7 +1840,10 @@ export interface components {
       /** Expiring 90 */
       expiring_90: number;
     };
-    /** TemplateApplyRequest */
+    /**
+     * TemplateApplyRequest
+     * @description What applies to them, with the dates on their documents.
+     */
     TemplateApplyRequest: {
       /**
        * Location Id
@@ -1846,10 +1852,8 @@ export interface components {
       location_id: string;
       /** Responsible User Id */
       responsible_user_id?: string | null;
-      /** Default Expiry Date */
-      default_expiry_date?: string | null;
-      /** Item Ids */
-      item_ids?: string[] | null;
+      /** Items */
+      items: components["schemas"]["TemplateChoice"][];
     };
     /** TemplateApplyResponse */
     TemplateApplyResponse: {
@@ -1857,6 +1861,19 @@ export interface components {
       created_count: number;
       /** Item Ids */
       item_ids: string[];
+    };
+    /** TemplateChoice */
+    TemplateChoice: {
+      /**
+       * Template Item Id
+       * Format: uuid
+       */
+      template_item_id: string;
+      /**
+       * Expiry Date
+       * Format: date
+       */
+      expiry_date: string;
     };
     /** TemplateItemOut */
     TemplateItemOut: {
@@ -1875,6 +1892,11 @@ export interface components {
       default_custom_days?: number | null;
       /** Hint */
       hint?: string | null;
+      /**
+       * Already There
+       * @default false
+       */
+      already_there: boolean;
     };
     /** TemplateOut */
     TemplateOut: {
@@ -3513,7 +3535,9 @@ export interface operations {
   };
   get_template_api_v1_templates__template_id__get: {
     parameters: {
-      query?: never;
+      query?: {
+        location_id?: string | null;
+      };
       header?: never;
       path: {
         template_id: string;

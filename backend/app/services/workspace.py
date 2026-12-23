@@ -11,7 +11,7 @@ from typing import cast
 from uuid import UUID
 from zoneinfo import ZoneInfoNotFoundError
 
-from sqlalchemy import CursorResult, delete, or_, select, update
+from sqlalchemy import CursorResult, delete, or_, update
 
 from app.core.clock import Clock, local_today, normalize_timezone, system_clock
 from app.core.config import get_settings
@@ -21,32 +21,27 @@ from app.domain.invitations import InviteState, invite_state
 from app.domain.permissions import (
     MATRIX,
     Permission,
-    ResourceRef,
     Role,
     Scope,
     can_grant_role,
-    is_allowed,
     scope_for,
 )
 from app.domain.plans import LIMITS, Plan, check_capacity
 from app.domain.status import StatusThresholds, compute_status
 from app.models import (
     AuditLog,
-    Category,
     ComplianceItem,
     Document,
     Invitation,
-    ItemTemplate,
     Location,
     Membership,
     MembershipLocation,
     Notification,
     Organization,
     RefreshToken,
-    TemplateItem,
     User,
 )
-from app.repositories.items import CycleRepository, ItemRepository
+from app.repositories.items import ItemRepository
 from app.repositories.locations import LocationRepository
 from app.repositories.workspace import (
     AuditLogRepository,
@@ -75,10 +70,6 @@ from app.schemas.workspace import (
     NotificationOut,
     OrganizationOut,
     OrganizationUpdate,
-    TemplateApplyRequest,
-    TemplateApplyResponse,
-    TemplateItemOut,
-    TemplateOut,
 )
 from app.services import audit
 from app.services.context import RequestContext
@@ -87,7 +78,6 @@ from app.services.mail import send_or_fail
 from app.services.references import (
     require_locations,
     require_membership,
-    require_responsible,
 )
 
 
@@ -610,137 +600,6 @@ class OrgService:
             accepted_at=inv.accepted_at,
             revoked_at=inv.revoked_at,
             created_at=inv.created_at,
-        )
-
-
-# ---------- Templates (US-10) ----------
-
-
-class TemplateService:
-    def __init__(self, ctx: RequestContext, clock: Clock = system_clock) -> None:
-        self.ctx = ctx
-        self.clock = clock
-        self.items = ItemRepository(ctx.session, ctx.organization_id)
-        self.cycles = CycleRepository(ctx.session, ctx.organization_id)
-        self.locations = LocationRepository(ctx.session, ctx.organization_id)
-
-    def list(self) -> list[TemplateOut]:
-        templates = self.ctx.session.scalars(
-            select(ItemTemplate).order_by(ItemTemplate.name.asc())
-        ).all()
-        return [self._to_out(t) for t in templates]
-
-    def get(self, template_id: UUID) -> TemplateOut:
-        tpl = self.ctx.session.get(ItemTemplate, template_id)
-        if tpl is None:
-            raise NotFound("Template")
-        return self._to_out(tpl)
-
-    def apply(self, template_id: UUID, data: TemplateApplyRequest) -> TemplateApplyResponse:
-        tpl = self.ctx.session.get(ItemTemplate, template_id)
-        if tpl is None:
-            raise NotFound("Template")
-        loc = self.locations.get(data.location_id)
-        if loc is None:
-            raise NotFound("Location")
-        responsible = data.responsible_user_id or self.ctx.actor.user_id
-        if not is_allowed(
-            self.ctx.actor,
-            Permission.ITEMS_WRITE,
-            ResourceRef(location_id=loc.id, responsible_user_id=responsible),
-        ):
-            raise PermissionDenied()
-        require_responsible(self.ctx, responsible, loc.id)
-        org = self.ctx.session.get(Organization, self.ctx.organization_id)
-        if org is None:
-            raise NotFound("Organization")
-
-        t_items = list(
-            self.ctx.session.scalars(
-                select(TemplateItem).where(TemplateItem.template_id == tpl.id)
-            ).all()
-        )
-        if data.item_ids is not None:
-            wanted = set(data.item_ids)
-            t_items = [ti for ti in t_items if ti.id in wanted]
-
-        limit = LIMITS[Plan(org.plan)].max_active_items
-        current = self.items.active_count()
-        if limit is not None and current + len(t_items) > limit:
-            check_capacity(limit, limit, resource="items")
-
-        expiry = data.default_expiry_date or (local_today(self.clock, loc.timezone) + timedelta(90))
-        created_ids: list[UUID] = []
-
-        for ti in t_items:
-            cat = self.ctx.session.scalars(
-                select(Category).where(
-                    or_(
-                        Category.organization_id == self.ctx.organization_id,
-                        Category.organization_id.is_(None),
-                    ),
-                    Category.name == ti.category,
-                )
-            ).first()
-            if cat is None:
-                cat = Category(organization_id=self.ctx.organization_id, name=ti.category)
-                self.ctx.session.add(cat)
-                self.ctx.session.flush()
-
-            item = self.items.add(
-                location_id=loc.id,
-                category_id=cat.id,
-                responsible_user_id=responsible,
-                title=ti.title,
-                cycle_type=ti.default_cycle,
-                cycle_custom_days=ti.default_custom_days,
-                current_expiry_date=expiry,
-                notes=ti.hint,
-                tags=[tpl.industry],
-            )
-            cycle = self.cycles.add(
-                item_id=item.id,
-                issue_date=None,
-                expiry_date=expiry,
-                is_current=True,
-            )
-            item.current_cycle_id = cycle.id
-            created_ids.append(item.id)
-
-        audit.record(
-            self.ctx.session,
-            organization_id=self.ctx.organization_id,
-            actor_user_id=self.ctx.actor.user_id,
-            action="template.applied",
-            entity_type="item_template",
-            entity_id=tpl.id,
-            changes={"created_count": len(created_ids), "location_id": str(loc.id)},
-            ip=self.ctx.ip,
-        )
-        return TemplateApplyResponse(created_count=len(created_ids), item_ids=created_ids)
-
-    def _to_out(self, tpl: ItemTemplate) -> TemplateOut:
-        rows = self.ctx.session.scalars(
-            select(TemplateItem)
-            .where(TemplateItem.template_id == tpl.id)
-            .order_by(TemplateItem.title.asc())
-        ).all()
-        return TemplateOut(
-            id=tpl.id,
-            industry=tpl.industry,
-            name=tpl.name,
-            description=tpl.description,
-            items=[
-                TemplateItemOut(
-                    id=r.id,
-                    title=r.title,
-                    category=r.category,
-                    default_cycle=r.default_cycle,
-                    default_custom_days=r.default_custom_days,
-                    hint=r.hint,
-                )
-                for r in rows
-            ],
         )
 
 

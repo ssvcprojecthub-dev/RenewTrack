@@ -1,4 +1,4 @@
-"""Industry template seed data (PRD §8.4). Idempotent: run with `python -m app.seeds.templates`.
+"""Industry template seed data (PRD §8.4). Idempotent: runs after every migration.
 
 These lists are starting points only. Requirements differ by region and sector;
 the product tracks dates and documents and does not provide legal advice.
@@ -13,12 +13,14 @@ from sqlalchemy import select
 
 class _TemplateSpec(TypedDict):
     name: str
+    description: str
     items: list[tuple[str, str, str]]
 
 
 TEMPLATES: dict[str, _TemplateSpec] = {
     "clinic": {
         "name": "Clinic / Diagnostic lab",
+        "description": "Registrations, safety, waste and equipment of a clinic or lab.",
         "items": [
             ("Clinical establishment registration", "Registration", "yearly"),
             ("Fire safety certificate", "Safety", "yearly"),
@@ -31,6 +33,7 @@ TEMPLATES: dict[str, _TemplateSpec] = {
     },
     "restaurant": {
         "name": "Restaurant / Cafe",
+        "description": "Licenses, safety checks and contracts of a place that serves food.",
         "items": [
             ("Food safety license", "License", "yearly"),
             ("Trade license", "License", "yearly"),
@@ -43,6 +46,7 @@ TEMPLATES: dict[str, _TemplateSpec] = {
     },
     "school": {
         "name": "School / Coaching center",
+        "description": "Buildings, transport, staff checks and recognition of a school.",
         "items": [
             ("Fire safety certificate", "Safety", "yearly"),
             ("Building safety certificate", "Safety", "yearly"),
@@ -66,9 +70,10 @@ def seed() -> None:
                 select(ItemTemplate).where(ItemTemplate.industry == industry)
             ).first()
             if tpl is None:
-                tpl = ItemTemplate(industry=industry, name=spec["name"])
+                tpl = ItemTemplate(industry=industry)
                 session.add(tpl)
-                session.flush()
+            tpl.name, tpl.description = spec["name"], spec["description"]
+            session.flush()
             existing = {t.title for t in tpl.items}
             for title, category, cycle in spec["items"]:
                 if title not in existing:
