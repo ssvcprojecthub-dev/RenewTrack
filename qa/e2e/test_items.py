@@ -120,7 +120,10 @@ def test_edit_and_archive_an_item(page: Page, workspace: Workspace) -> None:
 
     open_page(page, "Items")
     expect(page.get_by_text("No items yet.")).to_be_visible()
-    page.get_by_role("checkbox", name="Show archived items").check()
+    # Its state is in the address, so it changes just after the click. check() would not wait.
+    show_archived = page.get_by_role("checkbox", name="Show archived items")
+    show_archived.click()
+    expect(show_archived).to_be_checked()
     expect(page.get_by_role("link", name="Lift permit").first).to_be_visible()
     open_page(page, "Dashboard")
     page.get_by_role("link", name="Archived").first.click()
