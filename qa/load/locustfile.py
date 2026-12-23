@@ -1,6 +1,7 @@
 """Load profile (PRD §9.1): 50 concurrent users, list/detail p95 < 500 ms on 5,000 items.
 
-Seed a load-test org with 5,000 items first; set LOAD_EMAIL / LOAD_PASSWORD.
+Set LOAD_EMAIL / LOAD_PASSWORD, and first run `python -m app.seeds.load_test` in the API container
+to create that account with 5,000 items.
 """
 
 import os

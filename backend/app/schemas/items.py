@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import date
 from decimal import Decimal
+from enum import StrEnum
 from typing import Annotated
 from uuid import UUID
 
@@ -86,8 +87,15 @@ class RenewRequest(Schema):
         return self
 
 
-class ItemListQuery(PageQuery):
-    """US-17 filters."""
+class ItemSort(StrEnum):
+    EXPIRY = "expiry_date"  # most urgent first
+    EXPIRY_DESC = "-expiry_date"
+    TITLE = "title"
+    TITLE_DESC = "-title"
+
+
+class ItemFilterQuery(Schema):
+    """Which items, and in what order (US-17). Filters combine: an item must match all of them."""
 
     status: ItemStatus | None = None
     location_id: UUID | None = None
@@ -97,6 +105,11 @@ class ItemListQuery(PageQuery):
     expiry_to: date | None = None
     q: str | None = Field(default=None, max_length=100)
     include_archived: bool = False
+    sort: ItemSort = ItemSort.EXPIRY
+
+
+class ItemListQuery(ItemFilterQuery, PageQuery):
+    pass
 
 
 class ItemOut(BaseModel):

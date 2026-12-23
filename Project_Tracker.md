@@ -9,20 +9,20 @@
 
 | Measure | Done / Total | Progress |
 |---|---|---|
-| MVP work items (tasks + sub-tasks) | 79 / 333 | `█████░░░░░░░░░░░░░░░` 24% |
-| MVP effort (hours) | 466h / 1696h | `█████░░░░░░░░░░░░░░░` 27% |
-| MVP features (user stories) | 10 / 25 | `████████░░░░░░░░░░░░` 40% |
-| MVP story points | 58 / 144 | `████████░░░░░░░░░░░░` 40% |
-| All items incl. stretch | 79 / 361 | `████░░░░░░░░░░░░░░░░` 22% |
+| MVP work items (tasks + sub-tasks) | 86 / 333 | `█████░░░░░░░░░░░░░░░` 26% |
+| MVP effort (hours) | 509h / 1696h | `██████░░░░░░░░░░░░░░` 30% |
+| MVP features (user stories) | 11 / 25 | `█████████░░░░░░░░░░░` 44% |
+| MVP story points | 66 / 144 | `█████████░░░░░░░░░░░` 46% |
+| All items incl. stretch | 86 / 361 | `█████░░░░░░░░░░░░░░░` 24% |
 
-**Work items by status:** ✅ Done: **79**  ·  👀 In Review: **0**  ·  🔄 In Progress: **2**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **280**
+**Work items by status:** ✅ Done: **86**  ·  👀 In Review: **0**  ·  🔄 In Progress: **4**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **271**
 
 ## 2. Sprint progress
 
 | Sprint | Focus | Items done | Hours done | Story points | Progress | Status |
 |---|---|---|---|---|---|---|
 | **Sprint 0 (Wk 1-2)** | Discovery, planning, design, scaffolding | 0 / 71 | 0h / 302h | 0 / 0 | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
-| **Sprint 1 (Wk 3-4)** | Foundation: auth, orgs, roles, locations, items CRUD, first deploy | 50 / 91 | 274h / 481h | 32 / 45 | `███████░░░░░` 55% | 🔄 In Progress |
+| **Sprint 1 (Wk 3-4)** | Foundation: auth, orgs, roles, locations, items CRUD, first deploy | 57 / 91 | 317h / 481h | 40 / 45 | `████████░░░░` 63% | 🔄 In Progress |
 | **Sprint 2 (Wk 5-6)** | Core features — feature freeze at end of week 6 | 29 / 118 | 192h / 626h | 26 / 99 | `███░░░░░░░░░` 25% | 🔄 In Progress |
 | **Sprint 3 (Wk 7)** | Hardening: bugs, performance, security, a11y, load | 0 / 33 | 0h / 208h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | **Sprint 4 (Wk 8)** | Release, QA sign-off, pilot onboarding, handover | 0 / 20 | 0h / 79h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
@@ -39,7 +39,7 @@
 | EP-04 Accounts, Organizations & Roles (PRD Epic 1) | 4 / 5 | 31 / 36 | 159h / 213h | `██████████░░` 86% | 🔄 In Progress |
 | EP-05 Compliance Items (PRD Epic 2) | 4 / 7 | 26 / 43 | 155h / 253h | `███████░░░░░` 60% | 🔄 In Progress |
 | EP-06 Documents (PRD Epic 3) | 0 / 3 | 1 / 18 | 8h / 92h | `█░░░░░░░░░░░` 6% | 🔄 In Progress |
-| EP-07 Dashboard, Search & Calendar (PRD Epic 4) | 0 / 4 | 6 / 23 | 35h / 127h | `███░░░░░░░░░` 26% | 🔄 In Progress |
+| EP-07 Dashboard, Search & Calendar (PRD Epic 4) | 1 / 4 | 13 / 23 | 78h / 127h | `███████░░░░░` 57% | 🔄 In Progress |
 | EP-08 Reminders & Escalation (PRD Epic 5) | 2 / 6 | 14 / 32 | 89h / 183h | `█████░░░░░░░` 44% | 🔄 In Progress |
 | EP-09 Audit, Settings & Plans (PRD Epic 6) | 0 / 4 | 0 / 21 | 0h / 111h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | EP-10 QA & Test Automation | — | 1 / 21 | 20h / 173h | `█░░░░░░░░░░░` 5% | 🔄 In Progress |
@@ -69,9 +69,9 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-14: View and download documents** (RT-239) | Nanda | Sprint 2 (Wk 5-6) | 5 | 0 / 6 | `░░░░░░░░░░` 0% | 🔄 In Progress |  |  |
 | **US-15: Delete a document** (RT-246) | Nanda | Sprint 2 (Wk 5-6) | 2 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-16: Dashboard with status counts per location** (RT-251) | Afisha | Sprint 2 (Wk 5-6) | 8 | 6 / 7 | `█████████░` 86% | 🔄 In Progress |  | [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6) [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8) |
-| **US-17: Search and filter item list** (RT-259) | Afisha | Sprint 1 (Wk 3-4) | 8 | 0 / 7 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
+| **US-17: Search and filter item list** (RT-259) | Afisha | Sprint 1 (Wk 3-4) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 |  |
 | **US-18: Month calendar view** (RT-267) | Afisha | Sprint 2 (Wk 5-6) | 5 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
-| **US-19: Export filtered list to CSV** (RT-273) | Nanda | Sprint 2 (Wk 5-6) | 3 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
+| **US-19: Export filtered list to CSV** (RT-273) | Nanda | Sprint 2 (Wk 5-6) | 3 | 0 / 4 | `░░░░░░░░░░` 0% | 🔄 In Progress |  |  |
 | **US-20: Configure reminder schedule** (RT-278) | Afisha | Sprint 2 (Wk 5-6) | 5 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24) |
 | **US-21: Email reminders at each offset** (RT-284) | Afisha | Sprint 2 (Wk 5-6) | 13 | 9 / 9 | `██████████` 100% | ✅ Done | 2026-12-23 | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24) |
 | **US-22: In-app notifications** (RT-294) | Afisha | Sprint 2 (Wk 5-6) | 5 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -90,11 +90,11 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | Person | Items done | In progress / review | Blocked | Hours done | Progress | Next up |
 |---|---|---|---|---|---|---|
 | **Venu Thota** | 0 / 78 | 1 | 0 | 0h / 332h | `░░░░░░░░░░` 0% | RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR |
-| **Afisha** | 13 / 44 | 0 | 0 | 81h / 232h | `███░░░░░░░` 30% | RT-96 Environment setup and onboarding checklist - Afisha |
-| **Nanda** | 15 / 56 | 0 | 0 | 87h / 247h | `███░░░░░░░` 27% | RT-95 Environment setup and onboarding checklist - Nanda |
-| **Narayana** | 12 / 40 | 1 | 0 | 89h / 275h | `███░░░░░░░` 30% | RT-241 Document list and preview/download actions on item detail |
+| **Afisha** | 18 / 44 | 0 | 0 | 108h / 232h | `████░░░░░░` 41% | RT-96 Environment setup and onboarding checklist - Afisha |
+| **Nanda** | 15 / 56 | 1 | 0 | 87h / 247h | `███░░░░░░░` 27% | RT-274 GET /items/export streaming CSV honoring filters and permissions |
+| **Narayana** | 13 / 40 | 2 | 0 | 101h / 275h | `███░░░░░░░` 32% | RT-241 Document list and preview/download actions on item detail |
 | **Surya** | 23 / 53 | 0 | 0 | 121h / 275h | `████░░░░░░` 43% | RT-94 Environment setup and onboarding checklist - Surya |
-| **Vishnu** | 16 / 62 | 0 | 0 | 88h / 335h | `███░░░░░░░` 26% | RT-98 Environment setup and onboarding checklist - Vishnu |
+| **Vishnu** | 17 / 62 | 0 | 0 | 92h / 335h | `███░░░░░░░` 27% | RT-98 Environment setup and onboarding checklist - Vishnu |
 
 _Counts cover MVP sprints only (stretch backlog excluded). “Next up” = first item in the person's sequence whose dependencies are done._
 
@@ -108,17 +108,28 @@ _None._
 
 _None._
 
-**🔄 In progress (2)**
+**🔄 In progress (4)**
 
 | Item | Owner | Sprint | Detail |
 |---|---|---|---|
 | RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR | Venu Thota | Sprint 0 (Wk 1-2) | since 2026-12-08 |
 | RT-241 Document list and preview/download actions on item detail | Narayana | Sprint 2 (Wk 5-6) | since 2026-12-21 |
+| RT-274 GET /items/export streaming CSV honoring filters and permissions | Nanda | Sprint 2 (Wk 5-6) | since 2026-12-23 |
+| RT-275 Export button and import/export page | Narayana | Sprint 2 (Wk 5-6) | since 2026-12-23 |
 
 ## 7. Recent activity
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-275 Export button and import/export page | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-274 GET /items/export streaming CSV honoring filters and permissions | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-266 Playwright e2e test automation (dev writes, QA reviews): filters/search | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-265 API tests (positive, negative, authorization): filters/search | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-264 Unit tests: filters/search | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-263 Performance check: list < 2 s with 5,000 items | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-262 Items list with filters, search, pagination, empty states | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-261 Add DB indexes and seed 5,000-item dataset for performance check | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-260 GET /items with combinable filters, search, sorting (urgent first) and… | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-293 API tests (positive, negative, authorization): reminder engine | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
 | 2026-12-23 | RT-292 Unit tests: reminder engine | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
 | 2026-12-23 | RT-291 Time-zone/DST reminder timing tests | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
@@ -135,15 +146,6 @@ _None._
 | 2026-12-23 | RT-279 ReminderRule model; GET/PATCH /settings/reminders; per-item override | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
 | 2026-12-23 | RT-204 Cancel pending reminders of the old cycle and schedule for new cycle | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
 | 2026-12-23 | RT-293 API tests (positive, negative, authorization): reminder engine | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-292 Unit tests: reminder engine | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-291 Time-zone/DST reminder timing tests | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-290 Reminder duplication tests (restart, retry, concurrent workers) | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-289 Opt-out of non-critical emails (escalations for expired items cannot be… | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-288 Reminder email template (HTML + text) with deep link | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-287 Email sender with retries (3x backoff) and delivery result logging… | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-286 ReminderLog with unique (item, cycle, offset, channel) for idempotency | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-285 Celery/APScheduler job every 15 minutes generating due reminders | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-283 Playwright e2e test automation (dev writes, QA reviews): reminder rules | To Do → **Done** | Venu Thota |   |
 
 ## 8. Weekly plan vs. actual
 
@@ -152,7 +154,7 @@ _None._
 | Week 1 | 34 | 0 | 111h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 2 | 37 | 0 | 191h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 3 | 45 | 27 | 273h | 161h | `███████░░░░░` 60% |
-| Week 4 | 46 | 23 | 208h | 113h | `██████░░░░░░` 50% |
+| Week 4 | 46 | 30 | 208h | 156h | `████████░░░░` 65% |
 | Week 5 | 65 | 29 | 387h | 192h | `█████░░░░░░░` 45% |
 | Week 6 | 53 | 0 | 239h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 7 | 33 | 0 | 208h | 0h | `░░░░░░░░░░░░` 0% |
@@ -251,7 +253,7 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 </details>
 
 <details open>
-<summary><b>Sprint 1 (Wk 3-4)</b> — 50 / 91 done · 274h / 481h</summary>
+<summary><b>Sprint 1 (Wk 3-4)</b> — 57 / 91 done · 317h / 481h</summary>
 
 #### EP-00 Project Administration & Intern Program
 
@@ -352,14 +354,14 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 
 #### EP-07 Dashboard, Search & Calendar (PRD Epic 4)
 
-- ⬜ **US-17: Search and filter item list** (RT-259) — Afisha · 8 SP
-  - [ ] `RT-260` GET /items with combinable filters, search, sorting (urgent first) and pagination — Afisha · 10h · W4
-  - [ ] `RT-261` Add DB indexes and seed 5,000-item dataset for performance check — Afisha · 5h · W4
-  - [ ] `RT-263` Performance check: list < 2 s with 5,000 items — Afisha · 4h · W4
-  - [ ] `RT-264` Unit tests: filters/search — Afisha · 4h · W4
-  - [ ] `RT-266` Playwright e2e test automation (dev writes, QA reviews): filters/search — Afisha · 4h · W4
-  - [ ] `RT-262` Items list with filters, search, pagination, empty states — Narayana · 12h · W4
-  - [ ] `RT-265` API tests (positive, negative, authorization): filters/search — Vishnu · 4h · W4
+- ✅ **US-17: Search and filter item list** (RT-259) — Afisha · 8 SP
+  - [x] `RT-260` GET /items with combinable filters, search, sorting (urgent first) and pagination — Afisha · 10h · W4 · ✅ Done 2026-12-23
+  - [x] `RT-261` Add DB indexes and seed 5,000-item dataset for performance check — Afisha · 5h · W4 · ✅ Done 2026-12-23
+  - [x] `RT-263` Performance check: list < 2 s with 5,000 items — Afisha · 4h · W4 · ✅ Done 2026-12-23
+  - [x] `RT-264` Unit tests: filters/search — Afisha · 4h · W4 · ✅ Done 2026-12-23
+  - [x] `RT-266` Playwright e2e test automation (dev writes, QA reviews): filters/search — Afisha · 4h · W4 · ✅ Done 2026-12-23
+  - [x] `RT-262` Items list with filters, search, pagination, empty states — Narayana · 12h · W4 · ✅ Done 2026-12-23
+  - [x] `RT-265` API tests (positive, negative, authorization): filters/search — Vishnu · 4h · W4 · ✅ Done 2026-12-23
 
 #### EP-10 QA & Test Automation
 
@@ -462,10 +464,10 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
   - [ ] `RT-271` Unit tests: calendar — Afisha · 4h · W6
   - [ ] `RT-269` Month calendar component with accessible keyboard navigation — Narayana · 10h · W6
   - [ ] `RT-272` API tests (positive, negative, authorization): calendar — Vishnu · 4h · W6
-- ⬜ **US-19: Export filtered list to CSV** (RT-273) — Nanda · 3 SP
-  - [ ] `RT-275` Export button and import/export page — Narayana · 4h · W6
+- 🔄 **US-19: Export filtered list to CSV** (RT-273) — Nanda · 3 SP
+  - [ ] `RT-275` Export button and import/export page — Narayana · 4h · W6 · 🔄 In Progress
   - [ ] `RT-277` API tests (positive, negative, authorization): CSV export — Vishnu · 4h · W6
-  - [ ] `RT-274` GET /items/export streaming CSV honoring filters and permissions — Nanda · 6h · W6
+  - [ ] `RT-274` GET /items/export streaming CSV honoring filters and permissions — Nanda · 6h · W6 · 🔄 In Progress
   - [ ] `RT-276` Unit tests: CSV export — Nanda · 4h · W6
 
 #### EP-08 Reminders & Escalation (PRD Epic 5)

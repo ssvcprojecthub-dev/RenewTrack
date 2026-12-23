@@ -4,6 +4,7 @@ export type Item = components["schemas"]["ItemOut"];
 export type ItemDetail = components["schemas"]["ItemDetailOut"];
 export type ItemCycle = components["schemas"]["ItemCycleOut"];
 export type ItemStatus = components["schemas"]["ItemStatus"];
+export type ItemSort = components["schemas"]["ItemSort"];
 export type CycleType = components["schemas"]["CycleType"];
 export type ItemPage = components["schemas"]["Page_ItemOut_"];
 export type RenewBody = components["schemas"]["RenewRequest"];

@@ -1,10 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "@/features/auth/AuthProvider";
 import { devDataset } from "@/features/auth/devSession";
 
 import { fetchDashboardSummary, type SummaryQuery } from "./fetchDashboard";
 import {
+  fetchFilterOptions,
   fetchHistory,
   fetchItem,
   fetchItems,
@@ -18,12 +19,26 @@ export function useDataset() {
   return devDataset(useAuth().token);
 }
 
-export function useItems(query: ItemListQuery, { enabled = true } = {}) {
+export function useItems(
+  query: ItemListQuery,
+  /** keepPrevious: while loading, go on showing the items of the query before. */
+  { enabled = true, keepPrevious = false } = {},
+) {
   const dataset = useDataset();
   return useQuery({
     queryKey: ["items", "list", dataset, query],
     queryFn: () => fetchItems(query, dataset),
     enabled,
+    placeholderData: keepPrevious ? keepPreviousData : undefined,
+  });
+}
+
+/** What the item list can be filtered by. */
+export function useFilterOptions() {
+  const dataset = useDataset();
+  return useQuery({
+    queryKey: ["items", "filter-options", dataset],
+    queryFn: () => fetchFilterOptions(dataset),
   });
 }
 

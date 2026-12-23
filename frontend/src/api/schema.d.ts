@@ -174,6 +174,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/auth/password/change": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Change current user's password and rotate sessions (US-02) */
+    post: operations["change_password_api_v1_auth_password_change_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/auth/invites/preview": {
     parameters: {
       query?: never;
@@ -441,7 +458,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Export items to CSV (US-19) */
+    /** Export items to CSV, with the filters of the list (US-19) */
     get: operations["export_csv_api_v1_items_export_get"];
     put?: never;
     post?: never;
@@ -1310,6 +1327,11 @@ export interface components {
       custom: boolean;
     };
     /**
+     * ItemSort
+     * @enum {string}
+     */
+    ItemSort: "expiry_date" | "-expiry_date" | "title" | "-title";
+    /**
      * ItemStatus
      * @enum {string}
      */
@@ -1597,6 +1619,16 @@ export interface components {
       /** Data */
       data: components["schemas"]["ItemOut"][];
       meta: components["schemas"]["PageMeta"];
+    };
+    /**
+     * PasswordChangeRequest
+     * @description Authenticated password update verified against the user's current password hash.
+     */
+    PasswordChangeRequest: {
+      /** Current Password */
+      current_password: string;
+      /** New Password */
+      new_password: string;
     };
     /** PasswordResetConfirm */
     PasswordResetConfirm: {
@@ -2101,6 +2133,39 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  change_password_api_v1_auth_password_change_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PasswordChangeRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TokenResponse"];
+        };
       };
       /** @description Validation Error */
       422: {
@@ -2691,7 +2756,17 @@ export interface operations {
   };
   export_csv_api_v1_items_export_get: {
     parameters: {
-      query?: never;
+      query?: {
+        status?: components["schemas"]["ItemStatus"] | null;
+        location_id?: string | null;
+        category_id?: string | null;
+        responsible_user_id?: string | null;
+        expiry_from?: string | null;
+        expiry_to?: string | null;
+        q?: string | null;
+        include_archived?: boolean;
+        sort?: components["schemas"]["ItemSort"];
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -2705,6 +2780,15 @@ export interface operations {
         };
         content: {
           "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };
@@ -2775,6 +2859,7 @@ export interface operations {
         expiry_to?: string | null;
         q?: string | null;
         include_archived?: boolean;
+        sort?: components["schemas"]["ItemSort"];
       };
       header?: never;
       path?: never;

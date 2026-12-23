@@ -6,6 +6,7 @@ import type { DevDataset } from "@/features/auth/devSession";
 import {
   archiveFixtureItem,
   FIXTURE_NAMES,
+  fixtureFilterOptions,
   getFixtureHistory,
   getFixtureItem,
   listFixtureItems,
@@ -73,6 +74,24 @@ export async function setArchived(
     { params: { path: { item_id: id } } },
   );
   if (error !== undefined) throw toApiRequestError(error, response);
+}
+
+export type Option = { id: string; name: string };
+export type FilterOptions = { locations: Option[]; categories: Option[]; people: Option[] };
+
+/** The locations, categories and people that items can be filtered by. */
+export async function fetchFilterOptions(dataset: DevDataset | null): Promise<FilterOptions> {
+  if (dataset) return fixtureFilterOptions();
+  const [locations, categories, members] = await Promise.all([
+    apiRequest<LocationItem[]>("/api/v1/locations"),
+    apiRequest<Category[]>("/api/v1/items/categories"),
+    apiRequest<Member[]>("/api/v1/org/members"),
+  ]);
+  const people = members.map((m) => ({
+    id: m.user_id,
+    name: m.status === "active" ? m.name : `${m.name} (deactivated)`,
+  }));
+  return { locations, categories, people: people.sort((a, b) => a.name.localeCompare(b.name)) };
 }
 
 export type ItemNames = { location?: string; category?: string; responsible?: string };
