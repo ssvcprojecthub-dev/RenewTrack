@@ -15,6 +15,8 @@ from zoneinfo import ZoneInfo
 
 DEFAULT_OFFSETS: tuple[int, ...] = (90, 60, 30, 14, 7, 1)
 DEFAULT_SEND_TIME = time(9, 0)
+# People may turn off emails about expiry dates further away than this.
+OPTIONAL_BEYOND_DAYS = 30
 
 
 class ReminderKind(StrEnum):
@@ -90,6 +92,28 @@ def due_reminders(
             DueReminder(ReminderKind.ESCALATION_OWNER, -d, expiry_date + timedelta(days=d))
         )
     return result
+
+
+def is_optional(kind: ReminderKind, offset_days: int) -> bool:
+    """May people opt out of it? Never of overdue reminders and escalations."""
+    return kind is ReminderKind.REMINDER and offset_days > OPTIONAL_BEYOND_DAYS
+
+
+def when_text(days_left: int) -> str:
+    """How an email says it: "expires in 30 days"."""
+    if days_left < 0:
+        return "expired yesterday" if days_left == -1 else f"expired {-days_left} days ago"
+    if days_left <= 1:
+        return "expires tomorrow" if days_left else "expires today"
+    return f"expires in {days_left} days"
+
+
+def reminder_day(now_utc: datetime, tz_name: str) -> date:
+    """The latest local date whose reminders may go out: today, once it is 09:00 there."""
+    today = now_utc.astimezone(ZoneInfo(tz_name)).date()
+    if now_utc < scheduled_for_utc(today, tz_name):
+        today -= timedelta(days=1)
+    return today
 
 
 def scheduled_for_utc(due_on: date, tz_name: str, send_time: time = DEFAULT_SEND_TIME) -> datetime:

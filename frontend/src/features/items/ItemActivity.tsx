@@ -14,6 +14,7 @@ const ACTION: Record<string, string> = {
   "item.renewed": "renewed this item",
   "item.archived": "archived this item",
   "item.unarchived": "unarchived this item",
+  "item.reminders_updated": "changed when reminders are sent",
   "document.uploaded": "uploaded a document",
   "document.deleted": "deleted a document",
 };
@@ -29,6 +30,9 @@ const FIELD: Record<string, string> = {
   tags: "Tags",
   expiry_date: "Expiry date",
   issue_date: "Issue date",
+  offsets_days: "Days before expiry",
+  overdue_repeat_days: "Repeat overdue every (days)",
+  escalate_owner_after_days: "Escalate to owner after (days)",
 };
 
 /** Who did what to this item and its documents, newest first. For people who may read the audit log. */

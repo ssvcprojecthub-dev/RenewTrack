@@ -9,13 +9,13 @@
 
 | Measure | Done / Total | Progress |
 |---|---|---|
-| MVP work items (tasks + sub-tasks) | 64 / 333 | `████░░░░░░░░░░░░░░░░` 19% |
-| MVP effort (hours) | 371h / 1696h | `████░░░░░░░░░░░░░░░░` 22% |
-| MVP features (user stories) | 7 / 25 | `██████░░░░░░░░░░░░░░` 28% |
-| MVP story points | 32 / 144 | `████░░░░░░░░░░░░░░░░` 22% |
-| All items incl. stretch | 64 / 361 | `████░░░░░░░░░░░░░░░░` 18% |
+| MVP work items (tasks + sub-tasks) | 79 / 333 | `█████░░░░░░░░░░░░░░░` 24% |
+| MVP effort (hours) | 466h / 1696h | `█████░░░░░░░░░░░░░░░` 27% |
+| MVP features (user stories) | 10 / 25 | `████████░░░░░░░░░░░░` 40% |
+| MVP story points | 58 / 144 | `████████░░░░░░░░░░░░` 40% |
+| All items incl. stretch | 79 / 361 | `████░░░░░░░░░░░░░░░░` 22% |
 
-**Work items by status:** ✅ Done: **64**  ·  👀 In Review: **0**  ·  🔄 In Progress: **3**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **294**
+**Work items by status:** ✅ Done: **79**  ·  👀 In Review: **0**  ·  🔄 In Progress: **2**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **280**
 
 ## 2. Sprint progress
 
@@ -23,7 +23,7 @@
 |---|---|---|---|---|---|---|
 | **Sprint 0 (Wk 1-2)** | Discovery, planning, design, scaffolding | 0 / 71 | 0h / 302h | 0 / 0 | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
 | **Sprint 1 (Wk 3-4)** | Foundation: auth, orgs, roles, locations, items CRUD, first deploy | 50 / 91 | 274h / 481h | 32 / 45 | `███████░░░░░` 55% | 🔄 In Progress |
-| **Sprint 2 (Wk 5-6)** | Core features — feature freeze at end of week 6 | 14 / 118 | 97h / 626h | 0 / 99 | `█░░░░░░░░░░░` 12% | 🔄 In Progress |
+| **Sprint 2 (Wk 5-6)** | Core features — feature freeze at end of week 6 | 29 / 118 | 192h / 626h | 26 / 99 | `███░░░░░░░░░` 25% | 🔄 In Progress |
 | **Sprint 3 (Wk 7)** | Hardening: bugs, performance, security, a11y, load | 0 / 33 | 0h / 208h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | **Sprint 4 (Wk 8)** | Release, QA sign-off, pilot onboarding, handover | 0 / 20 | 0h / 79h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | **Stretch Backlog** | Should-have items, outside MVP capacity | 0 / 28 | 0h / 196h | 0 / 34 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
@@ -37,10 +37,10 @@
 | EP-02 Planning, Design & Architecture | — | 0 / 19 | 0h / 142h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | EP-03 DevOps, CI/CD & Environments | — | 0 / 15 | 0h / 79h | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
 | EP-04 Accounts, Organizations & Roles (PRD Epic 1) | 4 / 5 | 31 / 36 | 159h / 213h | `██████████░░` 86% | 🔄 In Progress |
-| EP-05 Compliance Items (PRD Epic 2) | 3 / 7 | 25 / 43 | 149h / 253h | `███████░░░░░` 58% | 🔄 In Progress |
+| EP-05 Compliance Items (PRD Epic 2) | 4 / 7 | 26 / 43 | 155h / 253h | `███████░░░░░` 60% | 🔄 In Progress |
 | EP-06 Documents (PRD Epic 3) | 0 / 3 | 1 / 18 | 8h / 92h | `█░░░░░░░░░░░` 6% | 🔄 In Progress |
 | EP-07 Dashboard, Search & Calendar (PRD Epic 4) | 0 / 4 | 6 / 23 | 35h / 127h | `███░░░░░░░░░` 26% | 🔄 In Progress |
-| EP-08 Reminders & Escalation (PRD Epic 5) | 0 / 6 | 0 / 32 | 0h / 183h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
+| EP-08 Reminders & Escalation (PRD Epic 5) | 2 / 6 | 14 / 32 | 89h / 183h | `█████░░░░░░░` 44% | 🔄 In Progress |
 | EP-09 Audit, Settings & Plans (PRD Epic 6) | 0 / 4 | 0 / 21 | 0h / 111h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | EP-10 QA & Test Automation | — | 1 / 21 | 20h / 173h | `█░░░░░░░░░░░` 5% | 🔄 In Progress |
 | EP-11 Hardening, Security & Documentation (Week 7) | — | 0 / 16 | 0h / 127h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
@@ -61,7 +61,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-06: Create a compliance item** (RT-180) | Nanda | Sprint 1 (Wk 3-4) | 8 | 8 / 8 | `██████████` 100% | ✅ Done | 2026-12-23 | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19) |
 | **US-07: Edit or archive an item** (RT-189) | Nanda | Sprint 1 (Wk 3-4) | 3 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 | [#20](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/20) |
 | **US-08: Define renewal cycles** (RT-195) | Nanda | Sprint 1 (Wk 3-4) | 5 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21) |
-| **US-09: Mark an item as renewed** (RT-202) | Nanda | Sprint 2 (Wk 5-6) | 8 | 6 / 7 | `█████████░` 86% | 🔄 In Progress |  | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) |
+| **US-09: Mark an item as renewed** (RT-202) | Nanda | Sprint 2 (Wk 5-6) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) |
 | **US-10: Create items from an industry template** (RT-210) | Nanda | Sprint 2 (Wk 5-6) | 5 | 0 / 7 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-11: Import items from CSV** (RT-218) | Nanda | Sprint 2 (Wk 5-6) | 8 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-12: Tags and custom categories (stretch)** (RT-225) | Nanda | Stretch Backlog | 5 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -72,8 +72,8 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-17: Search and filter item list** (RT-259) | Afisha | Sprint 1 (Wk 3-4) | 8 | 0 / 7 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-18: Month calendar view** (RT-267) | Afisha | Sprint 2 (Wk 5-6) | 5 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-19: Export filtered list to CSV** (RT-273) | Nanda | Sprint 2 (Wk 5-6) | 3 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
-| **US-20: Configure reminder schedule** (RT-278) | Afisha | Sprint 2 (Wk 5-6) | 5 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
-| **US-21: Email reminders at each offset** (RT-284) | Afisha | Sprint 2 (Wk 5-6) | 13 | 0 / 9 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
+| **US-20: Configure reminder schedule** (RT-278) | Afisha | Sprint 2 (Wk 5-6) | 5 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 |  |
+| **US-21: Email reminders at each offset** (RT-284) | Afisha | Sprint 2 (Wk 5-6) | 13 | 9 / 9 | `██████████` 100% | ✅ Done | 2026-12-23 |  |
 | **US-22: In-app notifications** (RT-294) | Afisha | Sprint 2 (Wk 5-6) | 5 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-23: Escalation for overdue/ignored items** (RT-300) | Afisha | Sprint 2 (Wk 5-6) | 8 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-24: Weekly summary email (stretch)** (RT-307) | Afisha | Stretch Backlog | 5 | 0 / 3 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -90,11 +90,11 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | Person | Items done | In progress / review | Blocked | Hours done | Progress | Next up |
 |---|---|---|---|---|---|---|
 | **Venu Thota** | 0 / 78 | 1 | 0 | 0h / 332h | `░░░░░░░░░░` 0% | RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR |
-| **Afisha** | 3 / 44 | 1 | 0 | 16h / 232h | `█░░░░░░░░░` 7% | RT-204 Cancel pending reminders of the old cycle and schedule for new cycle |
+| **Afisha** | 13 / 44 | 0 | 0 | 81h / 232h | `███░░░░░░░` 30% | RT-96 Environment setup and onboarding checklist - Afisha |
 | **Nanda** | 15 / 56 | 0 | 0 | 87h / 247h | `███░░░░░░░` 27% | RT-95 Environment setup and onboarding checklist - Nanda |
-| **Narayana** | 11 / 40 | 1 | 0 | 81h / 275h | `███░░░░░░░` 28% | RT-241 Document list and preview/download actions on item detail |
+| **Narayana** | 12 / 40 | 1 | 0 | 89h / 275h | `███░░░░░░░` 30% | RT-241 Document list and preview/download actions on item detail |
 | **Surya** | 23 / 53 | 0 | 0 | 121h / 275h | `████░░░░░░` 43% | RT-94 Environment setup and onboarding checklist - Surya |
-| **Vishnu** | 12 / 62 | 0 | 0 | 66h / 335h | `██░░░░░░░░` 19% | RT-98 Environment setup and onboarding checklist - Vishnu |
+| **Vishnu** | 16 / 62 | 0 | 0 | 88h / 335h | `███░░░░░░░` 26% | RT-98 Environment setup and onboarding checklist - Vishnu |
 
 _Counts cover MVP sprints only (stretch backlog excluded). “Next up” = first item in the person's sequence whose dependencies are done._
 
@@ -108,43 +108,42 @@ _None._
 
 _None._
 
-**🔄 In progress (3)**
+**🔄 In progress (2)**
 
 | Item | Owner | Sprint | Detail |
 |---|---|---|---|
 | RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR | Venu Thota | Sprint 0 (Wk 1-2) | since 2026-12-08 |
-| RT-204 Cancel pending reminders of the old cycle and schedule for new cycle | Afisha | Sprint 2 (Wk 5-6) | since 2026-12-23 |
 | RT-241 Document list and preview/download actions on item detail | Narayana | Sprint 2 (Wk 5-6) | since 2026-12-21 |
 
 ## 7. Recent activity
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-293 API tests (positive, negative, authorization): reminder engine | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-292 Unit tests: reminder engine | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-291 Time-zone/DST reminder timing tests | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-290 Reminder duplication tests (restart, retry, concurrent workers) | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-289 Opt-out of non-critical emails (escalations for expired items cannot be… | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-288 Reminder email template (HTML + text) with deep link | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-287 Email sender with retries (3x backoff) and delivery result logging… | In Progress → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-286 ReminderLog with unique (item, cycle, offset, channel) for idempotency | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-285 Celery/APScheduler job every 15 minutes generating due reminders | In Progress → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-283 Playwright e2e test automation (dev writes, QA reviews): reminder rules | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-282 API tests (positive, negative, authorization): reminder rules | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-281 Unit tests: reminder rules | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-280 Reminder settings page and per-item override UI | In Progress → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-279 ReminderRule model; GET/PATCH /settings/reminders; per-item override | In Progress → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-204 Cancel pending reminders of the old cycle and schedule for new cycle | In Progress → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-287 Email sender with retries (3x backoff) and delivery result logging… | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-285 Celery/APScheduler job every 15 minutes generating due reminders | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-280 Reminder settings page and per-item override UI | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-279 ReminderRule model; GET/PATCH /settings/reminders; per-item override | To Do → **In Progress** | Venu Thota |   |
 | 2026-12-23 | RT-209 Playwright e2e test automation (dev writes, QA reviews): renewal workflow | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-208 API tests (positive, negative, authorization): renewal workflow | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-207 Unit tests: renewal workflow | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-206 Write audit entry on renewal | In Progress → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-203 POST /items/{id}/renew: create new ItemCycle, keep history, reset status | In Progress → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-204 Cancel pending reminders of the old cycle and schedule for new cycle | To Do → **In Progress** | Venu Thota |   |
-| 2026-12-23 | RT-206 Write audit entry on renewal | To Do → **In Progress** | Venu Thota |   |
-| 2026-12-23 | RT-203 POST /items/{id}/renew: create new ItemCycle, keep history, reset status | To Do → **In Progress** | Venu Thota |   |
-| 2026-12-23 | RT-201 API tests (positive, negative, authorization): cycle calculation | Done → **Done** | SamppurnaTH | [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21)  |
-| 2026-12-23 | RT-200 Unit tests: cycle calculation | Done → **Done** | SamppurnaTH | [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21)  |
-| 2026-12-23 | RT-199 Date edge-case test matrix (Jan 31, Feb 29, DST) for cycle calculation | Done → **Done** | SamppurnaTH | [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21)  |
-| 2026-12-23 | RT-198 Cycle selector with next-expiry preview | Done → **Done** | SamppurnaTH | [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21)  |
-| 2026-12-23 | RT-197 Persist cycle type on item and expose in API | Done → **Done** | SamppurnaTH | [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21)  |
-| 2026-12-23 | RT-196 Renewal-cycle date calculator (month-end, leap year, custom days) | Done → **Done** | SamppurnaTH | [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21)  |
-| 2026-12-23 | RT-201 API tests (positive, negative, authorization): cycle calculation | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-200 Unit tests: cycle calculation | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-199 Date edge-case test matrix (Jan 31, Feb 29, DST) for cycle calculation | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-198 Cycle selector with next-expiry preview | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-197 Persist cycle type on item and expose in API | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-196 Renewal-cycle date calculator (month-end, leap year, custom days) | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-194 Playwright e2e test automation (dev writes, QA reviews): edit/archive | Done → **Done** | SamppurnaTH | [#20](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/20)  |
-| 2026-12-23 | RT-193 API tests (positive, negative, authorization): edit/archive | Done → **Done** | SamppurnaTH | [#20](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/20)  |
-| 2026-12-23 | RT-192 Unit tests: edit/archive | Done → **Done** | SamppurnaTH | [#20](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/20)  |
-| 2026-12-23 | RT-191 Edit flow and archive confirmation dialog; archived toggle | Done → **Done** | SamppurnaTH | [#20](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/20)  |
-| 2026-12-23 | RT-190 PATCH /items/{id}, POST /items/{id}/archive with audit hooks | Done → **Done** | SamppurnaTH | [#20](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/20)  |
 
 ## 8. Weekly plan vs. actual
 
@@ -154,7 +153,7 @@ _None._
 | Week 2 | 37 | 0 | 191h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 3 | 45 | 27 | 273h | 161h | `███████░░░░░` 60% |
 | Week 4 | 46 | 23 | 208h | 113h | `██████░░░░░░` 50% |
-| Week 5 | 65 | 14 | 387h | 97h | `███░░░░░░░░░` 22% |
+| Week 5 | 65 | 29 | 387h | 192h | `█████░░░░░░░` 45% |
 | Week 6 | 53 | 0 | 239h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 7 | 33 | 0 | 208h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 8 | 20 | 0 | 79h | 0h | `░░░░░░░░░░░░` 0% |
@@ -375,7 +374,7 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 </details>
 
 <details open>
-<summary><b>Sprint 2 (Wk 5-6)</b> — 14 / 118 done · 97h / 626h</summary>
+<summary><b>Sprint 2 (Wk 5-6)</b> — 29 / 118 done · 192h / 626h</summary>
 
 #### EP-00 Project Administration & Intern Program
 
@@ -399,8 +398,8 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 
 #### EP-05 Compliance Items (PRD Epic 2)
 
-- 🔄 **US-09: Mark an item as renewed** (RT-202) — Nanda · 8 SP
-  - [ ] `RT-204` Cancel pending reminders of the old cycle and schedule for new cycle — Afisha · 6h · W5 · 🔄 In Progress
+- ✅ **US-09: Mark an item as renewed** (RT-202) — Nanda · 8 SP
+  - [x] `RT-204` Cancel pending reminders of the old cycle and schedule for new cycle — Afisha · 6h · W5 · ✅ Done 2026-12-23
   - [x] `RT-205` Mark-as-renewed dialog (fewer than 3 clicks from dashboard) and renewal history view — Narayana · 10h · W5 · ✅ Done 2026-12-21 · [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10)
   - [x] `RT-203` POST /items/{id}/renew: create new ItemCycle, keep history, reset status — Nanda · 10h · W5 · ✅ Done 2026-12-23
   - [x] `RT-206` Write audit entry on renewal — Nanda · 2h · W5 · ✅ Done 2026-12-23
@@ -471,22 +470,22 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 
 #### EP-08 Reminders & Escalation (PRD Epic 5)
 
-- ⬜ **US-20: Configure reminder schedule** (RT-278) — Afisha · 5 SP
-  - [ ] `RT-279` ReminderRule model; GET/PATCH /settings/reminders; per-item override — Afisha · 8h · W5
-  - [ ] `RT-281` Unit tests: reminder rules — Afisha · 4h · W5
-  - [ ] `RT-283` Playwright e2e test automation (dev writes, QA reviews): reminder rules — Afisha · 4h · W5
-  - [ ] `RT-280` Reminder settings page and per-item override UI — Narayana · 8h · W5
-  - [ ] `RT-282` API tests (positive, negative, authorization): reminder rules — Vishnu · 4h · W5
-- ⬜ **US-21: Email reminders at each offset** (RT-284) — Afisha · 13 SP
-  - [ ] `RT-285` Celery/APScheduler job every 15 minutes generating due reminders — Afisha · 10h · W5
-  - [ ] `RT-286` ReminderLog with unique (item, cycle, offset, channel) for idempotency — Afisha · 6h · W5
-  - [ ] `RT-287` Email sender with retries (3x backoff) and delivery result logging (sent/failed/bounced) — Afisha · 10h · W5
-  - [ ] `RT-288` Reminder email template (HTML + text) with deep link — Afisha · 5h · W5
-  - [ ] `RT-289` Opt-out of non-critical emails (escalations for expired items cannot be disabled) — Afisha · 4h · W5
-  - [ ] `RT-292` Unit tests: reminder engine — Afisha · 8h · W5
-  - [ ] `RT-290` Reminder duplication tests (restart, retry, concurrent workers) — Vishnu · 8h · W5
-  - [ ] `RT-291` Time-zone/DST reminder timing tests — Vishnu · 6h · W5
-  - [ ] `RT-293` API tests (positive, negative, authorization): reminder engine — Vishnu · 4h · W5
+- ✅ **US-20: Configure reminder schedule** (RT-278) — Afisha · 5 SP
+  - [x] `RT-279` ReminderRule model; GET/PATCH /settings/reminders; per-item override — Afisha · 8h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-281` Unit tests: reminder rules — Afisha · 4h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-283` Playwright e2e test automation (dev writes, QA reviews): reminder rules — Afisha · 4h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-280` Reminder settings page and per-item override UI — Narayana · 8h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-282` API tests (positive, negative, authorization): reminder rules — Vishnu · 4h · W5 · ✅ Done 2026-12-23
+- ✅ **US-21: Email reminders at each offset** (RT-284) — Afisha · 13 SP
+  - [x] `RT-285` Celery/APScheduler job every 15 minutes generating due reminders — Afisha · 10h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-286` ReminderLog with unique (item, cycle, offset, channel) for idempotency — Afisha · 6h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-287` Email sender with retries (3x backoff) and delivery result logging (sent/failed/bounced) — Afisha · 10h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-288` Reminder email template (HTML + text) with deep link — Afisha · 5h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-289` Opt-out of non-critical emails (escalations for expired items cannot be disabled) — Afisha · 4h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-292` Unit tests: reminder engine — Afisha · 8h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-290` Reminder duplication tests (restart, retry, concurrent workers) — Vishnu · 8h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-291` Time-zone/DST reminder timing tests — Vishnu · 6h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-293` API tests (positive, negative, authorization): reminder engine — Vishnu · 4h · W5 · ✅ Done 2026-12-23
 - ⬜ **US-22: In-app notifications** (RT-294) — Afisha · 5 SP
   - [ ] `RT-295` Notification model; GET /notifications, PATCH /notifications/{id}/read — Afisha · 6h · W6
   - [ ] `RT-296` Notifications panel with unread badge and links — Afisha · 8h · W6

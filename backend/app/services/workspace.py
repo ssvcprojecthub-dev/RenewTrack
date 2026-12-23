@@ -1,5 +1,5 @@
 """Workspace services: locations, org/members/invites, templates, calendar,
-notifications, settings, audit log."""
+notifications, audit log."""
 
 from __future__ import annotations
 
@@ -43,7 +43,6 @@ from app.models import (
     Notification,
     Organization,
     RefreshToken,
-    ReminderRule,
     TemplateItem,
     User,
 )
@@ -56,7 +55,6 @@ from app.repositories.workspace import (
     MembershipLocationRepository,
     MembershipRepository,
     NotificationRepository,
-    ReminderRuleRepository,
 )
 from app.schemas.workspace import (
     AuditLogOut,
@@ -71,12 +69,11 @@ from app.schemas.workspace import (
     MemberOut,
     MemberUpdate,
     MeOut,
+    MeUpdate,
     NotificationListOut,
     NotificationOut,
     OrganizationOut,
     OrganizationUpdate,
-    ReminderRuleOut,
-    ReminderRuleUpdate,
     TemplateApplyRequest,
     TemplateApplyResponse,
     TemplateItemOut,
@@ -254,7 +251,16 @@ class OrgService:
             role=self.ctx.actor.role.value,
             location_ids=sorted(self.ctx.actor.location_ids),
             permissions=sorted(p.value for p in MATRIX[self.ctx.actor.role]),
+            email_opt_out_noncritical=user.email_opt_out_noncritical,
         )
+
+    def update_me(self, data: MeUpdate) -> MeOut:
+        user = self.ctx.session.get(User, self.ctx.actor.user_id)
+        if user is None:
+            raise NotFound("Account")
+        user.email_opt_out_noncritical = data.email_opt_out_noncritical
+        self.ctx.session.flush()
+        return self.me()
 
     def get_org(self) -> OrganizationOut:
         org = self.ctx.session.get(Organization, self.ctx.organization_id)
@@ -864,69 +870,6 @@ class NotificationService:
             ),
         )
         return int(res.rowcount or 0)
-
-
-# ---------- Reminder settings (US-20) ----------
-
-
-class SettingsService:
-    def __init__(self, ctx: RequestContext) -> None:
-        self.ctx = ctx
-        self.repo = ReminderRuleRepository(ctx.session, ctx.organization_id)
-
-    def get_reminder_defaults(self) -> ReminderRuleOut:
-        rule = self.ctx.session.scalars(
-            self.repo.query().where(ReminderRule.item_id.is_(None))
-        ).one_or_none()
-        if rule is None:
-            return ReminderRuleOut(
-                offsets_days=[90, 60, 30, 14, 7, 1],
-                overdue_repeat_days=3,
-                escalate_owner_after_days=7,
-            )
-        return ReminderRuleOut(
-            offsets_days=list(rule.offsets_days),
-            overdue_repeat_days=rule.overdue_repeat_days,
-            escalate_owner_after_days=rule.escalate_owner_after_days,
-        )
-
-    def update_reminder_defaults(self, data: ReminderRuleUpdate) -> ReminderRuleOut:
-        rule = self.ctx.session.scalars(
-            self.repo.query().where(ReminderRule.item_id.is_(None))
-        ).one_or_none()
-        if rule is None:
-            rule = self.repo.add(
-                item_id=None,
-                offsets_days=sorted(set(data.offsets_days or [90, 60, 30, 14, 7, 1]), reverse=True),
-                overdue_repeat_days=data.overdue_repeat_days or 3,
-                escalate_owner_after_days=data.escalate_owner_after_days or 7,
-            )
-        else:
-            if data.offsets_days is not None:
-                rule.offsets_days = sorted({d for d in data.offsets_days if d > 0}, reverse=True)
-            if data.overdue_repeat_days is not None:
-                rule.overdue_repeat_days = data.overdue_repeat_days
-            if data.escalate_owner_after_days is not None:
-                rule.escalate_owner_after_days = data.escalate_owner_after_days
-        audit.record(
-            self.ctx.session,
-            organization_id=self.ctx.organization_id,
-            actor_user_id=self.ctx.actor.user_id,
-            action="settings.reminders_updated",
-            entity_type="reminder_rule",
-            entity_id=rule.id,
-            changes={
-                "offsets_days": rule.offsets_days,
-                "overdue_repeat_days": rule.overdue_repeat_days,
-                "escalate_owner_after_days": rule.escalate_owner_after_days,
-            },
-            ip=self.ctx.ip,
-        )
-        return ReminderRuleOut(
-            offsets_days=list(rule.offsets_days),
-            overdue_repeat_days=rule.overdue_repeat_days,
-            escalate_owner_after_days=rule.escalate_owner_after_days,
-        )
 
 
 # ---------- Audit Log (US-26) ----------

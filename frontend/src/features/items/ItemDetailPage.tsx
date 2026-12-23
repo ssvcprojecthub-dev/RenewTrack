@@ -21,6 +21,7 @@ import { can, canOnItem } from "@/features/auth/permissions";
 import { useMe } from "@/features/auth/useMe";
 import { CYCLE_LABEL } from "@/lib/recurrence";
 import { DocumentsPanel } from "@/features/documents/DocumentsPanel";
+import { ItemReminders } from "@/features/reminders/ItemReminders";
 import { describeDaysLeft, formatDate } from "@/lib/dates";
 
 import { ArchiveDialog } from "./ArchiveDialog";
@@ -225,6 +226,11 @@ export function ItemDetailPage() {
                   canUpload={canOnItem(role, userId, "documents.write", data)}
                 />
               ),
+            },
+            {
+              id: "reminders",
+              label: "Reminders",
+              content: <ItemReminders itemId={data.id} canEdit={canEdit} />,
             },
             // The audit log is for owners and admins only (security architecture, section 3).
             ...(can(role, "audit.read")
