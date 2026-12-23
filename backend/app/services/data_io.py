@@ -229,6 +229,16 @@ class DataIOService:
                 is_current=True,
             )
             item.current_cycle_id = cycle.id
+            audit.record(
+                self.ctx.session,
+                organization_id=self.ctx.organization_id,
+                actor_user_id=self.ctx.actor.user_id,
+                action="item.created",
+                entity_type="compliance_item",
+                entity_id=item.id,
+                changes={"title": title, "expiry_date": expiry_date.isoformat()},
+                ip=self.ctx.ip,
+            )
             imported += 1
 
         job = self.jobs.add(

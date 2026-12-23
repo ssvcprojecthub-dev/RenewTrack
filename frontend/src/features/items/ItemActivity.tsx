@@ -2,40 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 
 import { apiRequest, type AuditEntry, type Category, type Member } from "@/api/workspace";
 import { QueryError } from "@/components/QueryError";
-import { formatDate } from "@/lib/dates";
-import { CYCLE_LABEL } from "@/lib/recurrence";
+import { describeAction, describeChanges } from "@/features/audit/describe";
 
 import { useDataset } from "./api";
 
 const PAGE_SIZE = 50;
-const ACTION: Record<string, string> = {
-  "item.created": "added this item",
-  "item.updated": "edited this item",
-  "item.renewed": "renewed this item",
-  "item.acknowledged": "is working on the overdue renewal",
-  "item.archived": "archived this item",
-  "item.unarchived": "unarchived this item",
-  "item.reminders_updated": "changed when reminders are sent",
-  "document.uploaded": "uploaded a document",
-  "document.deleted": "deleted a document",
-};
-const FIELD: Record<string, string> = {
-  title: "Title",
-  category_id: "Category",
-  responsible_user_id: "Responsible person",
-  cycle_type: "Renewal cycle",
-  cycle_custom_days: "Days between renewals",
-  issuing_authority: "Issuing authority",
-  reference_number: "Reference number",
-  cost: "Cost",
-  tags: "Tags",
-  expiry_date: "Expiry date",
-  issue_date: "Issue date",
-  offsets_days: "Days before expiry",
-  overdue_repeat_days: "Repeat overdue every (days)",
-  escalate_owner_after_days: "Escalate to owner after (days)",
-};
-
 /** Who did what to this item and its documents, newest first. For people who may read the audit log. */
 export function ItemActivity({ itemId }: { itemId: string }) {
   const sampleData = useDataset() !== null;
@@ -54,7 +25,6 @@ export function ItemActivity({ itemId }: { itemId: string }) {
       return {
         entries: log.data,
         total: log.meta.total,
-        people,
         names: new Map([...people, ...categories.map((c) => [c.id, c.name] as const)]),
       };
     },
@@ -73,7 +43,7 @@ export function ItemActivity({ itemId }: { itemId: string }) {
   if (activity.isError) {
     return <QueryError error={activity.error} onRetry={() => void activity.refetch()} />;
   }
-  const { entries, total, people, names } = activity.data;
+  const { entries, total, names } = activity.data;
   return (
     <>
       <ol
@@ -83,12 +53,9 @@ export function ItemActivity({ itemId }: { itemId: string }) {
         {entries.map((e) => (
           <li key={e.id} className="p-4">
             <p>
-              <span className="font-medium">
-                {(e.actor_user_id && people.get(e.actor_user_id)) || "Someone"}
-              </span>{" "}
-              {ACTION[e.action] ?? e.action}
+              <span className="font-medium">{e.actor_name ?? "Someone"}</span> {describeAction(e)}
             </p>
-            {describe(e, names).map((line) => (
+            {describeChanges(e, names).map((line) => (
               <p key={line} className="break-words text-sm text-slate-700">
                 {line}
               </p>
@@ -106,26 +73,4 @@ export function ItemActivity({ itemId }: { itemId: string }) {
       )}
     </>
   );
-}
-
-function describe(entry: AuditEntry, names: Map<string, string>): string[] {
-  const changes = entry.changes ?? {};
-  if (entry.entity_type === "document") return changes.name ? [String(changes.name)] : [];
-  return Object.entries(changes).flatMap(([field, value]) => {
-    if (field === "notes") return ["Notes changed"]; // too long to compare here
-    if (!FIELD[field] || typeof value !== "object" || value === null) return [];
-    const { from, to } = value as { from?: unknown; to?: unknown };
-    return [`${FIELD[field]}: ${show(field, from, names)} → ${show(field, to, names)}`];
-  });
-}
-
-function show(field: string, value: unknown, names: Map<string, string>): string {
-  if (value === null || value === undefined) return "—";
-  if (Array.isArray(value)) return value.join(", ") || "—";
-  const text = String(value);
-  if (field.endsWith("_date")) return formatDate(text);
-  if (field === "cycle_type") return (CYCLE_LABEL as Record<string, string>)[text] ?? text;
-  if (field === "title") return `“${text}”`;
-  if (field.endsWith("_id")) return names.get(text) ?? "unknown";
-  return text;
 }

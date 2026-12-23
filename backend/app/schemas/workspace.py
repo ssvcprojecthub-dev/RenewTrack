@@ -10,6 +10,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field, model_validator
 
+from app.domain.audit import AuditArea
 from app.domain.recurrence import CycleType
 from app.domain.status import ItemStatus
 from app.schemas.common import PageMeta, PageQuery, Schema
@@ -327,17 +328,31 @@ class ReminderRuleUpdate(Schema):
 
 
 class AuditLogQuery(PageQuery):
-    action: str | None = Field(default=None, max_length=50)
-    entity_type: str | None = Field(default=None, max_length=50)
+    area: AuditArea | None = None
+    action: str | None = Field(default=None, max_length=50, description="For example item.renewed")
+    actor_user_id: UUID | None = Field(default=None, description="Who did it")
     item_id: UUID | None = Field(default=None, description="One item and its documents")
+    # Whole days in the organization's time zone. The limits leave room for the day after.
+    date_from: date | None = Field(default=None, ge=date(2000, 1, 1), le=date(2200, 1, 1))
+    date_to: date | None = Field(default=None, ge=date(2000, 1, 1), le=date(2200, 1, 1))
+
+    @model_validator(mode="after")
+    def _in_order(self) -> AuditLogQuery:
+        if self.date_from and self.date_to and self.date_from > self.date_to:
+            raise ValueError("date_from must not be after date_to")
+        return self
 
 
 class AuditLogOut(BaseModel):
     id: int
     actor_user_id: UUID | None = None
+    actor_name: str | None = None
     action: str
     entity_type: str
     entity_id: UUID | None = None
+    entity_name: str | None = Field(default=None, description="The person or location")
+    item_id: UUID | None = Field(default=None, description="The item, also of a document")
+    item_title: str | None = None
     changes: dict[str, object] | None = None
     ip: str | None = None
     created_at: datetime

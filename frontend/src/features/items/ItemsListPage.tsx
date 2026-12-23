@@ -3,6 +3,7 @@ import { useId, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { apiDownload } from "@/api/workspace";
+import { FilterSelect } from "@/components/FilterSelect";
 import { CloseIcon, PlusIcon, SearchIcon } from "@/components/icons";
 import { Pagination } from "@/components/Pagination";
 import { QueryError } from "@/components/QueryError";
@@ -133,35 +134,35 @@ export function ItemsListPage() {
             />
           </form>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-            <Select
+            <FilterSelect
               label="Status"
               value={filters.status}
               any="Any status"
               options={STATUSES.map((s) => ({ id: s, name: STATUS_META[s].label }))}
               onChange={(v) => change({ status: STATUSES.find((s) => s === v) })}
             />
-            <Select
+            <FilterSelect
               label="Location"
               value={filters.location_id}
               any="All locations"
               options={options?.locations}
               onChange={(v) => change({ location_id: v })}
             />
-            <Select
+            <FilterSelect
               label="Category"
               value={filters.category_id}
               any="All categories"
               options={options?.categories}
               onChange={(v) => change({ category_id: v })}
             />
-            <Select
+            <FilterSelect
               label="Responsible person"
               value={filters.responsible_user_id}
               any="Anyone"
               options={options?.people}
               onChange={(v) => change({ responsible_user_id: v })}
             />
-            <Select
+            <FilterSelect
               label="Sort by"
               value={sort ?? SORTS[0]!.value}
               options={SORTS.map((s) => ({ id: s.value, name: s.label }))}
@@ -272,39 +273,6 @@ export function ItemsListPage() {
         )}
       </div>
     </section>
-  );
-}
-
-function Select({
-  label,
-  value,
-  any,
-  options = [],
-  onChange,
-}: {
-  label: string;
-  value: string | null | undefined;
-  /** The choice that means no filter. */
-  any?: string;
-  options?: readonly Option[];
-  onChange: (value: string | undefined) => void;
-}) {
-  return (
-    <label className="block min-w-0 text-xs font-medium text-slate-600">
-      {label}
-      <select
-        value={options.find((o) => o.id === value)?.id ?? ""}
-        onChange={(e) => onChange(e.target.value || undefined)}
-        className="mt-1 block w-full truncate rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm font-normal text-slate-900 focus:border-brand-600"
-      >
-        {any && <option value="">{any}</option>}
-        {options.map((o) => (
-          <option key={o.id} value={o.id}>
-            {o.name}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }
 

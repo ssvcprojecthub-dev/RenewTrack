@@ -28,7 +28,7 @@ Mapped to PRD §14 and the delivery metrics in §4.1.
 
 Tests, in `qa/e2e/`: 1 `test_registration.py`; 2 `test_login_and_reset.py`, `test_sessions.py`;
 3 `test_items.py`, `test_templates.py`; 4 `test_documents.py`; 5 `test_renewal.py`;
-6 `test_item_search.py`; 7 `test_invitations.py`.
+6 `test_dashboard.py`, `test_item_search.py`; 7 `test_invitations.py`.
 
 ## 3. Specialised suites
 

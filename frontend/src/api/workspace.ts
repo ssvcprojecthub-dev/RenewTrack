@@ -105,9 +105,15 @@ export type ItemReminderRule = ReminderRule & { custom: boolean };
 export type AuditEntry = {
   id: number;
   actor_user_id: string | null;
+  actor_name: string | null;
   action: string;
   entity_type: string;
   entity_id: string | null;
+  /** The person or location, as it is called now. */
+  entity_name: string | null;
+  /** The item, also of a document. */
+  item_id: string | null;
+  item_title: string | null;
   changes: Record<string, unknown> | null;
   ip: string | null;
   created_at: string;

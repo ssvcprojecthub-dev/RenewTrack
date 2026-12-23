@@ -9,22 +9,22 @@
 
 | Measure | Done / Total | Progress |
 |---|---|---|
-| MVP work items (tasks + sub-tasks) | 120 / 333 | `███████░░░░░░░░░░░░░` 36% |
-| MVP effort (hours) | 687h / 1696h | `████████░░░░░░░░░░░░` 41% |
-| MVP features (user stories) | 16 / 25 | `█████████████░░░░░░░` 64% |
-| MVP story points | 94 / 144 | `█████████████░░░░░░░` 65% |
-| All items incl. stretch | 120 / 361 | `███████░░░░░░░░░░░░░` 33% |
+| MVP work items (tasks + sub-tasks) | 162 / 333 | `██████████░░░░░░░░░░` 49% |
+| MVP effort (hours) | 957h / 1696h | `███████████░░░░░░░░░` 56% |
+| MVP features (user stories) | 18 / 25 | `██████████████░░░░░░` 72% |
+| MVP story points | 110 / 144 | `███████████████░░░░░` 76% |
+| All items incl. stretch | 162 / 361 | `█████████░░░░░░░░░░░` 45% |
 
-**Work items by status:** ✅ Done: **120**  ·  👀 In Review: **0**  ·  🔄 In Progress: **4**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **237**
+**Work items by status:** ✅ Done: **162**  ·  👀 In Review: **0**  ·  🔄 In Progress: **15**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **184**
 
 ## 2. Sprint progress
 
 | Sprint | Focus | Items done | Hours done | Story points | Progress | Status |
 |---|---|---|---|---|---|---|
-| **Sprint 0 (Wk 1-2)** | Discovery, planning, design, scaffolding | 0 / 71 | 0h / 302h | 0 / 0 | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
-| **Sprint 1 (Wk 3-4)** | Foundation: auth, orgs, roles, locations, items CRUD, first deploy | 57 / 91 | 317h / 481h | 40 / 45 | `████████░░░░` 63% | 🔄 In Progress |
-| **Sprint 2 (Wk 5-6)** | Core features — feature freeze at end of week 6 | 63 / 118 | 370h / 626h | 54 / 99 | `██████░░░░░░` 53% | 🔄 In Progress |
-| **Sprint 3 (Wk 7)** | Hardening: bugs, performance, security, a11y, load | 0 / 33 | 0h / 208h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
+| **Sprint 0 (Wk 1-2)** | Discovery, planning, design, scaffolding | 18 / 71 | 109h / 302h | 0 / 0 | `███░░░░░░░░░` 25% | 🔄 In Progress |
+| **Sprint 1 (Wk 3-4)** | Foundation: auth, orgs, roles, locations, items CRUD, first deploy | 66 / 91 | 386h / 481h | 40 / 45 | `█████████░░░` 73% | 🔄 In Progress |
+| **Sprint 2 (Wk 5-6)** | Core features — feature freeze at end of week 6 | 77 / 118 | 450h / 626h | 70 / 99 | `████████░░░░` 65% | 🔄 In Progress |
+| **Sprint 3 (Wk 7)** | Hardening: bugs, performance, security, a11y, load | 1 / 33 | 12h / 208h | 0 / 0 | `░░░░░░░░░░░░` 3% | 🔄 In Progress |
 | **Sprint 4 (Wk 8)** | Release, QA sign-off, pilot onboarding, handover | 0 / 20 | 0h / 79h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | **Stretch Backlog** | Should-have items, outside MVP capacity | 0 / 28 | 0h / 196h | 0 / 34 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 
@@ -32,18 +32,18 @@
 
 | Epic | Features | Items done | Hours done | Progress | Status |
 |---|---|---|---|---|---|
-| EP-00 Project Administration & Intern Program | — | 0 / 65 | 0h / 136h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
+| EP-00 Project Administration & Intern Program | — | 4 / 65 | 13h / 136h | `█░░░░░░░░░░░` 6% | 🔄 In Progress |
 | EP-01 Discovery & Customer Validation | — | 0 / 25 | 0h / 80h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
-| EP-02 Planning, Design & Architecture | — | 0 / 19 | 0h / 142h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
-| EP-03 DevOps, CI/CD & Environments | — | 0 / 15 | 0h / 79h | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
-| EP-04 Accounts, Organizations & Roles (PRD Epic 1) | 4 / 5 | 31 / 36 | 159h / 213h | `██████████░░` 86% | 🔄 In Progress |
+| EP-02 Planning, Design & Architecture | — | 12 / 19 | 80h / 142h | `████████░░░░` 63% | 🔄 In Progress |
+| EP-03 DevOps, CI/CD & Environments | — | 3 / 15 | 19h / 79h | `██░░░░░░░░░░` 20% | 🔄 In Progress |
+| EP-04 Accounts, Organizations & Roles (PRD Epic 1) | 4 / 5 | 34 / 36 | 195h / 213h | `███████████░` 94% | 🔄 In Progress |
 | EP-05 Compliance Items (PRD Epic 2) | 4 / 7 | 32 / 43 | 189h / 253h | `█████████░░░` 74% | 🔄 In Progress |
 | EP-06 Documents (PRD Epic 3) | 3 / 3 | 18 / 18 | 92h / 92h | `████████████` 100% | ✅ Done |
-| EP-07 Dashboard, Search & Calendar (PRD Epic 4) | 1 / 4 | 13 / 23 | 78h / 127h | `███████░░░░░` 57% | 🔄 In Progress |
+| EP-07 Dashboard, Search & Calendar (PRD Epic 4) | 2 / 4 | 14 / 23 | 82h / 127h | `███████░░░░░` 61% | 🔄 In Progress |
 | EP-08 Reminders & Escalation (PRD Epic 5) | 4 / 6 | 25 / 32 | 149h / 183h | `█████████░░░` 78% | 🔄 In Progress |
-| EP-09 Audit, Settings & Plans (PRD Epic 6) | 0 / 4 | 0 / 21 | 0h / 111h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
-| EP-10 QA & Test Automation | — | 1 / 21 | 20h / 173h | `█░░░░░░░░░░░` 5% | 🔄 In Progress |
-| EP-11 Hardening, Security & Documentation (Week 7) | — | 0 / 16 | 0h / 127h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
+| EP-09 Audit, Settings & Plans (PRD Epic 6) | 1 / 4 | 9 / 21 | 53h / 111h | `█████░░░░░░░` 43% | 🔄 In Progress |
+| EP-10 QA & Test Automation | — | 10 / 21 | 73h / 173h | `██████░░░░░░` 48% | 🔄 In Progress |
+| EP-11 Hardening, Security & Documentation (Week 7) | — | 1 / 16 | 12h / 127h | `█░░░░░░░░░░░` 6% | 🔄 In Progress |
 | EP-12 Release, Pilot & Handover (Week 8) | — | 0 / 13 | 0h / 54h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | EP-13 Consultant Portal & Other Stretch Items (PRD Epic 7 + 6.2) | 0 / 2 | 0 / 14 | 0h / 122h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 
@@ -63,14 +63,14 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-08: Define renewal cycles** (RT-195) | Nanda | Sprint 1 (Wk 3-4) | 5 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21) |
 | **US-09: Mark an item as renewed** (RT-202) | Nanda | Sprint 2 (Wk 5-6) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23) [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24) |
 | **US-10: Create items from an industry template** (RT-210) | Nanda | Sprint 2 (Wk 5-6) | 5 | 6 / 7 | `█████████░` 86% | 🔄 In Progress |  | [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30) |
-| **US-11: Import items from CSV** (RT-218) | Nanda | Sprint 2 (Wk 5-6) | 8 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
+| **US-11: Import items from CSV** (RT-218) | Nanda | Sprint 2 (Wk 5-6) | 8 | 0 / 6 | `░░░░░░░░░░` 0% | 🔄 In Progress |  |  |
 | **US-12: Tags and custom categories (stretch)** (RT-225) | Nanda | Stretch Backlog | 5 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-13: Upload documents to an item** (RT-230) | Nanda | Sprint 2 (Wk 5-6) | 8 | 8 / 8 | `██████████` 100% | ✅ Done | 2026-12-23 | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28) |
 | **US-14: View and download documents** (RT-239) | Nanda | Sprint 2 (Wk 5-6) | 5 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28) |
 | **US-15: Delete a document** (RT-246) | Nanda | Sprint 2 (Wk 5-6) | 2 | 4 / 4 | `██████████` 100% | ✅ Done | 2026-12-23 | [#29](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/29) |
-| **US-16: Dashboard with status counts per location** (RT-251) | Afisha | Sprint 2 (Wk 5-6) | 8 | 6 / 7 | `█████████░` 86% | 🔄 In Progress |  | [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6) [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8) |
+| **US-16: Dashboard with status counts per location** (RT-251) | Afisha | Sprint 2 (Wk 5-6) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 | [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6) [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8) |
 | **US-17: Search and filter item list** (RT-259) | Afisha | Sprint 1 (Wk 3-4) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25) |
-| **US-18: Month calendar view** (RT-267) | Afisha | Sprint 2 (Wk 5-6) | 5 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
+| **US-18: Month calendar view** (RT-267) | Afisha | Sprint 2 (Wk 5-6) | 5 | 0 / 5 | `░░░░░░░░░░` 0% | 🔄 In Progress |  |  |
 | **US-19: Export filtered list to CSV** (RT-273) | Nanda | Sprint 2 (Wk 5-6) | 3 | 0 / 4 | `░░░░░░░░░░` 0% | 🔄 In Progress |  |  |
 | **US-20: Configure reminder schedule** (RT-278) | Afisha | Sprint 2 (Wk 5-6) | 5 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24) |
 | **US-21: Email reminders at each offset** (RT-284) | Afisha | Sprint 2 (Wk 5-6) | 13 | 9 / 9 | `██████████` 100% | ✅ Done | 2026-12-23 | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24) |
@@ -78,9 +78,9 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-23: Escalation for overdue/ignored items** (RT-300) | Afisha | Sprint 2 (Wk 5-6) | 8 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27) |
 | **US-24: Weekly summary email (stretch)** (RT-307) | Afisha | Stretch Backlog | 5 | 0 / 3 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-25: Snooze a reminder (stretch)** (RT-311) | Afisha | Stretch Backlog | 3 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
-| **US-26: Audit log** (RT-316) | Surya | Sprint 2 (Wk 5-6) | 8 | 0 / 7 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
-| **US-27: Organization settings** (RT-324) | Surya | Sprint 2 (Wk 5-6) | 3 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
-| **US-28: Enforce free-plan limits** (RT-330) | Surya | Sprint 2 (Wk 5-6) | 5 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
+| **US-26: Audit log** (RT-316) | Surya | Sprint 2 (Wk 5-6) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 |  |
+| **US-27: Organization settings** (RT-324) | Surya | Sprint 2 (Wk 5-6) | 3 | 0 / 5 | `░░░░░░░░░░` 0% | 🔄 In Progress |  |  |
+| **US-28: Enforce free-plan limits** (RT-330) | Surya | Sprint 2 (Wk 5-6) | 5 | 2 / 6 | `███░░░░░░░` 33% | 🔄 In Progress |  |  |
 | **US-29: Export all organization data (stretch)** (RT-337) | Surya | Stretch Backlog | 5 | 0 / 3 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-30: Consultant invited by multiple organizations (stretch)** (RT-391) | Surya | Stretch Backlog | 8 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-31: Cross-client risk dashboard (stretch)** (RT-397) | Afisha | Stretch Backlog | 8 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -89,12 +89,12 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 
 | Person | Items done | In progress / review | Blocked | Hours done | Progress | Next up |
 |---|---|---|---|---|---|---|
-| **Venu Thota** | 0 / 78 | 2 | 0 | 0h / 332h | `░░░░░░░░░░` 0% | RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR |
-| **Afisha** | 26 / 44 | 0 | 0 | 154h / 232h | `██████░░░░` 59% | RT-96 Environment setup and onboarding checklist - Afisha |
-| **Nanda** | 29 / 56 | 1 | 0 | 161h / 247h | `█████░░░░░` 52% | RT-274 GET /items/export streaming CSV honoring filters and permissions |
-| **Narayana** | 16 / 40 | 1 | 0 | 117h / 275h | `████░░░░░░` 40% | RT-275 Export button and import/export page |
-| **Surya** | 23 / 53 | 0 | 0 | 121h / 275h | `████░░░░░░` 43% | RT-94 Environment setup and onboarding checklist - Surya |
-| **Vishnu** | 26 / 62 | 0 | 0 | 134h / 335h | `████░░░░░░` 42% | RT-98 Environment setup and onboarding checklist - Vishnu |
+| **Venu Thota** | 9 / 78 | 3 | 0 | 62h / 332h | `█░░░░░░░░░` 12% | RT-130 Configure secrets via environment variables/secrets manager; add… |
+| **Afisha** | 29 / 44 | 1 | 0 | 169h / 232h | `███████░░░` 66% | RT-268 Calendar endpoint (items by month with location time zone) |
+| **Nanda** | 33 / 56 | 2 | 0 | 185h / 247h | `██████░░░░` 59% | RT-219 ImportJob model; POST /items/import with row-level validation and… |
+| **Narayana** | 18 / 40 | 5 | 0 | 139h / 275h | `████░░░░░░` 45% | RT-143 Sign-up page and onboarding wizard step 1 (organization) |
+| **Surya** | 36 / 53 | 2 | 0 | 208h / 275h | `███████░░░` 68% | RT-325 GET/PATCH /org settings with audit entry |
+| **Vishnu** | 37 / 62 | 2 | 0 | 194h / 335h | `██████░░░░` 60% | RT-122 Write Test Plan (scope, approach, environments, entry/exit criteria,… |
 
 _Counts cover MVP sprints only (stretch backlog excluded). “Next up” = first item in the person's sequence whose dependencies are done._
 
@@ -108,74 +108,85 @@ _None._
 
 _None._
 
-**🔄 In progress (4)**
+**🔄 In progress (15)**
 
 | Item | Owner | Sprint | Detail |
 |---|---|---|---|
-| RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR | Venu Thota | Sprint 0 (Wk 1-2) | since 2026-12-08 |
+| RT-122 Write Test Plan (scope, approach, environments, entry/exit criteria, risks) | Vishnu | Sprint 0 (Wk 1-2) | since 2026-12-23 |
+| RT-130 Configure secrets via environment variables/secrets manager; add secret-scan to CI | Venu Thota | Sprint 1 (Wk 3-4) | since 2026-12-23 |
+| RT-132 Set up structured logging, error tracking and uptime monitoring | Venu Thota | Sprint 1 (Wk 3-4) | since 2026-12-23 |
+| RT-143 Sign-up page and onboarding wizard step 1 (organization) | Narayana | Sprint 1 (Wk 3-4) | since 2026-12-23 |
+| RT-179 Onboarding wizard (organization, first location, choose template) end-to-end flow | Narayana | Sprint 1 (Wk 3-4) | since 2026-12-23 |
 | RT-214 Review template content with sector-familiar reviewers; add legal disclaimer | Venu Thota | Sprint 2 (Wk 5-6) | since 2026-12-23 |
+| RT-219 ImportJob model; POST /items/import with row-level validation and 500-row limit | Nanda | Sprint 2 (Wk 5-6) | since 2026-12-23 |
+| RT-221 Import page: upload, progress, error report display, sample download | Narayana | Sprint 2 (Wk 5-6) | since 2026-12-23 |
+| RT-268 Calendar endpoint (items by month with location time zone) | Afisha | Sprint 2 (Wk 5-6) | since 2026-12-23 |
+| RT-269 Month calendar component with accessible keyboard navigation | Narayana | Sprint 2 (Wk 5-6) | since 2026-12-23 |
 | RT-274 GET /items/export streaming CSV honoring filters and permissions | Nanda | Sprint 2 (Wk 5-6) | since 2026-12-23 |
 | RT-275 Export button and import/export page | Narayana | Sprint 2 (Wk 5-6) | since 2026-12-23 |
+| RT-325 GET/PATCH /org settings with audit entry | Surya | Sprint 2 (Wk 5-6) | since 2026-12-23 |
+| RT-326 Organization settings page | Surya | Sprint 2 (Wk 5-6) | since 2026-12-23 |
+| RT-351 Build time-zone and date edge-case suite (DST, month-end, leap year, location vs org time zone) | Vishnu | Sprint 2 (Wk 5-6) | since 2026-12-23 |
 
 ## 7. Recent activity
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
-| 2026-12-23 | RT-217 Playwright e2e test automation (dev writes, QA reviews): templates | Done → **Done** | SamppurnaTH | [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)  |
-| 2026-12-23 | RT-216 API tests (positive, negative, authorization): templates | Done → **Done** | SamppurnaTH | [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)  |
-| 2026-12-23 | RT-215 Unit tests: templates | Done → **Done** | SamppurnaTH | [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)  |
-| 2026-12-23 | RT-213 Template picker and bulk-create review screen with date entry | Done → **Done** | SamppurnaTH | [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)  |
-| 2026-12-23 | RT-212 GET /templates and POST /templates/{id}/apply | Done → **Done** | SamppurnaTH | [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)  |
-| 2026-12-23 | RT-211 ItemTemplate/TemplateItem models and seed scripts for clinic, restaurant, school | Done → **Done** | SamppurnaTH | [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)  |
-| 2026-12-23 | RT-214 Review template content with sector-familiar reviewers; add legal disclaimer | To Do → **In Progress** | Venu Thota |   |
-| 2026-12-23 | RT-217 Playwright e2e test automation (dev writes, QA reviews): templates | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-216 API tests (positive, negative, authorization): templates | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-215 Unit tests: templates | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-213 Template picker and bulk-create review screen with date entry | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-212 GET /templates and POST /templates/{id}/apply | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-211 ItemTemplate/TemplateItem models and seed scripts for clinic, restaurant, school | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-250 API tests (positive, negative, authorization): document delete | Done → **Done** | SamppurnaTH | [#29](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/29)  |
-| 2026-12-23 | RT-249 Unit tests: document delete | Done → **Done** | SamppurnaTH | [#29](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/29)  |
-| 2026-12-23 | RT-248 Delete action with confirmation | Done → **Done** | SamppurnaTH | [#29](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/29)  |
-| 2026-12-23 | RT-247 DELETE /documents/{id} soft delete (deleted_at) and audit entry | Done → **Done** | SamppurnaTH | [#29](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/29)  |
-| 2026-12-23 | RT-250 API tests (positive, negative, authorization): document delete | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-249 Unit tests: document delete | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-248 Delete action with confirmation | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-247 DELETE /documents/{id} soft delete (deleted_at) and audit entry | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-245 Playwright e2e test automation (dev writes, QA reviews): document access | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
-| 2026-12-23 | RT-244 API tests (positive, negative, authorization): document access | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
-| 2026-12-23 | RT-243 Unit tests: document access | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
-| 2026-12-23 | RT-242 Cross-tenant and expired-link download tests | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
+| 2026-12-23 | RT-258 Playwright e2e test automation (dev writes, QA reviews): dashboard counts | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-323 Playwright e2e test automation (dev writes, QA reviews): audit log | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-322 API tests (positive, negative, authorization): audit log | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-321 Unit tests: audit log | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-320 Audit log page with filters | In Progress → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-319 GET /audit with filters and pagination (Owner/Admin only) | In Progress → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-318 Hook audit events into items, documents, roles, logins | In Progress → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-317 Append-only AuditLog model and service (DB-level restrictions on update/delete) | In Progress → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-351 Build time-zone and date edge-case suite (DST, month-end, leap year, location… | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-320 Audit log page with filters | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-319 GET /audit with filters and pagination (Owner/Admin only) | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-318 Hook audit events into items, documents, roles, logins | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-317 Append-only AuditLog model and service (DB-level restrictions on update/delete) | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-326 Organization settings page | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-325 GET/PATCH /org settings with audit entry | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-269 Month calendar component with accessible keyboard navigation | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-268 Calendar endpoint (items by month with location time zone) | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-221 Import page: upload, progress, error report display, sample download | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-219 ImportJob model; POST /items/import with row-level validation and 500-row limit | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-179 Onboarding wizard (organization, first location, choose template) end-to-end… | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-143 Sign-up page and onboarding wizard step 1 (organization) | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-132 Set up structured logging, error tracking and uptime monitoring | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-130 Configure secrets via environment variables/secrets manager; add secret-scan… | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-122 Write Test Plan (scope, approach, environments, entry/exit criteria, risks) | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-368 Raise backend code coverage to >= 70% | To Do → **Done** | Venu Thota |   |
 
 ## 8. Weekly plan vs. actual
 
 | Week | Planned items | Done | Planned hours | Hours done | Progress |
 |---|---|---|---|---|---|
-| Week 1 | 34 | 0 | 111h | 0h | `░░░░░░░░░░░░` 0% |
-| Week 2 | 37 | 0 | 191h | 0h | `░░░░░░░░░░░░` 0% |
-| Week 3 | 45 | 27 | 273h | 161h | `███████░░░░░` 60% |
-| Week 4 | 46 | 30 | 208h | 156h | `████████░░░░` 65% |
-| Week 5 | 65 | 48 | 387h | 295h | `█████████░░░` 74% |
-| Week 6 | 53 | 15 | 239h | 75h | `███░░░░░░░░░` 28% |
-| Week 7 | 33 | 0 | 208h | 0h | `░░░░░░░░░░░░` 0% |
+| Week 1 | 34 | 4 | 111h | 13h | `█░░░░░░░░░░░` 12% |
+| Week 2 | 37 | 14 | 191h | 96h | `█████░░░░░░░` 38% |
+| Week 3 | 45 | 34 | 273h | 220h | `█████████░░░` 76% |
+| Week 4 | 46 | 32 | 208h | 166h | `████████░░░░` 70% |
+| Week 5 | 65 | 58 | 387h | 350h | `███████████░` 89% |
+| Week 6 | 53 | 19 | 239h | 100h | `████░░░░░░░░` 36% |
+| Week 7 | 33 | 1 | 208h | 12h | `░░░░░░░░░░░░` 3% |
 | Week 8 | 20 | 0 | 79h | 0h | `░░░░░░░░░░░░` 0% |
 
 ## 9. Detailed task list
 
 Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In Progress ⛔ Blocked ⬜ To Do
 
-<details>
-<summary><b>Sprint 0 (Wk 1-2)</b> — 0 / 71 done · 0h / 302h</summary>
+<details open>
+<summary><b>Sprint 0 (Wk 1-2)</b> — 18 / 71 done · 109h / 302h</summary>
 
 #### EP-00 Project Administration & Intern Program
 
-- [ ] `RT-20` Define bug severity/priority matrix and bug report template — Vishnu · 3h · W1
+- [x] `RT-20` Define bug severity/priority matrix and bug report template — Vishnu · 3h · W1 · ✅ Done 2026-12-23
 - [ ] `RT-23` Log meeting notes and weekly attendance - Week 1 — Nanda · 1h · W1
 - [ ] `RT-15` Create Jira project, board, workflows, sprints (S0-S4) and issue types — Venu Thota · 4h · W1
 - [ ] `RT-16` Create shared folder structure 00-12 (Administration to Internship Records) in SSVC drive — Venu Thota · 3h · W1
-- [ ] `RT-17` Publish Intern Roster and Roles & Responsibilities document — Venu Thota · 3h · W1
-- [ ] `RT-18` Document Internship Program Details and Project Overview — Venu Thota · 3h · W1
-- [ ] `RT-19` Define coding standards, branching model, PR template, commit conventions — Venu Thota · 4h · W1
+- [x] `RT-17` Publish Intern Roster and Roles & Responsibilities document — Venu Thota · 3h · W1 · ✅ Done 2026-12-23
+- [x] `RT-18` Document Internship Program Details and Project Overview — Venu Thota · 3h · W1 · ✅ Done 2026-12-23
+- [x] `RT-19` Define coding standards, branching model, PR template, commit conventions — Venu Thota · 4h · W1 · ✅ Done 2026-12-23
 - [ ] `RT-21` Weekly project report - Week 1 (progress, risks, next week plan) — Venu Thota · 2h · W1
 - [ ] `RT-22` Weekly technical session / knowledge sharing - Week 1 — Venu Thota · 2h · W1
 - [ ] `RT-69` Intern training module: Python — Venu Thota · 4h · W1
@@ -224,36 +235,36 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 
 #### EP-02 Planning, Design & Architecture
 
-- [ ] `RT-110` Define consistent JSON error format, pagination and status-code conventions — Surya · 4h · W2
-- [ ] `RT-111` Design reminder engine: idempotency key (item, cycle, offset, channel), retry/backoff, escalation rules — Afisha · 8h · W2
+- [x] `RT-110` Define consistent JSON error format, pagination and status-code conventions — Surya · 4h · W2 · ✅ Done 2026-12-23
+- [x] `RT-111` Design reminder engine: idempotency key (item, cycle, offset, channel), retry/backoff, escalation rules — Afisha · 8h · W2 · ✅ Done 2026-12-23
 - [ ] `RT-116` Create wireframes for 13 key screens (sign-up, dashboard, items, item detail, forms, calendar, notifications, team, locations, settings, audit, import/export) — Narayana · 16h · W2
-- [ ] `RT-112` Document time zone & date design (UTC timestamps, calendar-date expiry, DST, month-end, leap year) — Nanda · 4h · W2
-- [ ] `RT-114` Design RBAC permission matrix as code (Owner/Admin/Manager/Staff/Viewer) — Surya · 4h · W2
+- [x] `RT-112` Document time zone & date design (UTC timestamps, calendar-date expiry, DST, month-end, leap year) — Nanda · 4h · W2 · ✅ Done 2026-12-23
+- [x] `RT-114` Design RBAC permission matrix as code (Owner/Admin/Manager/Staff/Viewer) — Surya · 4h · W2 · ✅ Done 2026-12-23
 - [ ] `RT-117` Create UI design system (colors, typography, components; color never used alone; WCAG AA contrast) — Narayana · 10h · W2
-- [ ] `RT-122` Write Test Plan (scope, approach, environments, entry/exit criteria, risks) — Vishnu · 8h · W2
-- [ ] `RT-113` Design secure file storage and signed short-lived download links — Nanda · 4h · W2
+- [ ] `RT-122` Write Test Plan (scope, approach, environments, entry/exit criteria, risks) — Vishnu · 8h · W2 · 🔄 In Progress
+- [x] `RT-113` Design secure file storage and signed short-lived download links — Nanda · 4h · W2 · ✅ Done 2026-12-23
 - [ ] `RT-118` Define empty states and confirmation patterns for destructive actions — Narayana · 4h · W2
-- [ ] `RT-119` Scaffold backend repo (FastAPI, SQLAlchemy, Alembic, pytest, linting/formatting) — Surya · 8h · W2
+- [x] `RT-119` Scaffold backend repo (FastAPI, SQLAlchemy, Alembic, pytest, linting/formatting) — Surya · 8h · W2 · ✅ Done 2026-12-23
 - [ ] `RT-123` Write Test Cases skeleton for all Must stories — Vishnu · 12h · W2
-- [ ] `RT-120` Scaffold frontend repo (React, routing, API client, lint/format, test setup) — Narayana · 8h · W2
-- [ ] `RT-121` Seed-data spec for templates (clinic, restaurant, school) incl. legal disclaimer text — Nanda · 4h · W2
+- [x] `RT-120` Scaffold frontend repo (React, routing, API client, lint/format, test setup) — Narayana · 8h · W2 · ✅ Done 2026-12-23
+- [x] `RT-121` Seed-data spec for templates (clinic, restaurant, school) incl. legal disclaimer text — Nanda · 4h · W2 · ✅ Done 2026-12-23
 - [ ] `RT-105` Finalize PRD v1.1 with reviewers and obtain sign-off — Venu Thota · 6h · W2
 - [ ] `RT-106` Refine and import all user stories/acceptance criteria into Jira backlog; run story-point estimation with team — Venu Thota · 6h · W2
-- [ ] `RT-107` Design database schema and ER diagram (Organization, User, Membership, Location, Item, Cycle, Document, Reminder, Notification, Audit, Import) — Venu Thota · 12h · W2
-- [ ] `RT-108` Review data model for tenant isolation (organization_id on every tenant table, query filter strategy) — Venu Thota · 4h · W2
-- [ ] `RT-109` Draft OpenAPI contract v1 for all resource groups under /api/v1 — Venu Thota · 12h · W2
-- [ ] `RT-115` Write Architecture Decision Records (backend, frontend, jobs, auth, storage, email, hosting) — Venu Thota · 8h · W2
+- [x] `RT-107` Design database schema and ER diagram (Organization, User, Membership, Location, Item, Cycle, Document, Reminder, Notification, Audit, Import) — Venu Thota · 12h · W2 · ✅ Done 2026-12-23
+- [x] `RT-108` Review data model for tenant isolation (organization_id on every tenant table, query filter strategy) — Venu Thota · 4h · W2 · ✅ Done 2026-12-23
+- [x] `RT-109` Draft OpenAPI contract v1 for all resource groups under /api/v1 — Venu Thota · 12h · W2 · ✅ Done 2026-12-23
+- [x] `RT-115` Write Architecture Decision Records (backend, frontend, jobs, auth, storage, email, hosting) — Venu Thota · 8h · W2 · ✅ Done 2026-12-23
 
 #### EP-03 DevOps, CI/CD & Environments
 
-- [ ] `RT-124` Create Dockerfiles and docker-compose (api, db, redis, worker, frontend, mailhog) — Venu Thota · 8h · W2
+- [x] `RT-124` Create Dockerfiles and docker-compose (api, db, redis, worker, frontend, mailhog) — Venu Thota · 8h · W2 · ✅ Done 2026-12-23
 - [ ] `RT-125` Procure hosting account and domain (needed before week 2) — Venu Thota · 3h · W2
-- [ ] `RT-126` GitHub Actions CI: lint, format check, unit tests, build on every PR — Venu Thota · 8h · W2 · 🔄 In Progress
+- [x] `RT-126` GitHub Actions CI: lint, format check, unit tests, build on every PR — Venu Thota · 8h · W2 · ✅ Done 2026-12-23
 
 </details>
 
 <details open>
-<summary><b>Sprint 1 (Wk 3-4)</b> — 57 / 91 done · 317h / 481h</summary>
+<summary><b>Sprint 1 (Wk 3-4)</b> — 66 / 91 done · 386h / 481h</summary>
 
 #### EP-00 Project Administration & Intern Program
 
@@ -275,25 +286,25 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 
 #### EP-03 DevOps, CI/CD & Environments
 
-- [ ] `RT-133` Implement GET /health endpoint with DB/Redis checks — Afisha · 3h · W3
+- [x] `RT-133` Implement GET /health endpoint with DB/Redis checks — Afisha · 3h · W3 · ✅ Done 2026-12-23
 - [ ] `RT-128` Provision staging environment (VPS/managed) with HTTPS — Venu Thota · 8h · W3
 - [ ] `RT-127` GitHub Actions CD: automatic staging deploy from main in under 10 minutes — Venu Thota · 10h · W3
 - [ ] `RT-129` Provision S3-compatible private bucket and access policies — Venu Thota · 4h · W3
-- [ ] `RT-130` Configure secrets via environment variables/secrets manager; add secret-scan to CI — Venu Thota · 4h · W3
+- [ ] `RT-130` Configure secrets via environment variables/secrets manager; add secret-scan to CI — Venu Thota · 4h · W3 · 🔄 In Progress
 - [ ] `RT-131` Set up transactional email provider; verify sending domain (SPF, DKIM) before week 5 — Venu Thota · 6h · W4
-- [ ] `RT-132` Set up structured logging, error tracking and uptime monitoring — Venu Thota · 6h · W4
+- [ ] `RT-132` Set up structured logging, error tracking and uptime monitoring — Venu Thota · 6h · W4 · 🔄 In Progress
 
 #### EP-04 Accounts, Organizations & Roles (PRD Epic 1)
 
-- [ ] `RT-178` Frontend app shell: layout, navigation by role, auth guard, API client with token refresh — Narayana · 14h · W3
-- [ ] `RT-176` Implement server-side RBAC dependency/decorator enforcing the permission matrix on every endpoint — Surya · 12h · W3
-- [ ] `RT-177` Implement organization-scoped repository layer (automatic organization_id filter on all queries) — Surya · 10h · W3
-- [ ] `RT-179` Onboarding wizard (organization, first location, choose template) end-to-end flow — Narayana · 10h · W4
+- [x] `RT-178` Frontend app shell: layout, navigation by role, auth guard, API client with token refresh — Narayana · 14h · W3 · ✅ Done 2026-12-23
+- [x] `RT-176` Implement server-side RBAC dependency/decorator enforcing the permission matrix on every endpoint — Surya · 12h · W3 · ✅ Done 2026-12-23
+- [x] `RT-177` Implement organization-scoped repository layer (automatic organization_id filter on all queries) — Surya · 10h · W3 · ✅ Done 2026-12-23
+- [ ] `RT-179` Onboarding wizard (organization, first location, choose template) end-to-end flow — Narayana · 10h · W4 · 🔄 In Progress
 - 🔄 **US-01: Register an organization** (RT-139) — Surya · 5 SP
   - [x] `RT-140` Create Organization/User/Membership models and Alembic migration — Surya · 6h · W3 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
   - [x] `RT-145` API tests (positive, negative, authorization): registration — Vishnu · 4h · W3 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
   - [x] `RT-141` POST /auth/register with password policy and argon2/bcrypt hashing — Surya · 8h · W3 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
-  - [ ] `RT-143` Sign-up page and onboarding wizard step 1 (organization) — Narayana · 8h · W3
+  - [ ] `RT-143` Sign-up page and onboarding wizard step 1 (organization) — Narayana · 8h · W3 · 🔄 In Progress
   - [x] `RT-142` Email verification token flow and verification email — Surya · 8h · W3 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
   - [x] `RT-144` Unit tests: registration — Surya · 4h · W3 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
   - [x] `RT-146` Playwright e2e test automation (dev writes, QA reviews): registration — Surya · 4h · W3 · ✅ Done 2026-12-23 · [#16](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/16)
@@ -366,17 +377,17 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 #### EP-10 QA & Test Automation
 
 - [ ] `RT-341` Set up API test framework (pytest + requests/Postman collection) and Newman in CI — Vishnu · 8h · W3
-- [ ] `RT-342` Set up Playwright (Python) framework, page objects and CI run — Vishnu · 10h · W3
-- [ ] `RT-343` Playwright e2e critical flow: register — Vishnu · 5h · W3
-- [ ] `RT-344` Playwright e2e critical flow: login — Vishnu · 5h · W3
+- [x] `RT-342` Set up Playwright (Python) framework, page objects and CI run — Vishnu · 10h · W3 · ✅ Done 2026-12-23
+- [x] `RT-343` Playwright e2e critical flow: register — Vishnu · 5h · W3 · ✅ Done 2026-12-23
+- [x] `RT-344` Playwright e2e critical flow: login — Vishnu · 5h · W3 · ✅ Done 2026-12-23
 - [ ] `RT-359` Weekly bug triage with severity/priority; maintain bug report log — Vishnu · 2h · W3
-- [ ] `RT-345` Playwright e2e critical flow: add item — Vishnu · 5h · W4
-- [ ] `RT-349` Playwright e2e critical flow: invite user — Vishnu · 5h · W4
+- [x] `RT-345` Playwright e2e critical flow: add item — Vishnu · 5h · W4 · ✅ Done 2026-12-23
+- [x] `RT-349` Playwright e2e critical flow: invite user — Vishnu · 5h · W4 · ✅ Done 2026-12-23
 
 </details>
 
 <details open>
-<summary><b>Sprint 2 (Wk 5-6)</b> — 63 / 118 done · 370h / 626h</summary>
+<summary><b>Sprint 2 (Wk 5-6)</b> — 77 / 118 done · 450h / 626h</summary>
 
 #### EP-00 Project Administration & Intern Program
 
@@ -416,9 +427,9 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
   - [x] `RT-215` Unit tests: templates — Nanda · 4h · W5 · ✅ Done 2026-12-23 · [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)
   - [x] `RT-217` Playwright e2e test automation (dev writes, QA reviews): templates — Nanda · 4h · W5 · ✅ Done 2026-12-23 · [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)
   - [ ] `RT-214` Review template content with sector-familiar reviewers; add legal disclaimer — Venu Thota · 6h · W5 · 🔄 In Progress
-- ⬜ **US-11: Import items from CSV** (RT-218) — Nanda · 8 SP
-  - [ ] `RT-221` Import page: upload, progress, error report display, sample download — Narayana · 8h · W6
-  - [ ] `RT-219` ImportJob model; POST /items/import with row-level validation and 500-row limit — Nanda · 10h · W6
+- 🔄 **US-11: Import items from CSV** (RT-218) — Nanda · 8 SP
+  - [ ] `RT-221` Import page: upload, progress, error report display, sample download — Narayana · 8h · W6 · 🔄 In Progress
+  - [ ] `RT-219` ImportJob model; POST /items/import with row-level validation and 500-row limit — Nanda · 10h · W6 · 🔄 In Progress
   - [ ] `RT-220` Generate sample CSV and downloadable error report with line numbers — Nanda · 5h · W6
   - [ ] `RT-222` Unit tests: CSV import — Nanda · 5h · W6
   - [ ] `RT-223` API tests (positive, negative, authorization): CSV import — Vishnu · 4h · W6
@@ -450,19 +461,19 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 
 #### EP-07 Dashboard, Search & Calendar (PRD Epic 4)
 
-- 🔄 **US-16: Dashboard with status counts per location** (RT-251) — Afisha · 8 SP
+- ✅ **US-16: Dashboard with status counts per location** (RT-251) — Afisha · 8 SP
   - [x] `RT-252` GET /dashboard/summary with per-location counts (Expired, 7/30/90 days, Healthy) — Afisha · 8h · W5 · ✅ Done 2026-12-21 · [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8)
   - [x] `RT-253` Configurable status thresholds at organization level — Afisha · 4h · W5 · ✅ Done 2026-12-21 · [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8)
   - [x] `RT-256` Unit tests: dashboard counts — Afisha · 4h · W5 · ✅ Done 2026-12-21 · [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8)
-  - [ ] `RT-258` Playwright e2e test automation (dev writes, QA reviews): dashboard counts — Afisha · 4h · W5
+  - [x] `RT-258` Playwright e2e test automation (dev writes, QA reviews): dashboard counts — Afisha · 4h · W5 · ✅ Done 2026-12-23
   - [x] `RT-254` Dashboard UI with count cards and items needing action this week — Narayana · 12h · W5 · ✅ Done 2026-12-15 · [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6)
   - [x] `RT-255` Click-through links to filtered item list — Narayana · 3h · W5 · ✅ Done 2026-12-15 · [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6)
   - [x] `RT-257` API tests (positive, negative, authorization): dashboard counts — Vishnu · 4h · W5 · ✅ Done 2026-12-21 · [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8)
-- ⬜ **US-18: Month calendar view** (RT-267) — Afisha · 5 SP
-  - [ ] `RT-268` Calendar endpoint (items by month with location time zone) — Afisha · 5h · W6
+- 🔄 **US-18: Month calendar view** (RT-267) — Afisha · 5 SP
+  - [ ] `RT-268` Calendar endpoint (items by month with location time zone) — Afisha · 5h · W6 · 🔄 In Progress
   - [ ] `RT-270` Time-zone correctness tests for calendar dates — Afisha · 4h · W6
   - [ ] `RT-271` Unit tests: calendar — Afisha · 4h · W6
-  - [ ] `RT-269` Month calendar component with accessible keyboard navigation — Narayana · 10h · W6
+  - [ ] `RT-269` Month calendar component with accessible keyboard navigation — Narayana · 10h · W6 · 🔄 In Progress
   - [ ] `RT-272` API tests (positive, negative, authorization): calendar — Vishnu · 4h · W6
 - 🔄 **US-19: Export filtered list to CSV** (RT-273) — Nanda · 3 SP
   - [ ] `RT-275` Export button and import/export page — Narayana · 4h · W6 · 🔄 In Progress
@@ -504,42 +515,42 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 
 #### EP-09 Audit, Settings & Plans (PRD Epic 6)
 
-- ⬜ **US-26: Audit log** (RT-316) — Surya · 8 SP
-  - [ ] `RT-317` Append-only AuditLog model and service (DB-level restrictions on update/delete) — Surya · 8h · W5
-  - [ ] `RT-318` Hook audit events into items, documents, roles, logins — Surya · 8h · W5
-  - [ ] `RT-319` GET /audit with filters and pagination (Owner/Admin only) — Surya · 5h · W5
-  - [ ] `RT-320` Audit log page with filters — Surya · 8h · W5
-  - [ ] `RT-322` API tests (positive, negative, authorization): audit log — Vishnu · 4h · W5
-  - [ ] `RT-321` Unit tests: audit log — Surya · 4h · W5
-  - [ ] `RT-323` Playwright e2e test automation (dev writes, QA reviews): audit log — Surya · 4h · W5
-- ⬜ **US-27: Organization settings** (RT-324) — Surya · 3 SP
-  - [ ] `RT-325` GET/PATCH /org settings with audit entry — Surya · 5h · W6
-  - [ ] `RT-326` Organization settings page — Surya · 5h · W6
+- ✅ **US-26: Audit log** (RT-316) — Surya · 8 SP
+  - [x] `RT-317` Append-only AuditLog model and service (DB-level restrictions on update/delete) — Surya · 8h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-318` Hook audit events into items, documents, roles, logins — Surya · 8h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-319` GET /audit with filters and pagination (Owner/Admin only) — Surya · 5h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-320` Audit log page with filters — Surya · 8h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-322` API tests (positive, negative, authorization): audit log — Vishnu · 4h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-321` Unit tests: audit log — Surya · 4h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-323` Playwright e2e test automation (dev writes, QA reviews): audit log — Surya · 4h · W5 · ✅ Done 2026-12-23
+- 🔄 **US-27: Organization settings** (RT-324) — Surya · 3 SP
+  - [ ] `RT-325` GET/PATCH /org settings with audit entry — Surya · 5h · W6 · 🔄 In Progress
+  - [ ] `RT-326` Organization settings page — Surya · 5h · W6 · 🔄 In Progress
   - [ ] `RT-327` Unit tests: org settings — Surya · 4h · W6
   - [ ] `RT-329` Playwright e2e test automation (dev writes, QA reviews): org settings — Surya · 4h · W6
   - [ ] `RT-328` API tests (positive, negative, authorization): org settings — Vishnu · 4h · W6
-- ⬜ **US-28: Enforce free-plan limits** (RT-330) — Surya · 5 SP
-  - [ ] `RT-331` Plan limit service enforced on location, item and invite creation (billing not implemented) — Surya · 8h · W6
+- 🔄 **US-28: Enforce free-plan limits** (RT-330) — Surya · 5 SP
+  - [x] `RT-331` Plan limit service enforced on location, item and invite creation (billing not implemented) — Surya · 8h · W6 · ✅ Done 2026-12-23
   - [ ] `RT-332` Upgrade-prompt messages and usage indicator — Surya · 5h · W6
-  - [ ] `RT-334` Unit tests: plan limits — Surya · 4h · W6
+  - [x] `RT-334` Unit tests: plan limits — Surya · 4h · W6 · ✅ Done 2026-12-23
   - [ ] `RT-336` Playwright e2e test automation (dev writes, QA reviews): plan limits — Surya · 4h · W6
   - [ ] `RT-333` Boundary tests at limits (archived items, deactivated users, pending invites) — Vishnu · 5h · W6
   - [ ] `RT-335` API tests (positive, negative, authorization): plan limits — Vishnu · 4h · W6
 
 #### EP-10 QA & Test Automation
 
-- [ ] `RT-346` Playwright e2e critical flow: upload document — Vishnu · 5h · W5
-- [ ] `RT-347` Playwright e2e critical flow: renew item — Vishnu · 5h · W5
+- [x] `RT-346` Playwright e2e critical flow: upload document — Vishnu · 5h · W5 · ✅ Done 2026-12-23
+- [x] `RT-347` Playwright e2e critical flow: renew item — Vishnu · 5h · W5 · ✅ Done 2026-12-23
 - [x] `RT-350` Build tenant-isolation automated test suite (every endpoint, IDOR, cross-org documents/notifications/audit) — Vishnu · 20h · W5 · ✅ Done 2026-12-21
-- [ ] `RT-351` Build time-zone and date edge-case suite (DST, month-end, leap year, location vs org time zone) — Vishnu · 12h · W5
+- [ ] `RT-351` Build time-zone and date edge-case suite (DST, month-end, leap year, location vs org time zone) — Vishnu · 12h · W5 · 🔄 In Progress
 - [ ] `RT-360` Verify acceptance criteria on staging for each completed story (Definition of Done) — Vishnu · 10h · W5
-- [ ] `RT-348` Playwright e2e critical flow: dashboard — Vishnu · 5h · W6
-- [ ] `RT-352` Reminder duplication and retry test suite — Vishnu · 8h · W6
+- [x] `RT-348` Playwright e2e critical flow: dashboard — Vishnu · 5h · W6 · ✅ Done 2026-12-23
+- [x] `RT-352` Reminder duplication and retry test suite — Vishnu · 8h · W6 · ✅ Done 2026-12-23
 
 </details>
 
-<details>
-<summary><b>Sprint 3 (Wk 7)</b> — 0 / 33 done · 0h / 208h</summary>
+<details open>
+<summary><b>Sprint 3 (Wk 7)</b> — 1 / 33 done · 12h / 208h</summary>
 
 #### EP-00 Project Administration & Intern Program
 
@@ -577,7 +588,7 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 - [ ] `RT-372` Fix critical/high bugs assigned in triage (target 0 open at release) - Afisha — Afisha · 6h · W7
 - [ ] `RT-365` Complete security checklist (OWASP Top 10): headers, CSRF, XSS, validation, secrets review — Surya · 12h · W7
 - [ ] `RT-370` Fix critical/high bugs assigned in triage (target 0 open at release) - Surya — Surya · 6h · W7
-- [ ] `RT-368` Raise backend code coverage to >= 70% — Nanda · 12h · W7
+- [x] `RT-368` Raise backend code coverage to >= 70% — Nanda · 12h · W7 · ✅ Done 2026-12-23
 - [ ] `RT-375` Finalize OpenAPI documentation and architecture docs in repo — Surya · 8h · W7
 - [ ] `RT-371` Fix critical/high bugs assigned in triage (target 0 open at release) - Nanda — Nanda · 6h · W7
 - [ ] `RT-369` Ensure API test coverage >= 90% of endpoints — Vishnu · 10h · W7

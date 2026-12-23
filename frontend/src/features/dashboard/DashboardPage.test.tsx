@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, within, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiRequestError } from "@/api/errors";
@@ -109,10 +109,14 @@ beforeEach(() => {
   vi.mocked(fetchActivity).mockResolvedValue([
     {
       id: 1,
-      actor_user_id: null,
+      actor_user_id: "user-1",
+      actor_name: "Asha",
       action: "item.renewed",
-      entity_type: "item",
-      entity_id: null,
+      entity_type: "compliance_item",
+      entity_id: "item-1",
+      entity_name: null,
+      item_id: "item-1",
+      item_title: "Fire permit",
       changes: null,
       ip: null,
       created_at: "2026-12-01T10:00:00Z",
@@ -225,6 +229,10 @@ describe("DashboardPage", () => {
       expect(screen.queryByRole("region", { name: "By location" }) !== null).toBe(byLocation);
       expect(screen.queryByRole("region", { name: "Recent activity" }) !== null).toBe(activity);
       expect(vi.mocked(fetchActivity).mock.calls.length > 0).toBe(activity);
+      if (activity) {
+        const recent = screen.getByRole("region", { name: "Recent activity" });
+        await waitFor(() => expect(recent).toHaveTextContent("Asha renewed an item: Fire permit"));
+      }
     },
   );
 

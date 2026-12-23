@@ -32,6 +32,8 @@ def record(
     changes: dict[str, Any] | None = None,
     ip: str | None = None,
 ) -> None:
+    if changes == {}:
+        return  # saved without changing anything
     session.add(
         AuditLog(
             organization_id=organization_id,

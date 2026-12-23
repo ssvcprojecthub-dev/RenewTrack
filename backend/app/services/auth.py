@@ -367,6 +367,18 @@ def login(
         user.failed_login_count += 1
         if user.failed_login_count >= settings.LOGIN_MAX_FAILURES:
             user.locked_until = now + timedelta(minutes=settings.LOGIN_LOCKOUT_MINUTES)
+            membership = auth_repo.find_active_membership_for_user(user.id)
+            if membership is not None:
+                bind_tenant(session, membership.organization_id)
+                audit.record(
+                    session,
+                    organization_id=membership.organization_id,
+                    actor_user_id=None,  # nobody proved who they are
+                    action="auth.locked",
+                    entity_type="user",
+                    entity_id=user.id,
+                    ip=ip,
+                )
             return AuthOutcome(
                 error=AppError(
                     ErrorCode.AUTH_ACCOUNT_LOCKED,

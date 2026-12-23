@@ -1,5 +1,5 @@
 """Workspace services: locations, org/members/invites, templates, calendar,
-notifications, audit log."""
+notifications."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from typing import cast
 from uuid import UUID
 from zoneinfo import ZoneInfoNotFoundError
 
-from sqlalchemy import CursorResult, delete, or_, update
+from sqlalchemy import CursorResult, delete, update
 
 from app.core.clock import Clock, local_today, normalize_timezone, system_clock
 from app.core.config import get_settings
@@ -29,9 +29,7 @@ from app.domain.permissions import (
 from app.domain.plans import LIMITS, Plan, check_capacity
 from app.domain.status import StatusThresholds, compute_status
 from app.models import (
-    AuditLog,
     ComplianceItem,
-    Document,
     Invitation,
     Location,
     Membership,
@@ -44,8 +42,6 @@ from app.models import (
 from app.repositories.items import ItemRepository
 from app.repositories.locations import LocationRepository
 from app.repositories.workspace import (
-    AuditLogRepository,
-    DocumentRepository,
     InvitationRepository,
     MembershipLocationRepository,
     MembershipRepository,
@@ -53,8 +49,6 @@ from app.repositories.workspace import (
 )
 from app.schemas.common import PageMeta, PageQuery
 from app.schemas.workspace import (
-    AuditLogOut,
-    AuditLogQuery,
     CalendarDayOut,
     CalendarOut,
     InviteCreate,
@@ -152,6 +146,17 @@ class LocationService:
         )
         return self._to_out(loc)
 
+    @staticmethod
+    def _state(loc: Location) -> dict[str, object]:
+        """What the audit log compares."""
+        manager = loc.manager_membership_id
+        return {
+            "name": loc.name,
+            "address": loc.address,
+            "timezone": loc.timezone,
+            "manager_membership_id": str(manager) if manager else None,
+        }
+
     def update(self, location_id: UUID, data: LocationUpdate) -> LocationOut:
         loc = self.repo.get(location_id)
         if loc is None:
@@ -159,7 +164,7 @@ class LocationService:
         normalized_tz = _validate_tz(data.timezone) if data.timezone is not None else None
         if data.manager_membership_id is not None:
             require_membership(self.ctx, data.manager_membership_id)
-        before = {"name": loc.name, "address": loc.address, "timezone": loc.timezone}
+        before = self._state(loc)
         if data.name is not None:
             loc.name = data.name
         if "address" in data.model_fields_set:
@@ -168,7 +173,6 @@ class LocationService:
             loc.timezone = normalized_tz
         if "manager_membership_id" in data.model_fields_set:
             loc.manager_membership_id = data.manager_membership_id
-        after = {"name": loc.name, "address": loc.address, "timezone": loc.timezone}
         audit.record(
             self.ctx.session,
             organization_id=self.ctx.organization_id,
@@ -176,7 +180,7 @@ class LocationService:
             action="location.updated",
             entity_type="location",
             entity_id=loc.id,
-            changes=audit.diff(before, after),
+            changes=audit.diff(before, self._state(loc)),
             ip=self.ctx.ip,
         )
         return self._to_out(loc)
@@ -723,44 +727,3 @@ class NotificationService:
             read_at=n.read_at,
             created_at=n.created_at,
         )
-
-
-# ---------- Audit Log (US-26) ----------
-
-
-class AuditService:
-    def __init__(self, ctx: RequestContext) -> None:
-        self.ctx = ctx
-        self.repo = AuditLogRepository(ctx.session, ctx.organization_id)
-
-    def list(self, q: AuditLogQuery) -> tuple[list[AuditLogOut], int]:
-        stmt = self.repo.query()
-        if q.action:
-            stmt = stmt.where(AuditLog.action.ilike(f"%{q.action}%"))
-        if q.entity_type:
-            stmt = stmt.where(AuditLog.entity_type == q.entity_type)
-        if q.item_id:
-            documents = (
-                DocumentRepository(self.ctx.session, self.ctx.organization_id)
-                .query()
-                .where(Document.item_id == q.item_id)
-                .with_only_columns(Document.id)
-            )
-            stmt = stmt.where(
-                or_(AuditLog.entity_id == q.item_id, AuditLog.entity_id.in_(documents))
-            )
-        stmt = stmt.order_by(AuditLog.created_at.desc(), AuditLog.id.desc())
-        rows, total = self.repo.list(stmt, page=q.page, page_size=q.page_size)
-        return [
-            AuditLogOut(
-                id=r.id,
-                actor_user_id=r.actor_user_id,
-                action=r.action,
-                entity_type=r.entity_type,
-                entity_id=r.entity_id,
-                changes=r.changes,
-                ip=str(r.ip) if r.ip is not None else None,
-                created_at=r.created_at,
-            )
-            for r in rows
-        ], total

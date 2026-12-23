@@ -1,15 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
+import { describeEvent } from "@/features/audit/describe";
 import { useDataset } from "@/features/items/api";
 
 import { fetchActivity } from "./fetchActivity";
-
-/** "org.status_thresholds_updated" → "Org status thresholds updated" */
-function describe(action: string): string {
-  const words = action.replace(/[._]/g, " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
 
 /** Latest audit entries, for roles that can read the audit log. */
 export function RecentActivity() {
@@ -42,7 +37,11 @@ export function RecentActivity() {
         <ul className="mt-3 divide-y divide-slate-100 text-sm">
           {activity.data.map((entry) => (
             <li key={entry.id} className="flex flex-wrap justify-between gap-x-4 py-2">
-              <span className="font-medium">{describe(entry.action)}</span>
+              <span className="min-w-0 break-words">
+                <span className="font-medium">{describeEvent(entry).who}</span>{" "}
+                {describeEvent(entry).what}
+                {entry.item_title && `: ${entry.item_title}`}
+              </span>
               <time dateTime={entry.created_at} className="text-slate-500">
                 {new Date(entry.created_at).toLocaleString(undefined, {
                   dateStyle: "medium",

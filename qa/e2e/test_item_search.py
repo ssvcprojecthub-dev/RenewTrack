@@ -66,7 +66,7 @@ def test_a_dashboard_count_opens_exactly_those_items(page: Page, workspace: Work
     workspace.item("Trade licence", here, owner, in_days(-2))
     sign_in(page, owner)
     page.goto("/dashboard")
-    page.get_by_role("link", name=re.compile(r"\bExpired\b")).click()
+    page.get_by_role("link", name=re.compile(r"^\d+\s*Expired")).click()
     expect(heading(page, "Expired (1)")).to_be_visible()
     assert rows(page) == ["Trade licence"]
 

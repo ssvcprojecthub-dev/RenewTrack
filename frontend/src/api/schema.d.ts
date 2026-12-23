@@ -891,18 +891,37 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /**
+     * AuditArea
+     * @enum {string}
+     */
+    AuditArea: "items" | "documents" | "sign_in" | "team" | "locations" | "settings";
     /** AuditLogOut */
     AuditLogOut: {
       /** Id */
       id: number;
       /** Actor User Id */
       actor_user_id?: string | null;
+      /** Actor Name */
+      actor_name?: string | null;
       /** Action */
       action: string;
       /** Entity Type */
       entity_type: string;
       /** Entity Id */
       entity_id?: string | null;
+      /**
+       * Entity Name
+       * @description The person or location
+       */
+      entity_name?: string | null;
+      /**
+       * Item Id
+       * @description The item, also of a document
+       */
+      item_id?: string | null;
+      /** Item Title */
+      item_title?: string | null;
       /** Changes */
       changes?: {
         [key: string]: unknown;
@@ -3841,10 +3860,15 @@ export interface operations {
       query?: {
         page?: number;
         page_size?: number;
+        area?: components["schemas"]["AuditArea"] | null;
+        /** @description For example item.renewed */
         action?: string | null;
-        entity_type?: string | null;
+        /** @description Who did it */
+        actor_user_id?: string | null;
         /** @description One item and its documents */
         item_id?: string | null;
+        date_from?: string | null;
+        date_to?: string | null;
       };
       header?: never;
       path?: never;
