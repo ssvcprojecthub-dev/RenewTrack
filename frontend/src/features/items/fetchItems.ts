@@ -4,6 +4,7 @@ import { toApiRequestError } from "@/api/errors";
 import type { DevDataset } from "@/features/auth/devSession";
 
 import {
+  acknowledgeFixtureItem,
   archiveFixtureItem,
   FIXTURE_NAMES,
   fixtureFilterOptions,
@@ -73,6 +74,15 @@ export async function setArchived(
     archived ? "/api/v1/items/{item_id}/archive" : "/api/v1/items/{item_id}/unarchive",
     { params: { path: { item_id: id } } },
   );
+  if (error !== undefined) throw toApiRequestError(error, response);
+}
+
+/** POST /api/v1/items/{item_id}/acknowledge: "I'm working on it" (US-23). */
+export async function acknowledgeItem(id: string, dataset: DevDataset | null): Promise<void> {
+  if (dataset) return acknowledgeFixtureItem(dataset, id);
+  const { error, response } = await api.POST("/api/v1/items/{item_id}/acknowledge", {
+    params: { path: { item_id: id } },
+  });
   if (error !== undefined) throw toApiRequestError(error, response);
 }
 

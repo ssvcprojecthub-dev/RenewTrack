@@ -61,7 +61,7 @@ class ReassignmentService:
         for item in rows:
             before = {"responsible_user_id": str(item.responsible_user_id)}
             item.responsible_user_id = new_owner[item.location_id].user_id
-            self.notifications.settle(item.id, self.clock.now_utc())
+            self.notifications.settle(item.id, self.clock.now_utc(), kinds=["reminder"])
             audit.record(
                 self.ctx.session,
                 organization_id=self.ctx.organization_id,

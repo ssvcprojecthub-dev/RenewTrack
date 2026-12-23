@@ -5,7 +5,7 @@ import { ApiRequestError } from "@/api/errors";
 import { fetchMe } from "@/features/auth/fetchMe";
 import { renderPage } from "@/test/render";
 
-import { fetchHistory, fetchItem, fetchNames, setArchived } from "./fetchItems";
+import { acknowledgeItem, fetchHistory, fetchItem, fetchNames, setArchived } from "./fetchItems";
 import { ItemDetailPage } from "./ItemDetailPage";
 import type { ItemDetail } from "./types";
 
@@ -16,6 +16,7 @@ vi.mock("./fetchItems", async (importOriginal) => ({
   fetchHistory: vi.fn(),
   fetchNames: vi.fn(),
   setArchived: vi.fn(),
+  acknowledgeItem: vi.fn(),
 }));
 const fetchItemMock = vi.mocked(fetchItem);
 
@@ -50,6 +51,41 @@ beforeEach(() => {
   vi.mocked(fetchHistory).mockReset();
   vi.mocked(setArchived).mockReset();
   vi.mocked(fetchNames).mockResolvedValue({ location: "Main Clinic", responsible: "Asha" });
+});
+
+describe("an overdue item", () => {
+  const working = "I'm working on it";
+
+  it("can be acknowledged, and then says who works on it", async () => {
+    fetchItemMock.mockResolvedValue(ITEM);
+    vi.mocked(acknowledgeItem).mockRejectedValueOnce(new Error("The server is busy."));
+    renderPage(<ItemDetailPage />, at);
+    const button = await screen.findByRole("button", { name: working });
+    expect(button).toHaveAccessibleDescription(/this gives you a few more days/);
+    fireEvent.click(button);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Not saved. The server is busy.");
+    vi.mocked(acknowledgeItem).mockResolvedValueOnce(undefined);
+    fetchItemMock.mockResolvedValue({
+      ...ITEM,
+      acknowledged_at: "2027-04-02T12:00:00Z",
+      acknowledged_by_name: "Asha",
+    });
+    fireEvent.click(button);
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Asha said on 2 Apr 2027 that they are working on it.",
+    );
+    expect(screen.queryByRole("button", { name: working })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["the item has not expired", "owner", { status: "expiring_7", days_until_expiry: 3 }],
+    ["the user may not renew it", "viewer", {}],
+  ] as const)("cannot be acknowledged when %s", async (_, role, changes) => {
+    fetchItemMock.mockResolvedValue({ ...ITEM, ...changes });
+    renderPage(<ItemDetailPage />, { ...at, role });
+    await screen.findByRole("heading", { name: "Next action" });
+    expect(screen.queryByRole("button", { name: working })).not.toBeInTheDocument();
+  });
 });
 
 describe("ItemDetailPage", () => {

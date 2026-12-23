@@ -75,6 +75,15 @@ def renew_item(ctx: CanRenew, item_id: UUID, body: RenewRequest) -> ItemOut:
     return ItemService(ctx).renew(item_id, body)
 
 
+@router.post(
+    "/{item_id}/acknowledge",
+    response_model=ItemDetailOut,
+    summary="Say that the overdue renewal is being worked on (US-23)",
+)
+def acknowledge_item(ctx: CanRenew, item_id: UUID) -> ItemDetailOut:
+    return ItemService(ctx).acknowledge(item_id)
+
+
 @router.post("/{item_id}/archive", response_model=ItemDetailOut, summary="Archive item (US-07)")
 def archive_item(ctx: CanWrite, item_id: UUID) -> ItemDetailOut:
     return ItemService(ctx).archive(item_id)

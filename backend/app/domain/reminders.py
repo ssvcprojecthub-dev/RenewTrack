@@ -53,6 +53,7 @@ def due_reminders(
     expiry_date: date,
     today_local: date,
     rule: ReminderRule = ReminderRule(),
+    acknowledged_on: date | None = None,
 ) -> list[DueReminder]:
     """Reminders due on or before ``today_local`` for one active cycle.
 
@@ -63,6 +64,9 @@ def due_reminders(
 
     Overdue: day 1 after expiry and every ``overdue_repeat_days`` after that,
     plus escalations. Only the latest overdue repeat is returned.
+
+    When someone acknowledged that they are working on it, the owners hear about it that many
+    days after the acknowledgement instead: it buys time, but never silences the escalation.
     """
     days_left = (expiry_date - today_local).days
     result: list[DueReminder] = []
@@ -86,10 +90,12 @@ def due_reminders(
         )
     )
     result.append(DueReminder(ReminderKind.ESCALATION_MANAGER, -1, expiry_date + timedelta(days=1)))
-    if days_overdue >= rule.escalate_owner_after_days:
-        d = rule.escalate_owner_after_days
+    owner_day = max(expiry_date, acknowledged_on or expiry_date) + timedelta(
+        days=rule.escalate_owner_after_days
+    )
+    if today_local >= owner_day:
         result.append(
-            DueReminder(ReminderKind.ESCALATION_OWNER, -d, expiry_date + timedelta(days=d))
+            DueReminder(ReminderKind.ESCALATION_OWNER, -(owner_day - expiry_date).days, owner_day)
         )
     return result
 
@@ -103,6 +109,11 @@ def inbox_text(title: str, location: str, expiry: date, days_left: int) -> str:
     """For the inbox, where it may be read much later: names the date, not the days left."""
     verb = "expired" if days_left < 0 else "expires"
     return f"“{title}” at {location} {verb} on {expiry.day} {expiry:%B %Y}."
+
+
+def responsible_text(name: str | None) -> str:
+    """For an escalation: whom to ask."""
+    return f"Responsible person: {name}." if name else "The responsible person has left."
 
 
 def when_text(days_left: int) -> str:

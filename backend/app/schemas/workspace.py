@@ -213,6 +213,10 @@ class ItemDetailOut(BaseModel):
     tags: list[str] = []
     archived: bool = False
     archived_at: datetime | None = None
+    acknowledged_at: datetime | None = Field(
+        default=None, description="When someone said they are working on the overdue renewal"
+    )
+    acknowledged_by_name: str | None = None
 
 
 # ---------- Calendar (US-18) ----------
@@ -262,7 +266,9 @@ class DocumentOut(BaseModel):
 class NotificationOut(BaseModel):
     id: UUID
     item_id: UUID | None = None
-    kind: str = Field(description="reminder, or undeliverable: an email that did not arrive")
+    kind: str = Field(
+        description="reminder, escalation, or undeliverable: an email that did not arrive"
+    )
     message: str
     read_at: datetime | None = None
     created_at: datetime

@@ -45,7 +45,7 @@ export function ItemReminders({ itemId, canEdit }: { itemId: string; canEdit: bo
   }
   if (rule.isError) return <QueryError error={rule.error} onRetry={() => void rule.refetch()} />;
 
-  const { custom, offsets_days, overdue_repeat_days } = rule.data;
+  const { custom, offsets_days, overdue_repeat_days, escalate_owner_after_days } = rule.data;
   return (
     <div className="max-w-2xl space-y-4">
       <div role="status">
@@ -59,6 +59,11 @@ export function ItemReminders({ itemId, canEdit }: { itemId: string; canEdit: bo
           {offsets_days.join() === "1" ? "day" : "days"} before the expiry date. If the item
           expires, reminders repeat every{" "}
           {overdue_repeat_days === 1 ? "day" : `${overdue_repeat_days} days`} until it is renewed.
+        </p>
+        <p className="mt-1 text-sm text-slate-600">
+          The location&apos;s manager is told the day after the item expires, and the owners{" "}
+          {escalate_owner_after_days === 1 ? "1 day" : `${escalate_owner_after_days} days`} after it
+          expires.
         </p>
       </div>
       {save.isError && (

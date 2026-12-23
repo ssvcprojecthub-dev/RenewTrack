@@ -103,5 +103,10 @@ class ItemCycle(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     is_current: Mapped[bool] = mapped_column(Boolean, default=True)
     renewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     renewed_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"))
+    # Someone said they are working on the overdue renewal (US-23).
+    acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    acknowledged_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id")
+    )
 
     item: Mapped[ComplianceItem] = relationship(back_populates="cycles", foreign_keys=[item_id])

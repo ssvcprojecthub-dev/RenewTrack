@@ -12,6 +12,7 @@ const ACTION: Record<string, string> = {
   "item.created": "added this item",
   "item.updated": "edited this item",
   "item.renewed": "renewed this item",
+  "item.acknowledged": "is working on the overdue renewal",
   "item.archived": "archived this item",
   "item.unarchived": "unarchived this item",
   "item.reminders_updated": "changed when reminders are sent",

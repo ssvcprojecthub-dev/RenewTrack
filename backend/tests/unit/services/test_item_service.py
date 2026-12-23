@@ -52,7 +52,11 @@ def setup(*, role: Role = Role.OWNER, locations=(HERE,), **changes):
     service.items.active_count.return_value = 0
     service.cycles = MagicMock()
     service.cycles.get.return_value = SimpleNamespace(
-        id=item.current_cycle_id, issue_date=None, expiry_date=item.current_expiry_date
+        id=item.current_cycle_id,
+        issue_date=None,
+        expiry_date=item.current_expiry_date,
+        acknowledged_at=None,
+        acknowledged_by=None,
     )
     service.cycles.add.side_effect = lambda **values: SimpleNamespace(id=uuid4(), **values)
 

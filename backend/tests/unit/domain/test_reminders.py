@@ -65,6 +65,23 @@ def test_owner_escalation_after_configured_days() -> None:
     assert (K.ESCALATION_OWNER, -5) in {(r.kind, r.offset_days) for r in after}
 
 
+@pytest.mark.parametrize(
+    ("acknowledged", "owners_hear"),
+    [(None, 7), (0, 7), (1, 8), (6, 13), (20, 27)],  # days after expiry
+)
+def test_acknowledging_postpones_the_owners_but_nothing_else(acknowledged, owners_hear) -> None:
+    on = None if acknowledged is None else EXPIRY + timedelta(days=acknowledged)
+
+    def due(overdue: int) -> dict[ReminderKind, int]:
+        today = EXPIRY + timedelta(days=overdue)
+        return {r.kind: r.offset_days for r in due_reminders(EXPIRY, today, ReminderRule(), on)}
+
+    assert K.ESCALATION_OWNER not in due(owners_hear - 1)
+    assert due(owners_hear)[K.ESCALATION_OWNER] == -owners_hear
+    assert due(owners_hear + 30)[K.ESCALATION_OWNER] == -owners_hear  # the same one
+    assert due(1)[K.REMINDER] == due(1)[K.ESCALATION_MANAGER] == -1
+
+
 def test_custom_offsets() -> None:
     rule = ReminderRule(offsets_days=(45, 10))
     assert [r.offset_days for r in due_reminders(EXPIRY, EXPIRY - timedelta(days=30), rule)] == [45]

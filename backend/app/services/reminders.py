@@ -7,11 +7,13 @@ before the email leaves: a worker that dies half-way never causes a second email
 
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 import structlog
 from sqlalchemy import and_, func, or_, select, update
@@ -21,7 +23,7 @@ from sqlalchemy.orm import Session
 from app.core.clock import Clock, local_today, system_clock
 from app.core.config import get_settings
 from app.db.session import tenant_session
-from app.domain.permissions import Role
+from app.domain.permissions import Actor, Permission, ResourceRef, Role, is_allowed
 from app.domain.reminders import (
     DueReminder,
     ReminderKind,
@@ -29,6 +31,7 @@ from app.domain.reminders import (
     inbox_text,
     is_optional,
     reminder_day,
+    responsible_text,
     scheduled_for_utc,
     when_text,
 )
@@ -40,6 +43,7 @@ from app.integrations.email import (
 )
 from app.models import (
     ComplianceItem,
+    ItemCycle,
     Location,
     Membership,
     Organization,
@@ -48,6 +52,7 @@ from app.models import (
 )
 from app.repositories.items import ItemRepository
 from app.repositories.workspace import (
+    MembershipLocationRepository,
     MembershipRepository,
     NotificationRepository,
     ReminderLogRepository,
@@ -73,6 +78,7 @@ class Person:
     email: str
     role: Role
     opted_out: bool
+    membership_id: UUID
 
 
 def _active_people(session: Session, organization_id: UUID) -> dict[UUID, Person]:
@@ -82,10 +88,46 @@ def _active_people(session: Session, organization_id: UUID) -> dict[UUID, Person
         .join(User, User.id == Membership.user_id)
         .where(Membership.status == "active", User.status == "active")
         .with_only_columns(
-            User.id, User.name, User.email, Membership.role, User.email_opt_out_noncritical
+            User.id,
+            User.name,
+            User.email,
+            Membership.role,
+            User.email_opt_out_noncritical,
+            Membership.id,
         )
     )
-    return {r[0]: Person(r[0], r[1], r[2], Role(r[3]), r[4]) for r in rows}
+    return {r[0]: Person(r[0], r[1], r[2], Role(r[3]), r[4], r[5]) for r in rows}
+
+
+class Recipients:
+    """Who hears about an item: the responsible person, and others once it is overdue."""
+
+    def __init__(self, session: Session, organization_id: UUID) -> None:
+        self.people = _active_people(session, organization_id)
+        self.owners = [p for p in self.people.values() if p.role is Role.OWNER]
+        self.locations: dict[UUID, set[UUID]] = defaultdict(set)
+        for link in session.scalars(MembershipLocationRepository(session, organization_id).query()):
+            self.locations[link.membership_id].add(link.location_id)
+
+    def of(self, kind: ReminderKind, item: ComplianceItem, location: Location) -> list[Person]:
+        # Someone must hear about it, also if the responsible person has left.
+        responsible = self.people.get(item.responsible_user_id)
+        reminded = [responsible] if responsible else self.owners
+        if kind is ReminderKind.REMINDER:
+            return reminded
+        found = self._managers(location) if kind is ReminderKind.ESCALATION_MANAGER else self.owners
+        # Not those who get the overdue reminders anyway.
+        return [p for p in found if p not in reminded]
+
+    def _managers(self, location: Location) -> list[Person]:
+        """The one chosen for the location, or else everyone who manages it."""
+        here = [p for p in self.people.values() if self._can_read(p, location.id)]
+        chosen = [p for p in here if p.membership_id == location.manager_membership_id]
+        return chosen or [p for p in here if p.role is Role.MANAGER]
+
+    def _can_read(self, person: Person, location_id: UUID) -> bool:
+        actor = Actor(person.user_id, person.role, frozenset(self.locations[person.membership_id]))
+        return is_allowed(actor, Permission.ITEMS_READ, ResourceRef(location_id=location_id))
 
 
 class ReminderPlanner:
@@ -99,7 +141,7 @@ class ReminderPlanner:
         self.clock = clock
         self.logs = ReminderLogRepository(session, organization_id)
         self.notifications = NotificationRepository(session, organization_id)
-        self.messages: dict[UUID, str] = {}  # by item
+        self.messages: dict[tuple[UUID, str], str] = {}  # by item and kind
 
     def plan(self) -> list[UUID]:
         """The emails that need a worker: new ones, and any whose task got lost.
@@ -117,18 +159,19 @@ class ReminderPlanner:
                     ReminderLog.id,
                     ReminderLog.channel,
                     ReminderLog.item_id,
+                    ReminderLog.kind,
                     ReminderLog.recipient_user_id,
                 )
             ).all()
-            for id_, channel, item_id, user_id in added:
+            for id_, channel, item_id, kind, user_id in added:
                 if channel == EMAIL:
                     new.append(id_)
                 else:
                     self.notifications.add(
                         user_id=user_id,
                         item_id=item_id,
-                        kind=ReminderKind.REMINDER.value,
-                        message=self.messages[item_id],
+                        kind="reminder" if kind == ReminderKind.REMINDER else "escalation",
+                        message=self.messages[item_id, kind],
                     )
         lost = self.session.scalars(
             self.logs.query()
@@ -150,32 +193,35 @@ class ReminderPlanner:
         }
         default = rules.get(None, schedule_of(None))
         furthest = max(o for r in (default, *rules.values()) for o in r.offsets_days)
-        people = _active_people(self.session, self.organization_id)
-        owners = [p for p in people.values() if p.role is Role.OWNER]
+        recipients = Recipients(self.session, self.organization_id)
         items = self.session.execute(
             ItemRepository(self.session, self.organization_id)
             .query()
             .join(Location, Location.id == ComplianceItem.location_id)
+            .join(ItemCycle, ItemCycle.id == ComplianceItem.current_cycle_id)
             .where(
                 ComplianceItem.archived_at.is_(None),
-                ComplianceItem.current_cycle_id.is_not(None),
                 # Two days more, since dates differ between time zones.
                 ComplianceItem.current_expiry_date <= now.date() + timedelta(days=furthest + 2),
             )
-            .add_columns(Location.name, Location.timezone)
+            .add_columns(Location, ItemCycle.acknowledged_at)
         )
-        for item, location, tz in items:
-            today = reminder_day(now, tz)
-            expiry = item.current_expiry_date
-            self.messages[item.id] = inbox_text(
-                item.title, location, expiry, (expiry - local_today(self.clock, tz)).days
+        for item, location, acknowledged_at in items:
+            tz, expiry = location.timezone, item.current_expiry_date
+            days_left = (expiry - local_today(self.clock, tz)).days
+            due_now = due_reminders(
+                expiry,
+                reminder_day(now, tz),
+                rules.get(item.id, default),
+                acknowledged_at.astimezone(ZoneInfo(tz)).date() if acknowledged_at else None,
             )
-            for due in due_reminders(item.current_expiry_date, today, rules.get(item.id, default)):
+            for due in due_now:
+                text = inbox_text(item.title, location.name, expiry, days_left)
                 if due.kind is not ReminderKind.REMINDER:
-                    continue  # escalations: US-23
-                # Someone must hear about it, also if the responsible person has left.
-                responsible = people.get(item.responsible_user_id)
-                for person in [responsible] if responsible else owners:
+                    responsible = recipients.people.get(item.responsible_user_id)
+                    text += f" {responsible_text(responsible.name if responsible else None)}"
+                self.messages[item.id, due.kind.value] = text
+                for person in recipients.of(due.kind, item, location):
                     yield self._row(item, due, person, tz, IN_APP)
                     if not (person.opted_out and is_optional(due.kind, due.offset_days)):
                         yield self._row(item, due, person, tz, EMAIL)
@@ -197,7 +243,10 @@ class ReminderPlanner:
         }
 
     def _without_older(self, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        """After a schedule change, an earlier step can look new. Never go back to one."""
+        """After a schedule change, an earlier step can look new. Never go back to one.
+
+        People hear of an escalation once: another day for it does not make it a new one.
+        """
         latest: dict[tuple[Any, ...], int] = {}
         if rows:
             key = (
@@ -213,15 +262,14 @@ class ReminderPlanner:
                 .group_by(*key)
             ):
                 latest[tuple(k)] = offset
-        return [
-            r
-            for r in rows
-            if r["offset_days"]
-            < latest.get(
-                (r["cycle_id"], r["kind"], r["channel"], r["recipient_user_id"]),
-                r["offset_days"] + 1,
-            )
-        ]
+
+        def is_new(r: dict[str, Any]) -> bool:
+            sent = latest.get((r["cycle_id"], r["kind"], r["channel"], r["recipient_user_id"]))
+            if sent is None:
+                return True
+            return bool(r["kind"] == ReminderKind.REMINDER.value and r["offset_days"] < sent)
+
+        return [r for r in rows if is_new(r)]
 
 
 class ReminderOutbox:
@@ -249,29 +297,51 @@ class ReminderOutbox:
             .query()
             .join(Location, Location.id == ComplianceItem.location_id)
             .join(Organization, Organization.id == ComplianceItem.organization_id)
+            .join(ItemCycle, ItemCycle.id == ComplianceItem.current_cycle_id)
             .where(
                 ComplianceItem.id == row.item_id,
                 ComplianceItem.archived_at.is_(None),
                 ComplianceItem.current_cycle_id == row.cycle_id,
             )
-            .add_columns(Location.name, Location.timezone, Organization.name)
+            .add_columns(Location.name, Location.timezone, Organization.name, ItemCycle)
         ).one_or_none()
-        person = _active_people(self.session, self.organization_id).get(row.recipient_user_id)
+        people = _active_people(self.session, self.organization_id)
+        person = people.get(row.recipient_user_id)
         # Renewed, archived or deactivated since the reminder was planned.
         if found is None or person is None:
             row.status = "cancelled"
             return None
         row.status = "sending"
         row.attempts += 1
-        item, location, tz, organization = found
+        item, location, tz, organization, cycle = found
         days_left = (item.current_expiry_date - local_today(self.clock, tz)).days
+        kind = ReminderKind(row.kind)
+        if kind is not ReminderKind.REMINDER:
+            responsible = people.get(item.responsible_user_id)
+            extra = [responsible_text(responsible.name if responsible else None)]
+            if cycle.acknowledged_at:
+                helper = self.session.get(User, cycle.acknowledged_by)
+                day = cycle.acknowledged_at.astimezone(ZoneInfo(tz)).date()
+                extra.append(
+                    f"{helper.name if helper else 'Someone'} said on {day.day} {day:%B %Y}"
+                    " that they are working on it."
+                )
+            return escalation_email(
+                item,
+                location=location,
+                organization=organization,
+                person=person,
+                kind=kind,
+                days_left=days_left,
+                extra=extra,
+            )
         return reminder_email(
             item,
             location=location,
             organization=organization,
             person=person,
             days_left=days_left,
-            optional=is_optional(ReminderKind(row.kind), row.offset_days),
+            optional=is_optional(kind, row.offset_days),
         )
 
     def sent(self, reminder_id: UUID, message_id: str | None) -> None:
@@ -368,6 +438,43 @@ def close_stuck(session: Session, clock: Clock = system_clock) -> int:
     return len(stuck)
 
 
+def _about(item: ComplianceItem, location: str, days_left: int) -> list[str]:
+    expiry = item.current_expiry_date
+    lines = [
+        f"“{item.title}” at {location} {when_text(days_left)}.",
+        f"Expiry date: {expiry.day} {expiry:%B %Y}",
+    ]
+    if item.reference_number:
+        lines.append(f"Reference number: {item.reference_number}")
+    return lines
+
+
+def escalation_email(
+    item: ComplianceItem,
+    *,
+    location: str,
+    organization: str,
+    person: Person,
+    kind: ReminderKind,
+    days_left: int,
+    extra: list[str],
+) -> OutgoingEmail:
+    base = get_settings().FRONTEND_URL.rstrip("/")
+    reason = (
+        f"a manager of {location}"
+        if kind is ReminderKind.ESCALATION_MANAGER
+        else f"an owner of {organization}"
+    )
+    return link_email(
+        to=person.email,
+        subject=f"Not renewed: {item.title} {when_text(days_left)}",
+        intro=[*_about(item, location, days_left), *extra],
+        button="Open the item",
+        url=f"{base}/items/{item.id}",
+        footer=[f"You get this as {reason}, because the item has not been renewed."],
+    )
+
+
 def reminder_email(
     item: ComplianceItem,
     *,
@@ -378,13 +485,7 @@ def reminder_email(
     optional: bool,
 ) -> OutgoingEmail:
     base = get_settings().FRONTEND_URL.rstrip("/")
-    expiry = item.current_expiry_date
-    intro = [
-        f"“{item.title}” at {location} {when_text(days_left)}.",
-        f"Expiry date: {expiry.day} {expiry:%B %Y}",
-    ]
-    if item.reference_number:
-        intro.append(f"Reference number: {item.reference_number}")
+    intro = _about(item, location, days_left)
     if days_left < 0:
         intro.append("Renew it as soon as possible, then record the new expiry date.")
     mine = person.user_id == item.responsible_user_id

@@ -26,7 +26,7 @@ import { describeDaysLeft, formatDate } from "@/lib/dates";
 
 import { ArchiveDialog } from "./ArchiveDialog";
 import { ItemActivity } from "./ItemActivity";
-import { useItem, useItemHistory, useItemNames, useSetArchived } from "./api";
+import { useAcknowledge, useItem, useItemHistory, useItemNames, useSetArchived } from "./api";
 import type { ItemDetail } from "./types";
 
 /** What just happened to the item, to confirm it on this page. */
@@ -304,6 +304,7 @@ function Overview({ item, canRenew }: { item: ItemDetail; canRenew: boolean }) {
 
 function NextAction({ item, canRenew }: { item: ItemDetail; canRenew: boolean }) {
   const days = item.days_until_expiry;
+  const acknowledge = useAcknowledge(item.id);
   const [tone, Icon, message] =
     item.status === "archived"
       ? ["slate", FileIcon, "This item is archived. No reminders are sent for it."]
@@ -340,6 +341,35 @@ function NextAction({ item, canRenew }: { item: ItemDetail; canRenew: boolean })
         >
           Renew now
         </Link>
+      )}
+      {item.status === "expired" &&
+        (item.acknowledged_at ? (
+          <p role="status" className="mt-4 text-sm text-slate-800">
+            <strong className="font-semibold">{item.acknowledged_by_name ?? "Someone"}</strong> said
+            on {formatDate(item.acknowledged_at)} that they are working on it.
+          </p>
+        ) : (
+          canRenew && (
+            <>
+              <button
+                type="button"
+                onClick={() => acknowledge.mutate()}
+                disabled={acknowledge.isPending}
+                aria-describedby="acknowledge-hint"
+                className="mt-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-semibold hover:bg-slate-50 disabled:opacity-60"
+              >
+                I&apos;m working on it
+              </button>
+              <p id="acknowledge-hint" className="mt-2 text-sm text-slate-700">
+                If the owners have not been told yet, this gives you a few more days.
+              </p>
+            </>
+          )
+        ))}
+      {acknowledge.isError && (
+        <p role="alert" className="mt-2 text-sm font-medium text-status-expired">
+          Not saved. {acknowledge.error.message}
+        </p>
       )}
     </section>
   );

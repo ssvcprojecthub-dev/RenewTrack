@@ -46,6 +46,7 @@ ID_ROUTES: dict[tuple[str, str], dict[str, Any] | None] = {
     ("GET", "/items/{item_id}"): None,
     ("PATCH", "/items/{item_id}"): {"title": "Taken over"},
     ("POST", "/items/{item_id}/renew"): {"new_expiry_date": "2030-01-01"},
+    ("POST", "/items/{item_id}/acknowledge"): None,
     ("POST", "/items/{item_id}/archive"): None,
     ("POST", "/items/{item_id}/unarchive"): None,
     ("GET", "/items/{item_id}/history"): None,

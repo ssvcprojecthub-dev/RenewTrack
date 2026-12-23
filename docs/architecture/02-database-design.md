@@ -129,7 +129,7 @@ erDiagram
       uuid organization_id FK
       uuid user_id FK
       uuid item_id FK
-      text kind "reminder|undeliverable"
+      text kind "reminder|escalation|undeliverable"
       text message
       timestamptz read_at
     }

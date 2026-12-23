@@ -91,8 +91,18 @@ For an active cycle with expiry `E` in location TZ, at local date `T`:
   recent missed offset fires — no burst of six emails on day one).
 - **Overdue reminder** is due on `E + 1`, `E + 1 + 3k` while unrenewed; its
   `offset_days` is stored as a negative number (`-1`, `-4`, `-7`, ...).
-- **Escalation to location manager** on `E + 1`.
-- **Escalation to owner** on `E + escalate_owner_after_days`.
+- **Escalation to location manager** on `E + 1`: the manager chosen for the location
+  (`manager_membership_id`), if active and able to open the item; otherwise everyone with the
+  manager role at that location. If there is nobody, only the owners hear, on their day.
+- **Escalation to owner** on `max(E, A) + escalate_owner_after_days`, where `A` is the day
+  someone acknowledged the overdue item, if they did.
+
+People hear of an escalation once per cycle, by email and in the app. Those who get the
+overdue reminders themselves are left out.
+
+**Acknowledging** (`POST /items/{id}/acknowledge`) says "I'm working on it". Whoever may renew
+the item can do it once it has expired. Only the first time in a cycle counts, so it postpones
+the owners' escalation but cannot prevent it. The other reminders continue.
 
 Send time: reminders become due at **09:00 location local time** on their day,
 converted to UTC for `scheduled_for`. The planner runs every 15 minutes, which
@@ -139,7 +149,8 @@ nor on the opt-out. The text names the expiry date rather than the days left, si
 read much later.
 
 Renewing or archiving an item, or giving it to someone else, marks its unread reminders as
-read: nobody has to act on them any more. Notices of undeliverable email stay unread.
+read: nobody has to act on them any more. After a change of responsible person, managers and
+owners keep their escalations, since the item is still overdue. Notices of undeliverable email stay unread.
 
 ## 5. Plan limits (US-28)
 
