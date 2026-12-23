@@ -62,7 +62,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-07: Edit or archive an item** (RT-189) | Nanda | Sprint 1 (Wk 3-4) | 3 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 | [#20](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/20) |
 | **US-08: Define renewal cycles** (RT-195) | Nanda | Sprint 1 (Wk 3-4) | 5 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21) |
 | **US-09: Mark an item as renewed** (RT-202) | Nanda | Sprint 2 (Wk 5-6) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23) [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24) |
-| **US-10: Create items from an industry template** (RT-210) | Nanda | Sprint 2 (Wk 5-6) | 5 | 6 / 7 | `█████████░` 86% | 🔄 In Progress |  |  |
+| **US-10: Create items from an industry template** (RT-210) | Nanda | Sprint 2 (Wk 5-6) | 5 | 6 / 7 | `█████████░` 86% | 🔄 In Progress |  | [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30) |
 | **US-11: Import items from CSV** (RT-218) | Nanda | Sprint 2 (Wk 5-6) | 8 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-12: Tags and custom categories (stretch)** (RT-225) | Nanda | Stretch Backlog | 5 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-13: Upload documents to an item** (RT-230) | Nanda | Sprint 2 (Wk 5-6) | 8 | 8 / 8 | `██████████` 100% | ✅ Done | 2026-12-23 | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28) |
@@ -121,6 +121,12 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-217 Playwright e2e test automation (dev writes, QA reviews): templates | Done → **Done** | SamppurnaTH | [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)  |
+| 2026-12-23 | RT-216 API tests (positive, negative, authorization): templates | Done → **Done** | SamppurnaTH | [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)  |
+| 2026-12-23 | RT-215 Unit tests: templates | Done → **Done** | SamppurnaTH | [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)  |
+| 2026-12-23 | RT-213 Template picker and bulk-create review screen with date entry | Done → **Done** | SamppurnaTH | [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)  |
+| 2026-12-23 | RT-212 GET /templates and POST /templates/{id}/apply | Done → **Done** | SamppurnaTH | [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)  |
+| 2026-12-23 | RT-211 ItemTemplate/TemplateItem models and seed scripts for clinic, restaurant, school | Done → **Done** | SamppurnaTH | [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)  |
 | 2026-12-23 | RT-214 Review template content with sector-familiar reviewers; add legal disclaimer | To Do → **In Progress** | Venu Thota |   |
 | 2026-12-23 | RT-217 Playwright e2e test automation (dev writes, QA reviews): templates | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-216 API tests (positive, negative, authorization): templates | To Do → **Done** | Venu Thota |   |
@@ -140,12 +146,6 @@ _None._
 | 2026-12-23 | RT-244 API tests (positive, negative, authorization): document access | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
 | 2026-12-23 | RT-243 Unit tests: document access | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
 | 2026-12-23 | RT-242 Cross-tenant and expired-link download tests | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
-| 2026-12-23 | RT-241 Document list and preview/download actions on item detail | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
-| 2026-12-23 | RT-240 GET /documents/{id}: permission check and short-lived signed URL | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
-| 2026-12-23 | RT-238 Playwright e2e test automation (dev writes, QA reviews): document upload | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
-| 2026-12-23 | RT-237 API tests (positive, negative, authorization): document upload | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
-| 2026-12-23 | RT-236 Unit tests: document upload | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
-| 2026-12-23 | RT-235 File upload abuse tests (renamed extensions, oversized, polyglot, path… | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
 
 ## 8. Weekly plan vs. actual
 
@@ -409,12 +409,12 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
   - [x] `RT-208` API tests (positive, negative, authorization): renewal workflow — Vishnu · 4h · W5 · ✅ Done 2026-12-23 · [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)
   - [x] `RT-209` Playwright e2e test automation (dev writes, QA reviews): renewal workflow — Nanda · 4h · W5 · ✅ Done 2026-12-23 · [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)
 - 🔄 **US-10: Create items from an industry template** (RT-210) — Nanda · 5 SP
-  - [x] `RT-213` Template picker and bulk-create review screen with date entry — Narayana · 8h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-216` API tests (positive, negative, authorization): templates — Vishnu · 4h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-211` ItemTemplate/TemplateItem models and seed scripts for clinic, restaurant, school — Nanda · 8h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-212` GET /templates and POST /templates/{id}/apply — Nanda · 6h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-215` Unit tests: templates — Nanda · 4h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-217` Playwright e2e test automation (dev writes, QA reviews): templates — Nanda · 4h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-213` Template picker and bulk-create review screen with date entry — Narayana · 8h · W5 · ✅ Done 2026-12-23 · [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)
+  - [x] `RT-216` API tests (positive, negative, authorization): templates — Vishnu · 4h · W5 · ✅ Done 2026-12-23 · [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)
+  - [x] `RT-211` ItemTemplate/TemplateItem models and seed scripts for clinic, restaurant, school — Nanda · 8h · W5 · ✅ Done 2026-12-23 · [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)
+  - [x] `RT-212` GET /templates and POST /templates/{id}/apply — Nanda · 6h · W5 · ✅ Done 2026-12-23 · [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)
+  - [x] `RT-215` Unit tests: templates — Nanda · 4h · W5 · ✅ Done 2026-12-23 · [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)
+  - [x] `RT-217` Playwright e2e test automation (dev writes, QA reviews): templates — Nanda · 4h · W5 · ✅ Done 2026-12-23 · [#30](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/30)
   - [ ] `RT-214` Review template content with sector-familiar reviewers; add legal disclaimer — Venu Thota · 6h · W5 · 🔄 In Progress
 - ⬜ **US-11: Import items from CSV** (RT-218) — Nanda · 8 SP
   - [ ] `RT-221` Import page: upload, progress, error report display, sample download — Narayana · 8h · W6
