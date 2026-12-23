@@ -65,8 +65,8 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-10: Create items from an industry template** (RT-210) | Nanda | Sprint 2 (Wk 5-6) | 5 | 0 / 7 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-11: Import items from CSV** (RT-218) | Nanda | Sprint 2 (Wk 5-6) | 8 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-12: Tags and custom categories (stretch)** (RT-225) | Nanda | Stretch Backlog | 5 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
-| **US-13: Upload documents to an item** (RT-230) | Nanda | Sprint 2 (Wk 5-6) | 8 | 8 / 8 | `██████████` 100% | ✅ Done | 2026-12-23 | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) |
-| **US-14: View and download documents** (RT-239) | Nanda | Sprint 2 (Wk 5-6) | 5 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 |  |
+| **US-13: Upload documents to an item** (RT-230) | Nanda | Sprint 2 (Wk 5-6) | 8 | 8 / 8 | `██████████` 100% | ✅ Done | 2026-12-23 | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28) |
+| **US-14: View and download documents** (RT-239) | Nanda | Sprint 2 (Wk 5-6) | 5 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28) |
 | **US-15: Delete a document** (RT-246) | Nanda | Sprint 2 (Wk 5-6) | 2 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-16: Dashboard with status counts per location** (RT-251) | Afisha | Sprint 2 (Wk 5-6) | 8 | 6 / 7 | `█████████░` 86% | 🔄 In Progress |  | [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6) [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8) |
 | **US-17: Search and filter item list** (RT-259) | Afisha | Sprint 1 (Wk 3-4) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25) |
@@ -120,6 +120,19 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-245 Playwright e2e test automation (dev writes, QA reviews): document access | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
+| 2026-12-23 | RT-244 API tests (positive, negative, authorization): document access | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
+| 2026-12-23 | RT-243 Unit tests: document access | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
+| 2026-12-23 | RT-242 Cross-tenant and expired-link download tests | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
+| 2026-12-23 | RT-241 Document list and preview/download actions on item detail | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
+| 2026-12-23 | RT-240 GET /documents/{id}: permission check and short-lived signed URL | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
+| 2026-12-23 | RT-238 Playwright e2e test automation (dev writes, QA reviews): document upload | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
+| 2026-12-23 | RT-237 API tests (positive, negative, authorization): document upload | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
+| 2026-12-23 | RT-236 Unit tests: document upload | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
+| 2026-12-23 | RT-235 File upload abuse tests (renamed extensions, oversized, polyglot, path… | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
+| 2026-12-23 | RT-233 S3-compatible private storage adapter with generated keys | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
+| 2026-12-23 | RT-232 Server-side MIME/magic-byte validation and 10 MB limit | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
+| 2026-12-23 | RT-231 Document model and POST /items/{id}/documents (multi-file) | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
 | 2026-12-23 | RT-245 Playwright e2e test automation (dev writes, QA reviews): document access | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-244 API tests (positive, negative, authorization): document access | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-243 Unit tests: document access | To Do → **Done** | Venu Thota |   |
@@ -132,19 +145,6 @@ _None._
 | 2026-12-23 | RT-235 File upload abuse tests (renamed extensions, oversized, polyglot, path… | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-233 S3-compatible private storage adapter with generated keys | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-232 Server-side MIME/magic-byte validation and 10 MB limit | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-231 Document model and POST /items/{id}/documents (multi-file) | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-306 API tests (positive, negative, authorization): escalation | Done → **Done** | SamppurnaTH | [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27)  |
-| 2026-12-23 | RT-305 Unit tests: escalation | Done → **Done** | SamppurnaTH | [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27)  |
-| 2026-12-23 | RT-304 Escalation path tests (no manager, deactivated owner, renewed mid-escalation) | Done → **Done** | SamppurnaTH | [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27)  |
-| 2026-12-23 | RT-303 Escalation settings (days) in reminder settings UI | Done → **Done** | SamppurnaTH | [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27)  |
-| 2026-12-23 | RT-302 Acknowledgement tracking and escalation email/in-app notification | Done → **Done** | SamppurnaTH | [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27)  |
-| 2026-12-23 | RT-301 Escalation rules in engine: manager after overdue, owner after N days | Done → **Done** | SamppurnaTH | [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27)  |
-| 2026-12-23 | RT-306 API tests (positive, negative, authorization): escalation | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-305 Unit tests: escalation | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-304 Escalation path tests (no manager, deactivated owner, renewed mid-escalation) | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-303 Escalation settings (days) in reminder settings UI | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-302 Acknowledgement tracking and escalation email/in-app notification | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-301 Escalation rules in engine: manager after overdue, owner after N days | To Do → **Done** | Venu Thota |   |
 
 ## 8. Weekly plan vs. actual
 
@@ -427,20 +427,20 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 
 - ✅ **US-13: Upload documents to an item** (RT-230) — Nanda · 8 SP
   - [x] `RT-234` Drag-and-drop uploader with progress and error states — Narayana · 8h · W5 · ✅ Done 2026-12-21 · [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10)
-  - [x] `RT-235` File upload abuse tests (renamed extensions, oversized, polyglot, path traversal) — Vishnu · 8h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-237` API tests (positive, negative, authorization): document upload — Vishnu · 4h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-231` Document model and POST /items/{id}/documents (multi-file) — Nanda · 8h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-232` Server-side MIME/magic-byte validation and 10 MB limit — Nanda · 6h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-233` S3-compatible private storage adapter with generated keys — Nanda · 6h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-236` Unit tests: document upload — Nanda · 4h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-238` Playwright e2e test automation (dev writes, QA reviews): document upload — Nanda · 4h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-235` File upload abuse tests (renamed extensions, oversized, polyglot, path traversal) — Vishnu · 8h · W5 · ✅ Done 2026-12-23 · [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)
+  - [x] `RT-237` API tests (positive, negative, authorization): document upload — Vishnu · 4h · W5 · ✅ Done 2026-12-23 · [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)
+  - [x] `RT-231` Document model and POST /items/{id}/documents (multi-file) — Nanda · 8h · W5 · ✅ Done 2026-12-23 · [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)
+  - [x] `RT-232` Server-side MIME/magic-byte validation and 10 MB limit — Nanda · 6h · W5 · ✅ Done 2026-12-23 · [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)
+  - [x] `RT-233` S3-compatible private storage adapter with generated keys — Nanda · 6h · W5 · ✅ Done 2026-12-23 · [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)
+  - [x] `RT-236` Unit tests: document upload — Nanda · 4h · W5 · ✅ Done 2026-12-23 · [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)
+  - [x] `RT-238` Playwright e2e test automation (dev writes, QA reviews): document upload — Nanda · 4h · W5 · ✅ Done 2026-12-23 · [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)
 - ✅ **US-14: View and download documents** (RT-239) — Nanda · 5 SP
-  - [x] `RT-241` Document list and preview/download actions on item detail — Narayana · 5h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-242` Cross-tenant and expired-link download tests — Vishnu · 4h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-244` API tests (positive, negative, authorization): document access — Vishnu · 4h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-240` GET /documents/{id}: permission check and short-lived signed URL — Nanda · 8h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-243` Unit tests: document access — Nanda · 4h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-245` Playwright e2e test automation (dev writes, QA reviews): document access — Nanda · 4h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-241` Document list and preview/download actions on item detail — Narayana · 5h · W5 · ✅ Done 2026-12-23 · [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)
+  - [x] `RT-242` Cross-tenant and expired-link download tests — Vishnu · 4h · W5 · ✅ Done 2026-12-23 · [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)
+  - [x] `RT-244` API tests (positive, negative, authorization): document access — Vishnu · 4h · W5 · ✅ Done 2026-12-23 · [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)
+  - [x] `RT-240` GET /documents/{id}: permission check and short-lived signed URL — Nanda · 8h · W5 · ✅ Done 2026-12-23 · [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)
+  - [x] `RT-243` Unit tests: document access — Nanda · 4h · W5 · ✅ Done 2026-12-23 · [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)
+  - [x] `RT-245` Playwright e2e test automation (dev writes, QA reviews): document access — Nanda · 4h · W5 · ✅ Done 2026-12-23 · [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)
 - ⬜ **US-15: Delete a document** (RT-246) — Nanda · 2 SP
   - [ ] `RT-248` Delete action with confirmation — Narayana · 3h · W6
   - [ ] `RT-250` API tests (positive, negative, authorization): document delete — Vishnu · 4h · W6
