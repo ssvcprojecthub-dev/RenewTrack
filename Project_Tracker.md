@@ -58,7 +58,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-03: Invite team members and assign roles** (RT-155) | Surya | Sprint 1 (Wk 3-4) | 5 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13) [#16](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/16) |
 | **US-04: Add and edit locations** (RT-162) | Surya | Sprint 1 (Wk 3-4) | 3 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14) [#16](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/16) |
 | **US-05: Deactivate a team member** (RT-169) | Surya | Sprint 1 (Wk 3-4) | 3 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15) [#16](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/16) |
-| **US-06: Create a compliance item** (RT-180) | Nanda | Sprint 1 (Wk 3-4) | 8 | 8 / 8 | `██████████` 100% | ✅ Done | 2026-12-23 |  |
+| **US-06: Create a compliance item** (RT-180) | Nanda | Sprint 1 (Wk 3-4) | 8 | 8 / 8 | `██████████` 100% | ✅ Done | 2026-12-23 | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19) |
 | **US-07: Edit or archive an item** (RT-189) | Nanda | Sprint 1 (Wk 3-4) | 3 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-08: Define renewal cycles** (RT-195) | Nanda | Sprint 1 (Wk 3-4) | 5 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-09: Mark an item as renewed** (RT-202) | Nanda | Sprint 2 (Wk 5-6) | 8 | 1 / 7 | `█░░░░░░░░░` 14% | 🔄 In Progress |  | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) |
@@ -119,6 +119,14 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-188 Playwright e2e test automation (dev writes, QA reviews): create item/status… | Done → **Done** | SamppurnaTH | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)  |
+| 2026-12-23 | RT-187 API tests (positive, negative, authorization): create item/status logic | Done → **Done** | SamppurnaTH | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)  |
+| 2026-12-23 | RT-186 Unit tests: create item/status logic | Done → **Done** | SamppurnaTH | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)  |
+| 2026-12-23 | RT-185 Item detail page (details, documents, history, activity tabs) | Done → **Done** | SamppurnaTH | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)  |
+| 2026-12-23 | RT-184 Add/Edit item form with validation and error messages | Done → **Done** | SamppurnaTH | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)  |
+| 2026-12-23 | RT-183 Status calculation service (Healthy/90/30/7/Expired/Archived) in location time… | Done → **Done** | SamppurnaTH | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)  |
+| 2026-12-23 | RT-182 POST/GET /items, GET /items/{id} with validation rules and permission checks | Done → **Done** | SamppurnaTH | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)  |
+| 2026-12-23 | RT-181 ComplianceItem + ItemCycle models and migrations | Done → **Done** | SamppurnaTH | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)  |
 | 2026-12-23 | RT-188 Playwright e2e test automation (dev writes, QA reviews): create item/status… | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-187 API tests (positive, negative, authorization): create item/status logic | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-186 Unit tests: create item/status logic | To Do → **Done** | Venu Thota |   |
@@ -136,14 +144,6 @@ _None._
 | 2026-12-23 | RT-175 Playwright e2e test automation (dev writes, QA reviews): deactivation | Done → **Done** | SamppurnaTH | [#16](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/16)  |
 | 2026-12-23 | RT-168 Playwright e2e test automation (dev writes, QA reviews): locations | Done → **Done** | SamppurnaTH | [#16](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/16)  |
 | 2026-12-23 | RT-161 Playwright e2e test automation (dev writes, QA reviews): invitations | Done → **Done** | SamppurnaTH | [#16](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/16)  |
-| 2026-12-23 | RT-146 Playwright e2e test automation (dev writes, QA reviews): registration | Done → **Done** | SamppurnaTH | [#16](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/16)  |
-| 2026-12-23 | RT-175 Playwright e2e test automation (dev writes, QA reviews): deactivation | In Progress → **Done** | Surya |   |
-| 2026-12-23 | RT-168 Playwright e2e test automation (dev writes, QA reviews): locations | In Progress → **Done** | Surya |   |
-| 2026-12-23 | RT-161 Playwright e2e test automation (dev writes, QA reviews): invitations | In Progress → **Done** | Surya |   |
-| 2026-12-23 | RT-146 Playwright e2e test automation (dev writes, QA reviews): registration | In Progress → **Done** | Surya |   |
-| 2026-12-23 | RT-175 Playwright e2e test automation (dev writes, QA reviews): deactivation | To Do → **In Progress** | Surya |   |
-| 2026-12-23 | RT-168 Playwright e2e test automation (dev writes, QA reviews): locations | To Do → **In Progress** | Surya |   |
-| 2026-12-23 | RT-161 Playwright e2e test automation (dev writes, QA reviews): invitations | To Do → **In Progress** | Surya |   |
 
 ## 8. Weekly plan vs. actual
 
@@ -328,14 +328,14 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 #### EP-05 Compliance Items (PRD Epic 2)
 
 - ✅ **US-06: Create a compliance item** (RT-180) — Nanda · 8 SP
-  - [x] `RT-181` ComplianceItem + ItemCycle models and migrations — Nanda · 8h · W3 · ✅ Done 2026-12-23
-  - [x] `RT-182` POST/GET /items, GET /items/{id} with validation rules and permission checks — Nanda · 10h · W3 · ✅ Done 2026-12-23
-  - [x] `RT-187` API tests (positive, negative, authorization): create item/status logic — Vishnu · 4h · W3 · ✅ Done 2026-12-23
-  - [x] `RT-183` Status calculation service (Healthy/90/30/7/Expired/Archived) in location time zone — Nanda · 8h · W3 · ✅ Done 2026-12-23
-  - [x] `RT-184` Add/Edit item form with validation and error messages — Narayana · 10h · W3 · ✅ Done 2026-12-23
-  - [x] `RT-186` Unit tests: create item/status logic — Nanda · 6h · W3 · ✅ Done 2026-12-23
-  - [x] `RT-185` Item detail page (details, documents, history, activity tabs) — Narayana · 10h · W3 · ✅ Done 2026-12-23
-  - [x] `RT-188` Playwright e2e test automation (dev writes, QA reviews): create item/status logic — Nanda · 4h · W3 · ✅ Done 2026-12-23
+  - [x] `RT-181` ComplianceItem + ItemCycle models and migrations — Nanda · 8h · W3 · ✅ Done 2026-12-23 · [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)
+  - [x] `RT-182` POST/GET /items, GET /items/{id} with validation rules and permission checks — Nanda · 10h · W3 · ✅ Done 2026-12-23 · [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)
+  - [x] `RT-187` API tests (positive, negative, authorization): create item/status logic — Vishnu · 4h · W3 · ✅ Done 2026-12-23 · [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)
+  - [x] `RT-183` Status calculation service (Healthy/90/30/7/Expired/Archived) in location time zone — Nanda · 8h · W3 · ✅ Done 2026-12-23 · [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)
+  - [x] `RT-184` Add/Edit item form with validation and error messages — Narayana · 10h · W3 · ✅ Done 2026-12-23 · [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)
+  - [x] `RT-186` Unit tests: create item/status logic — Nanda · 6h · W3 · ✅ Done 2026-12-23 · [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)
+  - [x] `RT-185` Item detail page (details, documents, history, activity tabs) — Narayana · 10h · W3 · ✅ Done 2026-12-23 · [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)
+  - [x] `RT-188` Playwright e2e test automation (dev writes, QA reviews): create item/status logic — Nanda · 4h · W3 · ✅ Done 2026-12-23 · [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)
 - ⬜ **US-07: Edit or archive an item** (RT-189) — Nanda · 3 SP
   - [ ] `RT-190` PATCH /items/{id}, POST /items/{id}/archive with audit hooks — Nanda · 6h · W4
   - [ ] `RT-191` Edit flow and archive confirmation dialog; archived toggle — Narayana · 6h · W4
