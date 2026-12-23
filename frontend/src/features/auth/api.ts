@@ -110,13 +110,11 @@ export function authErrorMessage(error: unknown): {
 
 /**
  * POST /api/v1/auth/register.
- * Creates an organization and its owner account, returning an access token and refresh cookie.
+ * Creates the organization and its owner. There is no session until the emailed link is used.
  */
-export async function registerUser(payload: RegisterPayload): Promise<LoginResult> {
-  const response = await fetch("/api/v1/auth/register", {
+export function registerUser(payload: RegisterPayload): Promise<{ email: string }> {
+  return apiRequest<{ email: string }>("/api/v1/auth/register", {
     method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       organization_name: payload.organization_name.trim(),
       name: payload.name.trim(),
@@ -125,22 +123,22 @@ export async function registerUser(payload: RegisterPayload): Promise<LoginResul
       timezone: payload.timezone ?? (Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"),
     }),
   });
+}
 
-  const body: unknown = await response.json().catch(() => null);
-  if (!response.ok) {
-    throw toApiRequestError(body, response);
-  }
+/** POST /api/v1/auth/verify-email */
+export function verifyEmail(token: string): Promise<void> {
+  return apiRequest<void>("/api/v1/auth/verify-email", {
+    method: "POST",
+    body: JSON.stringify({ token }),
+  });
+}
 
-  const parsed = parseLoginResponse(body);
-  if (!parsed) {
-    throw new ApiRequestError(
-      "Unexpected response from the registration service.",
-      response.status,
-      "UNKNOWN",
-      response.headers.get("x-request-id") ?? undefined,
-    );
-  }
-  return parsed;
+/** POST /api/v1/auth/verify-email/resend. The answer never says whether the account exists. */
+export function resendVerification(email: string): Promise<void> {
+  return apiRequest<void>("/api/v1/auth/verify-email/resend", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
 }
 
 /**

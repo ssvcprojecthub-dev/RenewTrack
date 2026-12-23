@@ -9,21 +9,19 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from tests.accounts import register_and_login
 
 
 def _register_owner(client: TestClient) -> tuple[dict[str, str], str]:
     email = f"ws-{uuid4().hex[:10]}@example.com"
-    r = client.post(
-        "/api/v1/auth/register",
-        json={
-            "organization_name": "Workspace Test Org",
-            "name": "Owner User",
-            "email": email,
-            "password": "Str0ng-Password!",
-            "timezone": "Asia/Kolkata",
-        },
+    r = register_and_login(
+        client,
+        organization_name="Workspace Test Org",
+        name="Owner User",
+        email=email,
+        password="Str0ng-Password!",
+        timezone="Asia/Kolkata",
     )
-    assert r.status_code == 201, r.text
     token = r.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}, r.json()["user"]["id"]
 

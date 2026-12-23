@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     REFRESH_TOKEN_TTL_DAYS: int = 14
     PASSWORD_RESET_TTL_MINUTES: int = 30
     INVITE_TTL_DAYS: int = 7
+    EMAIL_VERIFY_TTL_HOURS: int = 48
     LOGIN_MAX_FAILURES: int = 5
     LOGIN_LOCKOUT_MINUTES: int = 15
 

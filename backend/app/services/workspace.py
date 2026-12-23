@@ -82,7 +82,8 @@ from app.schemas.workspace import (
 )
 from app.services import audit
 from app.services.context import RequestContext
-from app.services.invitations import build_invite_email, send_invite_email
+from app.services.invitations import build_invite_email
+from app.services.mail import send_or_fail
 from app.services.references import (
     require_active_user,
     require_locations,
@@ -546,7 +547,7 @@ class OrgService:
 
     def _email_invite(self, invite: Invitation, org: Organization, raw_token: str) -> None:
         inviter = self.ctx.session.get(User, self.ctx.actor.user_id)
-        send_invite_email(
+        send_or_fail(
             build_invite_email(
                 to=invite.email,
                 organization_name=org.name,

@@ -24,7 +24,7 @@ show up in PRs). This document defines the conventions.
 | Area | Method & path | Permission | Story |
 |------|---------------|-----------|-------|
 | Auth | `POST /auth/register` | public | US-01 |
-| | `POST /auth/verify-email` | public (token) | US-01 |
+| | `POST /auth/verify-email` · `POST /auth/verify-email/resend` | public (token, 48 h, single-use) / rate-limited | US-01 |
 | | `POST /auth/login` | public, rate-limited | US-02 |
 | | `POST /auth/refresh` | refresh cookie | US-02 |
 | | `POST /auth/logout` | auth | US-02 |

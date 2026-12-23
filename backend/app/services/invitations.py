@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from datetime import datetime
-from html import escape
 from uuid import UUID
 
 from sqlalchemy.orm import Session
@@ -15,12 +14,7 @@ from app.core.security import hash_opaque_token, hash_password
 from app.db.session import bind_tenant
 from app.domain.invitations import InviteState, invite_state
 from app.domain.plans import LIMITS, Plan, check_capacity
-from app.integrations.email import (
-    OutgoingEmail,
-    PermanentEmailError,
-    TransientEmailError,
-    get_email_sender,
-)
+from app.integrations.email import OutgoingEmail
 from app.models import Invitation, Location, Membership, Organization
 from app.repositories import auth as auth_repo
 from app.repositories.locations import LocationRepository
@@ -32,6 +26,7 @@ from app.repositories.workspace import (
 from app.schemas.auth import InviteAcceptRequest, InvitePreviewOut
 from app.services import audit
 from app.services.auth import AuthOutcome, issue_session
+from app.services.mail import link_email, one_line
 
 _CANNOT_ACCEPT = {
     InviteState.ACCEPTED: "This invitation has already been used. Sign in instead.",
@@ -49,46 +44,22 @@ def build_invite_email(
     raw_token: str,
 ) -> OutgoingEmail:
     settings = get_settings()
-    # Names are typed by users: collapse whitespace so none can add lines or mail headers.
-    organization = " ".join(organization_name.split())
-    inviter = " ".join(inviter_name.split())
-    url = f"{settings.FRONTEND_URL.rstrip('/')}/accept-invite?token={raw_token}"
-    intro = f"{inviter} has invited you to join {organization} on RenewTrack as {role}."
-    about = "RenewTrack tracks licences, permits and contracts so nothing expires unnoticed."
-    expiry = f"This link works once and expires in {settings.INVITE_TTL_DAYS} days."
-    ignore = "If you were not expecting this, you can safely ignore this email."
-    return OutgoingEmail(
+    organization = one_line(organization_name)
+    return link_email(
         to=to,
         subject=f"Join {organization} on RenewTrack",
-        text=f"Hello,\n\n{intro}\n{about}\n\nAccept the invitation:\n{url}\n\n{expiry}\n{ignore}\n",
-        html=(
-            '<div style="font-family:Arial,sans-serif;font-size:16px;color:#0f172a">'
-            f"<p>Hello,</p><p>{escape(intro)}<br>{escape(about)}</p>"
-            f'<p><a href="{escape(url)}" style="display:inline-block;padding:12px 20px;'
-            "background:#2563eb;color:#ffffff;border-radius:8px;text-decoration:none;"
-            'font-weight:bold">Accept invitation</a></p>'
-            f'<p style="font-size:14px;color:#475569">{escape(expiry)}<br>{escape(ignore)}</p>'
-            "</div>"
-        ),
+        intro=[
+            f"{one_line(inviter_name)} has invited you to join {organization} "
+            f"on RenewTrack as {role}.",
+            "RenewTrack tracks licences, permits and contracts so nothing expires unnoticed.",
+        ],
+        button="Accept invitation",
+        url=f"{settings.FRONTEND_URL.rstrip('/')}/accept-invite?token={raw_token}",
+        footer=[
+            f"This link works once and expires in {settings.INVITE_TTL_DAYS} days.",
+            "If you were not expecting this, you can safely ignore this email.",
+        ],
     )
-
-
-def send_invite_email(msg: OutgoingEmail) -> None:
-    """Raises if the email cannot be sent, so the caller's transaction saves nothing."""
-    try:
-        get_email_sender().send(msg)
-    except PermanentEmailError as exc:
-        raise AppError(
-            ErrorCode.VALIDATION_ERROR,
-            "The email server rejected this address. Check it and try again.",
-            status_code=422,
-        ) from exc
-    except TransientEmailError as exc:
-        raise AppError(
-            ErrorCode.INTERNAL_ERROR,
-            "The invitation email could not be sent. Try again in a few minutes.",
-            status_code=503,
-        ) from exc
 
 
 def _load_pending(

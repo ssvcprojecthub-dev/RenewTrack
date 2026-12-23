@@ -36,6 +36,20 @@ class RegisterRequest(Schema):
         return _check_password_strength(v)
 
 
+class RegisterResponse(BaseModel):
+    """The account opens once the emailed link is used, so there is no session yet."""
+
+    email: str
+
+
+class EmailVerifyRequest(Schema):
+    token: str = Field(min_length=1, max_length=200)
+
+
+class EmailVerifyResend(Schema):
+    email: EmailStr
+
+
 class LoginRequest(Schema):
     email: EmailStr
     password: str = Field(max_length=128)

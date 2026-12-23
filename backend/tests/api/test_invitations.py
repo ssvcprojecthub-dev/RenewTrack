@@ -36,7 +36,7 @@ class Outbox:
 def outbox(monkeypatch):
     monkeypatch.setattr("app.services.auth._check_rate_limit", lambda *a, **k: True)
     box = Outbox()
-    monkeypatch.setattr("app.services.invitations.get_email_sender", lambda: box)
+    monkeypatch.setattr("app.services.mail.get_email_sender", lambda: box)
     return box
 
 

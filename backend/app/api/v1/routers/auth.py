@@ -10,6 +10,8 @@ from app.api.deps import DbSession
 from app.core.config import get_settings
 from app.core.errors import AppError, ErrorCode
 from app.schemas.auth import (
+    EmailVerifyRequest,
+    EmailVerifyResend,
     InviteAcceptRequest,
     InvitePreviewOut,
     InvitePreviewRequest,
@@ -17,6 +19,7 @@ from app.schemas.auth import (
     PasswordResetConfirm,
     PasswordResetRequest,
     RegisterRequest,
+    RegisterResponse,
     TokenResponse,
 )
 from app.services import auth as auth_service
@@ -64,23 +67,33 @@ def _client_ip(request: Request) -> str | None:
 
 @router.post(
     "/register",
-    response_model=TokenResponse,
-    summary="Register organization + owner (US-01)",
+    response_model=RegisterResponse,
+    summary="Register organization + owner, and email a confirmation link (US-01)",
     status_code=status.HTTP_201_CREATED,
 )
-def register(
-    body: RegisterRequest,
-    request: Request,
-    response: Response,
-    session: DbSession,
-) -> TokenResponse:
+def register(body: RegisterRequest, request: Request, session: DbSession) -> RegisterResponse:
     outcome = auth_service.register(session, body, ip=_client_ip(request))
     if outcome.error is not None:
         raise outcome.error
-    if outcome.token_response is None or outcome.refresh_token is None:
-        raise AppError(ErrorCode.INTERNAL_ERROR, "Authentication failed", status_code=500)
-    _set_refresh_cookie(response, outcome.refresh_token)
-    return outcome.token_response
+    return RegisterResponse(email=str(body.email).strip().lower())
+
+
+@router.post(
+    "/verify-email",
+    summary="Confirm an email address with the emailed link (US-01)",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def verify_email(body: EmailVerifyRequest, request: Request, session: DbSession) -> None:
+    auth_service.verify_email(session, body, ip=_client_ip(request))
+
+
+@router.post(
+    "/verify-email/resend",
+    summary="Send the confirmation link again (US-01)",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def resend_verification(body: EmailVerifyResend, session: DbSession) -> None:
+    auth_service.resend_verification(session, body)
 
 
 @router.post(

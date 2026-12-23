@@ -6,7 +6,6 @@ import { AlertIcon, EyeIcon, EyeOffIcon, LockIcon, MailIcon } from "@/components
 import { Logo } from "@/components/Logo";
 
 import { authErrorMessage, registerUser } from "./api";
-import { useAuth } from "./AuthProvider";
 import { passwordMeetsPolicy } from "./passwordPolicy";
 
 type FieldErrors = {
@@ -20,7 +19,6 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // US-01: Organization + owner registration form.
 export function RegisterPage() {
-  const { signIn } = useAuth();
   const navigate = useNavigate();
 
   const [organizationName, setOrganizationName] = useState("");
@@ -100,8 +98,7 @@ export function RegisterPage() {
         email,
         password,
       });
-      signIn(result.accessToken, result.role);
-      navigate("/dashboard", { replace: true });
+      navigate("/verify-email", { replace: true, state: { email: result.email } });
     } catch (error) {
       const friendly = authErrorMessage(error);
       setErrorBanner({ message: friendly.message, requestId: friendly.requestId });

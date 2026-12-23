@@ -17,6 +17,7 @@ from app.models import (
     TemplateItem,
     User,
 )
+from tests.accounts import register_and_login
 
 pytestmark = pytest.mark.db
 PW = "Str0ng-Password!"
@@ -33,17 +34,14 @@ def client():
 
 
 def owner():
-    r = client().post(
-        A + "/auth/register",
-        json={
-            "organization_name": "Org X",
-            "name": "Own Er",
-            "email": f"o-{uuid4().hex[:10]}@example.com",
-            "password": PW,
-            "timezone": "UTC",
-        },
+    r = register_and_login(
+        client(),
+        organization_name="Org X",
+        name="Own Er",
+        email=f"o-{uuid4().hex[:10]}@example.com",
+        password=PW,
+        timezone="UTC",
     )
-    assert r.status_code == 201, r.text
     with SystemSessionLocal() as s, s.begin():  # the free plan allows only one location
         org = s.get(Organization, UUID(r.json()["user"]["organization_id"]))
         assert org is not None

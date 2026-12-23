@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from tests.accounts import register_and_login
 
 
 def _unique_email(prefix: str = "user") -> str:
@@ -21,17 +22,14 @@ def test_register_login_refresh_and_logout_flow() -> None:
     password = "Str0ng-Password!"
 
     # Register organization + owner
-    reg = client.post(
-        "/api/v1/auth/register",
-        json={
-            "organization_name": "Acme Clinic",
-            "name": "Asha Rao",
-            "email": email,
-            "password": password,
-            "timezone": "Asia/Kolkata",
-        },
+    reg = register_and_login(
+        client,
+        organization_name="Acme Clinic",
+        name="Asha Rao",
+        email=email,
+        password=password,
+        timezone="Asia/Kolkata",
     )
-    assert reg.status_code == 201, reg.text
     reg_body = reg.json()
     assert reg_body["token_type"] == "bearer"
     assert reg_body["role"] == "owner"
@@ -94,16 +92,13 @@ def test_login_lockout_after_five_failures() -> None:
     email = _unique_email("lockout")
     password = "Str0ng-Password!"
 
-    reg = client.post(
-        "/api/v1/auth/register",
-        json={
-            "organization_name": "Lockout Test Org",
-            "name": "Tester",
-            "email": email,
-            "password": password,
-        },
+    register_and_login(
+        client,
+        organization_name="Lockout Test Org",
+        name="Tester",
+        email=email,
+        password=password,
     )
-    assert reg.status_code == 201
 
     for attempt in range(4):
         bad = client.post("/api/v1/auth/login", json={"email": email, "password": "wrong-password"})
