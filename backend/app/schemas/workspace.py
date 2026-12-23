@@ -193,6 +193,8 @@ class ItemDetailOut(BaseModel):
     issue_date: date | None = None
     cycle_type: CycleType
     cycle_custom_days: int | None = None
+    # From the cycle (US-08). None: the user has to enter it.
+    suggested_next_expiry: date | None = None
     status: ItemStatus
     days_until_expiry: int
     issuing_authority: str | None = None

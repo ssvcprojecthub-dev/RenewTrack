@@ -42,7 +42,10 @@ class ComplianceItem(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
             ["locations.organization_id", "locations.id"],
             name="fk_items_location_same_org",
         ),
-        CheckConstraint("cycle_type <> 'custom' OR cycle_custom_days > 0", name="custom_days"),
+        # coalesce: a check that comes out as NULL would let the row through.
+        CheckConstraint(
+            "cycle_type <> 'custom' OR coalesce(cycle_custom_days, 0) > 0", name="custom_days"
+        ),
         Index(
             "ix_items_org_expiry_active",
             "organization_id",

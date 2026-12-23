@@ -132,6 +132,15 @@ describe("ItemDetailPage", () => {
     expect(screen.getByRole("link", { name: "Renew" })).toBeInTheDocument();
   });
 
+  it.each([
+    ["2028-03-31", "31 Mar 2028 (suggested when you renew)"],
+    [null, "You enter it when you renew"],
+  ])("shows the next expiry date from the API (%s)", async (date, text) => {
+    fetchItemMock.mockResolvedValue({ ...ITEM, suggested_next_expiry: date });
+    renderPage(<ItemDetailPage />, at);
+    expect(await screen.findByText(text)).toBeInTheDocument();
+  });
+
   it("archives the item only after confirmation", async () => {
     fetchItemMock.mockResolvedValue(ITEM);
     vi.mocked(setArchived).mockResolvedValue();

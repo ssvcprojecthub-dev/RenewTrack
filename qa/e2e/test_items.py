@@ -39,14 +39,28 @@ def test_add_an_item_from_scratch(page: Page, workspace: Workspace) -> None:
     issued.fill(in_days(-360))
     page.get_by_label("Renewal cycle").select_option("custom")
     page.get_by_label("Days between renewals").fill("365")
+    upcoming = datetime.now(UTC).date() + timedelta(days=5 + 365)
+    suggested = f"{upcoming.day} {upcoming:%b %Y}"
+    expect(page.get_by_role("main")).to_contain_text(f"{suggested} is suggested")
     page.get_by_label("Reference number (optional)").fill("FSC/2026/0042")
     create.click()
 
     expect(heading(page, "Fire Safety Certificate")).to_be_visible()
     expect(page.get_by_role("status")).to_contain_text("Item added")
     overview = page.get_by_role("tabpanel", name="Overview")
-    for text in ("Expiring in 7", "Every 365 days", "Main Clinic", "Fire safety", "Olivia Owner"):
+    for text in (
+        "Expiring in 7",
+        "Every 365 days",
+        suggested,
+        "Main Clinic",
+        "Fire safety",
+        "Olivia Owner",
+    ):
         expect(overview).to_contain_text(text, ignore_case=True)
+    # The renewal page, the item page and the API agree on the suggestion (US-08).
+    page.get_by_role("link", name="Renew", exact=True).click()
+    expect(page.get_by_label("New expiry date")).to_have_value(upcoming.isoformat())
+    page.get_by_role("link", name="Cancel").click()
     page.get_by_role("tab", name="Renewal history").click()
     expect(page.get_by_role("list", name="Renewal history")).to_contain_text("Current cycle")
 
@@ -120,7 +134,10 @@ def test_edit_and_archive_an_item(page: Page, workspace: Workspace) -> None:
 
     open_page(page, "Items")
     expect(page.get_by_text("No items yet.")).to_be_visible()
-    page.get_by_role("checkbox", name="Show archived items").check()
+    # Its state is in the address, so it changes just after the click. check() would not wait.
+    show_archived = page.get_by_role("checkbox", name="Show archived items")
+    show_archived.click()
+    expect(show_archived).to_be_checked()
     expect(page.get_by_role("link", name="Lift permit").first).to_be_visible()
     open_page(page, "Dashboard")
     page.get_by_role("link", name="Archived").first.click()

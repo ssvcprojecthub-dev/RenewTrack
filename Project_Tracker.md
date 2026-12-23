@@ -9,20 +9,20 @@
 
 | Measure | Done / Total | Progress |
 |---|---|---|
-| MVP work items (tasks + sub-tasks) | 53 / 333 | `███░░░░░░░░░░░░░░░░░` 16% |
-| MVP effort (hours) | 316h / 1696h | `████░░░░░░░░░░░░░░░░` 19% |
-| MVP features (user stories) | 6 / 25 | `█████░░░░░░░░░░░░░░░` 24% |
-| MVP story points | 27 / 144 | `████░░░░░░░░░░░░░░░░` 19% |
-| All items incl. stretch | 53 / 361 | `███░░░░░░░░░░░░░░░░░` 15% |
+| MVP work items (tasks + sub-tasks) | 59 / 333 | `████░░░░░░░░░░░░░░░░` 18% |
+| MVP effort (hours) | 347h / 1696h | `████░░░░░░░░░░░░░░░░` 20% |
+| MVP features (user stories) | 7 / 25 | `██████░░░░░░░░░░░░░░` 28% |
+| MVP story points | 32 / 144 | `████░░░░░░░░░░░░░░░░` 22% |
+| All items incl. stretch | 59 / 361 | `███░░░░░░░░░░░░░░░░░` 16% |
 
-**Work items by status:** ✅ Done: **53**  ·  👀 In Review: **0**  ·  🔄 In Progress: **2**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **306**
+**Work items by status:** ✅ Done: **59**  ·  👀 In Review: **0**  ·  🔄 In Progress: **2**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **300**
 
 ## 2. Sprint progress
 
 | Sprint | Focus | Items done | Hours done | Story points | Progress | Status |
 |---|---|---|---|---|---|---|
 | **Sprint 0 (Wk 1-2)** | Discovery, planning, design, scaffolding | 0 / 71 | 0h / 302h | 0 / 0 | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
-| **Sprint 1 (Wk 3-4)** | Foundation: auth, orgs, roles, locations, items CRUD, first deploy | 44 / 91 | 243h / 481h | 27 / 45 | `██████░░░░░░` 48% | 🔄 In Progress |
+| **Sprint 1 (Wk 3-4)** | Foundation: auth, orgs, roles, locations, items CRUD, first deploy | 50 / 91 | 274h / 481h | 32 / 45 | `███████░░░░░` 55% | 🔄 In Progress |
 | **Sprint 2 (Wk 5-6)** | Core features — feature freeze at end of week 6 | 9 / 118 | 73h / 626h | 0 / 99 | `█░░░░░░░░░░░` 8% | 🔄 In Progress |
 | **Sprint 3 (Wk 7)** | Hardening: bugs, performance, security, a11y, load | 0 / 33 | 0h / 208h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | **Sprint 4 (Wk 8)** | Release, QA sign-off, pilot onboarding, handover | 0 / 20 | 0h / 79h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
@@ -37,7 +37,7 @@
 | EP-02 Planning, Design & Architecture | — | 0 / 19 | 0h / 142h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | EP-03 DevOps, CI/CD & Environments | — | 0 / 15 | 0h / 79h | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
 | EP-04 Accounts, Organizations & Roles (PRD Epic 1) | 4 / 5 | 31 / 36 | 159h / 213h | `██████████░░` 86% | 🔄 In Progress |
-| EP-05 Compliance Items (PRD Epic 2) | 2 / 7 | 14 / 43 | 94h / 253h | `████░░░░░░░░` 33% | 🔄 In Progress |
+| EP-05 Compliance Items (PRD Epic 2) | 3 / 7 | 20 / 43 | 125h / 253h | `██████░░░░░░` 47% | 🔄 In Progress |
 | EP-06 Documents (PRD Epic 3) | 0 / 3 | 1 / 18 | 8h / 92h | `█░░░░░░░░░░░` 6% | 🔄 In Progress |
 | EP-07 Dashboard, Search & Calendar (PRD Epic 4) | 0 / 4 | 6 / 23 | 35h / 127h | `███░░░░░░░░░` 26% | 🔄 In Progress |
 | EP-08 Reminders & Escalation (PRD Epic 5) | 0 / 6 | 0 / 32 | 0h / 183h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
@@ -60,7 +60,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-05: Deactivate a team member** (RT-169) | Surya | Sprint 1 (Wk 3-4) | 3 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15) [#16](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/16) |
 | **US-06: Create a compliance item** (RT-180) | Nanda | Sprint 1 (Wk 3-4) | 8 | 8 / 8 | `██████████` 100% | ✅ Done | 2026-12-23 | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19) |
 | **US-07: Edit or archive an item** (RT-189) | Nanda | Sprint 1 (Wk 3-4) | 3 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 |  |
-| **US-08: Define renewal cycles** (RT-195) | Nanda | Sprint 1 (Wk 3-4) | 5 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
+| **US-08: Define renewal cycles** (RT-195) | Nanda | Sprint 1 (Wk 3-4) | 5 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 |  |
 | **US-09: Mark an item as renewed** (RT-202) | Nanda | Sprint 2 (Wk 5-6) | 8 | 1 / 7 | `█░░░░░░░░░` 14% | 🔄 In Progress |  | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) |
 | **US-10: Create items from an industry template** (RT-210) | Nanda | Sprint 2 (Wk 5-6) | 5 | 0 / 7 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-11: Import items from CSV** (RT-218) | Nanda | Sprint 2 (Wk 5-6) | 8 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -91,10 +91,10 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 |---|---|---|---|---|---|---|
 | **Venu Thota** | 0 / 78 | 1 | 0 | 0h / 332h | `░░░░░░░░░░` 0% | RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR |
 | **Afisha** | 3 / 44 | 0 | 0 | 16h / 232h | `█░░░░░░░░░` 7% | RT-96 Environment setup and onboarding checklist - Afisha |
-| **Nanda** | 8 / 56 | 0 | 0 | 50h / 247h | `█░░░░░░░░░` 14% | RT-95 Environment setup and onboarding checklist - Nanda |
-| **Narayana** | 10 / 40 | 1 | 0 | 77h / 275h | `██░░░░░░░░` 25% | RT-241 Document list and preview/download actions on item detail |
+| **Nanda** | 11 / 56 | 0 | 0 | 67h / 247h | `██░░░░░░░░` 20% | RT-95 Environment setup and onboarding checklist - Nanda |
+| **Narayana** | 11 / 40 | 1 | 0 | 81h / 275h | `███░░░░░░░` 28% | RT-241 Document list and preview/download actions on item detail |
 | **Surya** | 23 / 53 | 0 | 0 | 121h / 275h | `████░░░░░░` 43% | RT-94 Environment setup and onboarding checklist - Surya |
-| **Vishnu** | 9 / 62 | 0 | 0 | 52h / 335h | `█░░░░░░░░░` 15% | RT-98 Environment setup and onboarding checklist - Vishnu |
+| **Vishnu** | 11 / 62 | 0 | 0 | 62h / 335h | `██░░░░░░░░` 18% | RT-98 Environment setup and onboarding checklist - Vishnu |
 
 _Counts cover MVP sprints only (stretch backlog excluded). “Next up” = first item in the person's sequence whose dependencies are done._
 
@@ -119,6 +119,15 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-201 API tests (positive, negative, authorization): cycle calculation | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-200 Unit tests: cycle calculation | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-199 Date edge-case test matrix (Jan 31, Feb 29, DST) for cycle calculation | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-198 Cycle selector with next-expiry preview | In Progress → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-197 Persist cycle type on item and expose in API | In Progress → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-196 Renewal-cycle date calculator (month-end, leap year, custom days) | In Progress → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-198 Cycle selector with next-expiry preview | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-197 Persist cycle type on item and expose in API | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-196 Renewal-cycle date calculator (month-end, leap year, custom days) | To Do → **In Progress** | Venu Thota |   |
 | 2026-12-23 | RT-194 Playwright e2e test automation (dev writes, QA reviews): edit/archive | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-193 API tests (positive, negative, authorization): edit/archive | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-192 Unit tests: edit/archive | To Do → **Done** | Venu Thota |   |
@@ -135,15 +144,6 @@ _None._
 | 2026-12-23 | RT-182 POST/GET /items, GET /items/{id} with validation rules and permission checks | Done → **Done** | SamppurnaTH | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)  |
 | 2026-12-23 | RT-181 ComplianceItem + ItemCycle models and migrations | Done → **Done** | SamppurnaTH | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)  |
 | 2026-12-23 | RT-188 Playwright e2e test automation (dev writes, QA reviews): create item/status… | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-187 API tests (positive, negative, authorization): create item/status logic | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-186 Unit tests: create item/status logic | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-185 Item detail page (details, documents, history, activity tabs) | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-184 Add/Edit item form with validation and error messages | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-183 Status calculation service (Healthy/90/30/7/Expired/Archived) in location time… | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-182 POST/GET /items, GET /items/{id} with validation rules and permission checks | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-181 ComplianceItem + ItemCycle models and migrations | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-154 Playwright e2e test automation (dev writes, QA reviews): login/reset | Done → **Done** | SamppurnaTH | [#18](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/18)  |
-| 2026-12-23 | RT-153 API tests (positive, negative, authorization): login/reset | Done → **Done** | SamppurnaTH | [#18](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/18)  |
 
 ## 8. Weekly plan vs. actual
 
@@ -152,7 +152,7 @@ _None._
 | Week 1 | 34 | 0 | 111h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 2 | 37 | 0 | 191h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 3 | 45 | 27 | 273h | 161h | `███████░░░░░` 60% |
-| Week 4 | 46 | 17 | 208h | 82h | `████░░░░░░░░` 37% |
+| Week 4 | 46 | 23 | 208h | 113h | `██████░░░░░░` 50% |
 | Week 5 | 65 | 9 | 387h | 73h | `██░░░░░░░░░░` 14% |
 | Week 6 | 53 | 0 | 239h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 7 | 33 | 0 | 208h | 0h | `░░░░░░░░░░░░` 0% |
@@ -251,7 +251,7 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 </details>
 
 <details open>
-<summary><b>Sprint 1 (Wk 3-4)</b> — 44 / 91 done · 243h / 481h</summary>
+<summary><b>Sprint 1 (Wk 3-4)</b> — 50 / 91 done · 274h / 481h</summary>
 
 #### EP-00 Project Administration & Intern Program
 
@@ -342,13 +342,13 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
   - [x] `RT-192` Unit tests: edit/archive — Nanda · 4h · W4 · ✅ Done 2026-12-23
   - [x] `RT-194` Playwright e2e test automation (dev writes, QA reviews): edit/archive — Nanda · 4h · W4 · ✅ Done 2026-12-23
   - [x] `RT-193` API tests (positive, negative, authorization): edit/archive — Vishnu · 4h · W4 · ✅ Done 2026-12-23
-- ⬜ **US-08: Define renewal cycles** (RT-195) — Nanda · 5 SP
-  - [ ] `RT-198` Cycle selector with next-expiry preview — Narayana · 4h · W4
-  - [ ] `RT-196` Renewal-cycle date calculator (month-end, leap year, custom days) — Nanda · 8h · W4
-  - [ ] `RT-197` Persist cycle type on item and expose in API — Nanda · 3h · W4
-  - [ ] `RT-199` Date edge-case test matrix (Jan 31, Feb 29, DST) for cycle calculation — Vishnu · 6h · W4
-  - [ ] `RT-200` Unit tests: cycle calculation — Nanda · 6h · W4
-  - [ ] `RT-201` API tests (positive, negative, authorization): cycle calculation — Vishnu · 4h · W4
+- ✅ **US-08: Define renewal cycles** (RT-195) — Nanda · 5 SP
+  - [x] `RT-198` Cycle selector with next-expiry preview — Narayana · 4h · W4 · ✅ Done 2026-12-23
+  - [x] `RT-196` Renewal-cycle date calculator (month-end, leap year, custom days) — Nanda · 8h · W4 · ✅ Done 2026-12-23
+  - [x] `RT-197` Persist cycle type on item and expose in API — Nanda · 3h · W4 · ✅ Done 2026-12-23
+  - [x] `RT-199` Date edge-case test matrix (Jan 31, Feb 29, DST) for cycle calculation — Vishnu · 6h · W4 · ✅ Done 2026-12-23
+  - [x] `RT-200` Unit tests: cycle calculation — Nanda · 6h · W4 · ✅ Done 2026-12-23
+  - [x] `RT-201` API tests (positive, negative, authorization): cycle calculation — Vishnu · 4h · W4 · ✅ Done 2026-12-23
 
 #### EP-07 Dashboard, Search & Calendar (PRD Epic 4)
 

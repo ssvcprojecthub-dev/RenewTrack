@@ -17,7 +17,8 @@ import type { Me } from "@/features/auth/fetchMe";
 import { can, canLookAfter, canOnItem } from "@/features/auth/permissions";
 import { NoAccess } from "@/features/auth/RequirePermission";
 import { useMe } from "@/features/auth/useMe";
-import { CYCLE_LABEL } from "@/lib/recurrence";
+import { formatDate } from "@/lib/dates";
+import { CYCLE_LABEL, suggestNextExpiry } from "@/lib/recurrence";
 
 import type { RenewedState } from "./ItemDetailPage";
 import type { CycleType } from "./types";
@@ -40,10 +41,14 @@ type Values = {
 type Field = keyof Values;
 type Errors = Partial<Record<Field, string>>;
 
+const validDays = (text: string) => {
+  const days = Number(text);
+  return Number.isInteger(days) && days >= 1 && days <= 3650;
+};
+
 /** The API checks the same things; these messages say what to do about it. */
 export function validate(v: Values, isEdit: boolean): Errors {
   const errors: Errors = {};
-  const days = Number(v.days);
   if (v.title.trim().length < 2) errors.title = "Enter a title of at least 2 characters.";
   if (!v.location) errors.location = "Choose a location.";
   if (!v.responsible) errors.responsible = "Choose who is responsible.";
@@ -52,7 +57,7 @@ export function validate(v: Values, isEdit: boolean): Errors {
   if (!isEdit && v.issued && v.expiry && v.issued >= v.expiry) {
     errors.issued = "The issue date must be before the expiry date.";
   }
-  if (v.cycle === "custom" && !(Number.isInteger(days) && days >= 1 && days <= 3650)) {
+  if (v.cycle === "custom" && !validDays(v.days)) {
     errors.days = "Enter a whole number of days from 1 to 3650.";
   }
   return errors;
@@ -265,6 +270,15 @@ function ItemForm({ item, me, locations, categories, members }: FormProps) {
       )}
     </div>
   );
+  // The same suggestion as on the renewal page. Nothing until the dates and days make sense.
+  const daysOk = values.cycle !== "custom" || validDays(values.days);
+  const next = daysOk
+    ? suggestNextExpiry(values.expiry, values.cycle, Number(values.days) || null)
+    : null;
+  const preview =
+    values.cycle === "none"
+      ? "You enter the new expiry date each time you renew."
+      : next && `When you renew, ${formatDate(next)} is suggested as the next expiry date.`;
   const back = item ? `/items/${item.id}` : "/items";
 
   return (
@@ -413,6 +427,9 @@ function ItemForm({ item, me, locations, categories, members }: FormProps) {
               "Days between renewals",
               <input {...field("days")} type="number" min={1} max={3650} />,
             )}
+          <p aria-live="polite" className="text-sm text-slate-600 sm:col-span-2">
+            {preview}
+          </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
