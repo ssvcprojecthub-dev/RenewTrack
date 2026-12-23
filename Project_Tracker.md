@@ -57,7 +57,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-02: Login, logout and password reset** (RT-147) | Surya | Sprint 1 (Wk 3-4) | 5 | 4 / 7 | `██████░░░░` 57% | 🔄 In Progress |  | [#9](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9) |
 | **US-03: Invite team members and assign roles** (RT-155) | Surya | Sprint 1 (Wk 3-4) | 5 | 5 / 6 | `████████░░` 83% | 🔄 In Progress |  | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13) |
 | **US-04: Add and edit locations** (RT-162) | Surya | Sprint 1 (Wk 3-4) | 3 | 5 / 6 | `████████░░` 83% | 🔄 In Progress |  | [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14) |
-| **US-05: Deactivate a team member** (RT-169) | Surya | Sprint 1 (Wk 3-4) | 3 | 5 / 6 | `████████░░` 83% | 🔄 In Progress |  |  |
+| **US-05: Deactivate a team member** (RT-169) | Surya | Sprint 1 (Wk 3-4) | 3 | 5 / 6 | `████████░░` 83% | 🔄 In Progress |  | [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15) |
 | **US-06: Create a compliance item** (RT-180) | Nanda | Sprint 1 (Wk 3-4) | 8 | 0 / 8 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-07: Edit or archive an item** (RT-189) | Nanda | Sprint 1 (Wk 3-4) | 3 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-08: Define renewal cycles** (RT-195) | Nanda | Sprint 1 (Wk 3-4) | 5 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -119,6 +119,11 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-174 API tests (positive, negative, authorization): deactivation | Done → **Done** | SamppurnaTH | [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15)  |
+| 2026-12-23 | RT-173 Unit tests: deactivation | Done → **Done** | SamppurnaTH | [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15)  |
+| 2026-12-23 | RT-172 Deactivate action with confirmation and reassign prompt | Done → **Done** | SamppurnaTH | [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15)  |
+| 2026-12-23 | RT-171 Bulk reassign items of a deactivated user | Done → **Done** | SamppurnaTH | [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15)  |
+| 2026-12-23 | RT-170 Deactivate/reactivate member; block login and invalidate sessions | Done → **Done** | SamppurnaTH | [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15)  |
 | 2026-12-23 | RT-174 API tests (positive, negative, authorization): deactivation | To Do → **Done** | Surya |   |
 | 2026-12-23 | RT-173 Unit tests: deactivation | To Do → **Done** | Surya |   |
 | 2026-12-23 | RT-172 Deactivate action with confirmation and reassign prompt | To Do → **Done** | Surya |   |
@@ -139,11 +144,6 @@ _None._
 | 2026-12-23 | RT-158 Team and roles page with invite dialog, pending invites and revoke | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
 | 2026-12-23 | RT-157 Invitation email template and GET /org/members, PATCH /org/members/{id} | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
 | 2026-12-23 | RT-156 POST /org/invites, revoke, accept flow; 7-day expiry; role applied on acceptance | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
-| 2026-12-23 | RT-145 API tests (positive, negative, authorization): registration | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
-| 2026-12-23 | RT-144 Unit tests: registration | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
-| 2026-12-23 | RT-142 Email verification token flow and verification email | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
-| 2026-12-23 | RT-141 POST /auth/register with password policy and argon2/bcrypt hashing | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
-| 2026-12-23 | RT-140 Create Organization/User/Membership models and Alembic migration | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
 
 ## 8. Weekly plan vs. actual
 
@@ -318,11 +318,11 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
   - [x] `RT-164` Assign members to locations via membership — Surya · 4h · W3 · ✅ Done 2026-12-23 · [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14)
   - [x] `RT-166` Unit tests: locations — Surya · 4h · W3 · ✅ Done 2026-12-23 · [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14)
 - 🔄 **US-05: Deactivate a team member** (RT-169) — Surya · 3 SP
-  - [x] `RT-172` Deactivate action with confirmation and reassign prompt — Narayana · 4h · W4 · ✅ Done 2026-12-23
-  - [x] `RT-174` API tests (positive, negative, authorization): deactivation — Vishnu · 4h · W4 · ✅ Done 2026-12-23
-  - [x] `RT-170` Deactivate/reactivate member; block login and invalidate sessions — Surya · 5h · W4 · ✅ Done 2026-12-23
-  - [x] `RT-171` Bulk reassign items of a deactivated user — Surya · 4h · W4 · ✅ Done 2026-12-23
-  - [x] `RT-173` Unit tests: deactivation — Surya · 4h · W4 · ✅ Done 2026-12-23
+  - [x] `RT-172` Deactivate action with confirmation and reassign prompt — Narayana · 4h · W4 · ✅ Done 2026-12-23 · [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15)
+  - [x] `RT-174` API tests (positive, negative, authorization): deactivation — Vishnu · 4h · W4 · ✅ Done 2026-12-23 · [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15)
+  - [x] `RT-170` Deactivate/reactivate member; block login and invalidate sessions — Surya · 5h · W4 · ✅ Done 2026-12-23 · [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15)
+  - [x] `RT-171` Bulk reassign items of a deactivated user — Surya · 4h · W4 · ✅ Done 2026-12-23 · [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15)
+  - [x] `RT-173` Unit tests: deactivation — Surya · 4h · W4 · ✅ Done 2026-12-23 · [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15)
   - [ ] `RT-175` Playwright e2e test automation (dev writes, QA reviews): deactivation — Surya · 4h · W4
 
 #### EP-05 Compliance Items (PRD Epic 2)
