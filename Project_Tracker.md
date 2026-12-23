@@ -61,7 +61,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-06: Create a compliance item** (RT-180) | Nanda | Sprint 1 (Wk 3-4) | 8 | 8 / 8 | `██████████` 100% | ✅ Done | 2026-12-23 | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19) |
 | **US-07: Edit or archive an item** (RT-189) | Nanda | Sprint 1 (Wk 3-4) | 3 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 | [#20](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/20) |
 | **US-08: Define renewal cycles** (RT-195) | Nanda | Sprint 1 (Wk 3-4) | 5 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21) |
-| **US-09: Mark an item as renewed** (RT-202) | Nanda | Sprint 2 (Wk 5-6) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23) |
+| **US-09: Mark an item as renewed** (RT-202) | Nanda | Sprint 2 (Wk 5-6) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23) [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24) |
 | **US-10: Create items from an industry template** (RT-210) | Nanda | Sprint 2 (Wk 5-6) | 5 | 0 / 7 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-11: Import items from CSV** (RT-218) | Nanda | Sprint 2 (Wk 5-6) | 8 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-12: Tags and custom categories (stretch)** (RT-225) | Nanda | Stretch Backlog | 5 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -72,8 +72,8 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-17: Search and filter item list** (RT-259) | Afisha | Sprint 1 (Wk 3-4) | 8 | 0 / 7 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-18: Month calendar view** (RT-267) | Afisha | Sprint 2 (Wk 5-6) | 5 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-19: Export filtered list to CSV** (RT-273) | Nanda | Sprint 2 (Wk 5-6) | 3 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
-| **US-20: Configure reminder schedule** (RT-278) | Afisha | Sprint 2 (Wk 5-6) | 5 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 |  |
-| **US-21: Email reminders at each offset** (RT-284) | Afisha | Sprint 2 (Wk 5-6) | 13 | 9 / 9 | `██████████` 100% | ✅ Done | 2026-12-23 |  |
+| **US-20: Configure reminder schedule** (RT-278) | Afisha | Sprint 2 (Wk 5-6) | 5 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24) |
+| **US-21: Email reminders at each offset** (RT-284) | Afisha | Sprint 2 (Wk 5-6) | 13 | 9 / 9 | `██████████` 100% | ✅ Done | 2026-12-23 | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24) |
 | **US-22: In-app notifications** (RT-294) | Afisha | Sprint 2 (Wk 5-6) | 5 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-23: Escalation for overdue/ignored items** (RT-300) | Afisha | Sprint 2 (Wk 5-6) | 8 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-24: Weekly summary email (stretch)** (RT-307) | Afisha | Stretch Backlog | 5 | 0 / 3 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -119,6 +119,21 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-293 API tests (positive, negative, authorization): reminder engine | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
+| 2026-12-23 | RT-292 Unit tests: reminder engine | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
+| 2026-12-23 | RT-291 Time-zone/DST reminder timing tests | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
+| 2026-12-23 | RT-290 Reminder duplication tests (restart, retry, concurrent workers) | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
+| 2026-12-23 | RT-289 Opt-out of non-critical emails (escalations for expired items cannot be… | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
+| 2026-12-23 | RT-288 Reminder email template (HTML + text) with deep link | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
+| 2026-12-23 | RT-287 Email sender with retries (3x backoff) and delivery result logging… | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
+| 2026-12-23 | RT-286 ReminderLog with unique (item, cycle, offset, channel) for idempotency | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
+| 2026-12-23 | RT-285 Celery/APScheduler job every 15 minutes generating due reminders | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
+| 2026-12-23 | RT-283 Playwright e2e test automation (dev writes, QA reviews): reminder rules | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
+| 2026-12-23 | RT-282 API tests (positive, negative, authorization): reminder rules | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
+| 2026-12-23 | RT-281 Unit tests: reminder rules | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
+| 2026-12-23 | RT-280 Reminder settings page and per-item override UI | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
+| 2026-12-23 | RT-279 ReminderRule model; GET/PATCH /settings/reminders; per-item override | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
+| 2026-12-23 | RT-204 Cancel pending reminders of the old cycle and schedule for new cycle | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
 | 2026-12-23 | RT-293 API tests (positive, negative, authorization): reminder engine | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-292 Unit tests: reminder engine | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-291 Time-zone/DST reminder timing tests | To Do → **Done** | Venu Thota |   |
@@ -129,21 +144,6 @@ _None._
 | 2026-12-23 | RT-286 ReminderLog with unique (item, cycle, offset, channel) for idempotency | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-285 Celery/APScheduler job every 15 minutes generating due reminders | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-283 Playwright e2e test automation (dev writes, QA reviews): reminder rules | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-282 API tests (positive, negative, authorization): reminder rules | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-281 Unit tests: reminder rules | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-280 Reminder settings page and per-item override UI | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-279 ReminderRule model; GET/PATCH /settings/reminders; per-item override | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-204 Cancel pending reminders of the old cycle and schedule for new cycle | In Progress → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-209 Playwright e2e test automation (dev writes, QA reviews): renewal workflow | Done → **Done** | SamppurnaTH | [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)  |
-| 2026-12-23 | RT-208 API tests (positive, negative, authorization): renewal workflow | Done → **Done** | SamppurnaTH | [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)  |
-| 2026-12-23 | RT-207 Unit tests: renewal workflow | Done → **Done** | SamppurnaTH | [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)  |
-| 2026-12-23 | RT-206 Write audit entry on renewal | Done → **Done** | SamppurnaTH | [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)  |
-| 2026-12-23 | RT-203 POST /items/{id}/renew: create new ItemCycle, keep history, reset status | Done → **Done** | SamppurnaTH | [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)  |
-| 2026-12-23 | RT-209 Playwright e2e test automation (dev writes, QA reviews): renewal workflow | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-208 API tests (positive, negative, authorization): renewal workflow | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-207 Unit tests: renewal workflow | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-206 Write audit entry on renewal | In Progress → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-203 POST /items/{id}/renew: create new ItemCycle, keep history, reset status | In Progress → **Done** | Venu Thota |   |
 
 ## 8. Weekly plan vs. actual
 
@@ -399,7 +399,7 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 #### EP-05 Compliance Items (PRD Epic 2)
 
 - ✅ **US-09: Mark an item as renewed** (RT-202) — Nanda · 8 SP
-  - [x] `RT-204` Cancel pending reminders of the old cycle and schedule for new cycle — Afisha · 6h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-204` Cancel pending reminders of the old cycle and schedule for new cycle — Afisha · 6h · W5 · ✅ Done 2026-12-23 · [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)
   - [x] `RT-205` Mark-as-renewed dialog (fewer than 3 clicks from dashboard) and renewal history view — Narayana · 10h · W5 · ✅ Done 2026-12-21 · [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10)
   - [x] `RT-203` POST /items/{id}/renew: create new ItemCycle, keep history, reset status — Nanda · 10h · W5 · ✅ Done 2026-12-23 · [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)
   - [x] `RT-206` Write audit entry on renewal — Nanda · 2h · W5 · ✅ Done 2026-12-23 · [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)
@@ -471,21 +471,21 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 #### EP-08 Reminders & Escalation (PRD Epic 5)
 
 - ✅ **US-20: Configure reminder schedule** (RT-278) — Afisha · 5 SP
-  - [x] `RT-279` ReminderRule model; GET/PATCH /settings/reminders; per-item override — Afisha · 8h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-281` Unit tests: reminder rules — Afisha · 4h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-283` Playwright e2e test automation (dev writes, QA reviews): reminder rules — Afisha · 4h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-280` Reminder settings page and per-item override UI — Narayana · 8h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-282` API tests (positive, negative, authorization): reminder rules — Vishnu · 4h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-279` ReminderRule model; GET/PATCH /settings/reminders; per-item override — Afisha · 8h · W5 · ✅ Done 2026-12-23 · [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)
+  - [x] `RT-281` Unit tests: reminder rules — Afisha · 4h · W5 · ✅ Done 2026-12-23 · [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)
+  - [x] `RT-283` Playwright e2e test automation (dev writes, QA reviews): reminder rules — Afisha · 4h · W5 · ✅ Done 2026-12-23 · [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)
+  - [x] `RT-280` Reminder settings page and per-item override UI — Narayana · 8h · W5 · ✅ Done 2026-12-23 · [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)
+  - [x] `RT-282` API tests (positive, negative, authorization): reminder rules — Vishnu · 4h · W5 · ✅ Done 2026-12-23 · [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)
 - ✅ **US-21: Email reminders at each offset** (RT-284) — Afisha · 13 SP
-  - [x] `RT-285` Celery/APScheduler job every 15 minutes generating due reminders — Afisha · 10h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-286` ReminderLog with unique (item, cycle, offset, channel) for idempotency — Afisha · 6h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-287` Email sender with retries (3x backoff) and delivery result logging (sent/failed/bounced) — Afisha · 10h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-288` Reminder email template (HTML + text) with deep link — Afisha · 5h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-289` Opt-out of non-critical emails (escalations for expired items cannot be disabled) — Afisha · 4h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-292` Unit tests: reminder engine — Afisha · 8h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-290` Reminder duplication tests (restart, retry, concurrent workers) — Vishnu · 8h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-291` Time-zone/DST reminder timing tests — Vishnu · 6h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-293` API tests (positive, negative, authorization): reminder engine — Vishnu · 4h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-285` Celery/APScheduler job every 15 minutes generating due reminders — Afisha · 10h · W5 · ✅ Done 2026-12-23 · [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)
+  - [x] `RT-286` ReminderLog with unique (item, cycle, offset, channel) for idempotency — Afisha · 6h · W5 · ✅ Done 2026-12-23 · [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)
+  - [x] `RT-287` Email sender with retries (3x backoff) and delivery result logging (sent/failed/bounced) — Afisha · 10h · W5 · ✅ Done 2026-12-23 · [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)
+  - [x] `RT-288` Reminder email template (HTML + text) with deep link — Afisha · 5h · W5 · ✅ Done 2026-12-23 · [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)
+  - [x] `RT-289` Opt-out of non-critical emails (escalations for expired items cannot be disabled) — Afisha · 4h · W5 · ✅ Done 2026-12-23 · [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)
+  - [x] `RT-292` Unit tests: reminder engine — Afisha · 8h · W5 · ✅ Done 2026-12-23 · [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)
+  - [x] `RT-290` Reminder duplication tests (restart, retry, concurrent workers) — Vishnu · 8h · W5 · ✅ Done 2026-12-23 · [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)
+  - [x] `RT-291` Time-zone/DST reminder timing tests — Vishnu · 6h · W5 · ✅ Done 2026-12-23 · [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)
+  - [x] `RT-293` API tests (positive, negative, authorization): reminder engine — Vishnu · 4h · W5 · ✅ Done 2026-12-23 · [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)
 - ⬜ **US-22: In-app notifications** (RT-294) — Afisha · 5 SP
   - [ ] `RT-295` Notification model; GET /notifications, PATCH /notifications/{id}/read — Afisha · 6h · W6
   - [ ] `RT-296` Notifications panel with unread badge and links — Afisha · 8h · W6
