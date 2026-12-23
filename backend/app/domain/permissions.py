@@ -109,6 +109,12 @@ def is_allowed(actor: Actor, permission: Permission, resource: ResourceRef | Non
     return in_location and resource.responsible_user_id == actor.user_id
 
 
+def can_look_after(candidate: Actor, location_id: UUID) -> bool:
+    """Could they renew an item at this location if they were responsible for it?"""
+    item = ResourceRef(location_id=location_id, responsible_user_id=candidate.user_id)
+    return is_allowed(candidate, Permission.ITEMS_RENEW, item)
+
+
 def can_grant_role(granter: Role, target: Role) -> bool:
     """Only owners grant owner; otherwise a user can grant roles below their own."""
     if target is Role.OWNER:

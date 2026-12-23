@@ -256,7 +256,7 @@ export function ItemFormPage() {
             >
               {people.map((m) => (
                 <option key={m.user_id} value={m.user_id}>
-                  {m.name} ({m.email})
+                  {m.name} ({m.status === "active" ? m.email : m.status})
                 </option>
               ))}
             </select>

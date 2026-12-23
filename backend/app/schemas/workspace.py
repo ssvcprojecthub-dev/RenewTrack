@@ -87,6 +87,27 @@ class MemberUpdate(Schema):
     location_ids: list[UUID] | None = None
 
 
+class MemberItemsOut(BaseModel):
+    """How many active items someone is responsible for at one location."""
+
+    location_id: UUID
+    location_name: str
+    items: int
+
+
+class LocationAssignment(Schema):
+    location_id: UUID
+    member_id: UUID
+
+
+class ReassignRequest(Schema):
+    assignments: list[LocationAssignment] = Field(min_length=1, max_length=500)
+
+
+class ReassignOut(BaseModel):
+    reassigned: int
+
+
 class InviteCreate(Schema):
     email: EmailStr
     role: str

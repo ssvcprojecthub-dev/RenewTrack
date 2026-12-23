@@ -4553,10 +4553,10 @@
     155
    ],
    "seq": 29,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Surya",
    "pr": null,
    "notes": null
   },
@@ -4581,10 +4581,10 @@
     170
    ],
    "seq": 30,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Surya",
    "pr": null,
    "notes": null
   },
@@ -4609,10 +4609,10 @@
     170
    ],
    "seq": 15,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Surya",
    "pr": null,
    "notes": null
   },
@@ -4637,10 +4637,10 @@
     171
    ],
    "seq": 31,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Surya",
    "pr": null,
    "notes": null
   },
@@ -4665,10 +4665,10 @@
     171
    ],
    "seq": 18,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Surya",
    "pr": null,
    "notes": null
   },
@@ -11475,6 +11475,76 @@
    "date": "2026-12-23",
    "id": 167,
    "from": "To Do",
+   "to": "Done",
+   "by": "Surya"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 170,
+   "from": "To Do",
+   "to": "In Progress",
+   "by": "Surya"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 171,
+   "from": "To Do",
+   "to": "In Progress",
+   "by": "Surya"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 172,
+   "from": "To Do",
+   "to": "In Progress",
+   "by": "Surya"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 173,
+   "from": "To Do",
+   "to": "In Progress",
+   "by": "Surya"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 174,
+   "from": "To Do",
+   "to": "In Progress",
+   "by": "Surya"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 170,
+   "from": "In Progress",
+   "to": "Done",
+   "by": "Surya"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 171,
+   "from": "In Progress",
+   "to": "Done",
+   "by": "Surya"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 172,
+   "from": "In Progress",
+   "to": "Done",
+   "by": "Surya"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 173,
+   "from": "In Progress",
+   "to": "Done",
+   "by": "Surya"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 174,
+   "from": "In Progress",
    "to": "Done",
    "by": "Surya"
   }

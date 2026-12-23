@@ -8,6 +8,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { formatDate } from "@/lib/dates";
 
 import { grantableRoles } from "./grantableRoles";
+import { HandOverDialog } from "./HandOverDialog";
 import { InviteDialog } from "./InviteDialog";
 import { useLocations } from "./LocationChecklist";
 import { MemberLocationsDialog } from "./MemberLocationsDialog";
@@ -18,6 +19,7 @@ export function TeamPage() {
   const { role } = useAuth();
   const [inviting, setInviting] = useState(false);
   const [assigning, setAssigning] = useState<Member | null>(null);
+  const [handingOver, setHandingOver] = useState<Member | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const refreshInvites = () => void qc.invalidateQueries({ queryKey: ["org-invites"] });
@@ -52,14 +54,17 @@ export function TeamPage() {
     onSettled: refreshInvites,
   });
 
-  const toggleStatus = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: "active" | "deactivated" }) =>
-      apiRequest<Member>(`/api/v1/org/members/${id}`, {
+  const reactivate = useMutation({
+    mutationFn: (m: Member) =>
+      apiRequest<Member>(`/api/v1/org/members/${m.id}`, {
         method: "PATCH",
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status: "active" }),
       }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["org-members"] }),
-    onError: (err) => setError(err instanceof Error ? err.message : "Could not update member."),
+    onSuccess: (_, m) => {
+      setNotice(`${m.name} was reactivated and can sign in again.`);
+      void qc.invalidateQueries({ queryKey: ["org-members"] });
+    },
+    onError: (err) => setError(err instanceof Error ? err.message : "Could not reactivate."),
   });
 
   function whereabouts(m: Member): string {
@@ -68,6 +73,9 @@ export function TeamPage() {
     if (names.length > 0) return names.map((l) => l.name).join(", ");
     return locations.data ? "No location, so they see no items" : "";
   }
+
+  /** The API enforces the same rule. */
+  const manages = (m: Member) => grantableRoles(role).some((r) => r === m.role);
 
   const open = (invites.data ?? []).filter((i) => !i.revoked_at && !i.accepted_at);
 
@@ -135,7 +143,7 @@ export function TeamPage() {
                   <p className="break-all text-sm text-slate-600">{m.email}</p>
                   <p className="text-sm text-slate-600">{whereabouts(m)}</p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium capitalize text-slate-700">
                     {m.role}
                   </span>
@@ -148,7 +156,7 @@ export function TeamPage() {
                   >
                     {m.status}
                   </span>
-                  {m.role !== "admin" && grantableRoles(role).some((r) => r === m.role) && (
+                  {m.role !== "admin" && m.status === "active" && manages(m) && (
                     <button
                       type="button"
                       aria-label={`Change locations for ${m.name}`}
@@ -161,18 +169,35 @@ export function TeamPage() {
                       Locations
                     </button>
                   )}
-                  {m.role !== "owner" && (
+                  {manages(m) && (
                     <button
                       type="button"
-                      onClick={() =>
-                        toggleStatus.mutate({
-                          id: m.id,
-                          status: m.status === "active" ? "deactivated" : "active",
-                        })
+                      aria-label={
+                        m.status === "active"
+                          ? `Deactivate ${m.name}`
+                          : `Reassign ${m.name}'s items`
                       }
+                      onClick={() => {
+                        reset();
+                        setHandingOver(m);
+                      }}
                       className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
                     >
-                      {m.status === "active" ? "Deactivate" : "Reactivate"}
+                      {m.status === "active" ? "Deactivate" : "Reassign items"}
+                    </button>
+                  )}
+                  {manages(m) && m.status !== "active" && (
+                    <button
+                      type="button"
+                      aria-label={`Reactivate ${m.name}`}
+                      disabled={reactivate.isPending}
+                      onClick={() => {
+                        reset();
+                        reactivate.mutate(m);
+                      }}
+                      className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                    >
+                      Reactivate
                     </button>
                   )}
                 </div>
@@ -256,6 +281,19 @@ export function TeamPage() {
             setNotice(`Locations for ${assigning.name} were saved.`);
             setAssigning(null);
             void qc.invalidateQueries({ queryKey: ["org-members"] });
+          }}
+        />
+      )}
+      {handingOver && (
+        <HandOverDialog
+          member={handingOver}
+          members={members.data ?? []}
+          onClose={() => setHandingOver(null)}
+          onDone={(done) => {
+            setNotice(done);
+            setHandingOver(null);
+            // The responsible person also shows in items and the dashboard.
+            void qc.invalidateQueries();
           }}
         />
       )}

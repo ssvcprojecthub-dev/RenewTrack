@@ -160,7 +160,8 @@ class ItemService:
             raise PermissionDenied()
         if data.category_id is not None:
             require_category(self.ctx, data.category_id)
-        if data.responsible_user_id is not None:
+        # An item may stay with someone who was deactivated, but not be given to them.
+        if data.responsible_user_id not in (None, item.responsible_user_id):
             require_active_user(self.ctx, data.responsible_user_id)
         before = {
             "title": item.title,

@@ -349,6 +349,11 @@ class OrgService:
                     "You cannot deactivate your own account.",
                     status_code=422,
                 )
+            if data.status == "active" and member.status != "active":
+                org = self.ctx.session.get(Organization, self.ctx.organization_id)
+                if org is None:
+                    raise NotFound("Organization")
+                self._require_seat(org)
             member.status = data.status
             if data.status == "deactivated":
                 self.ctx.session.execute(

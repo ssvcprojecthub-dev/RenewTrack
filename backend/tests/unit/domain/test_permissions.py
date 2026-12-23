@@ -10,6 +10,7 @@ from app.domain.permissions import (
     ResourceRef,
     Role,
     can_grant_role,
+    can_look_after,
     is_allowed,
 )
 
@@ -75,3 +76,18 @@ def test_staff_own_items_only() -> None:
 )
 def test_role_grant_hierarchy(granter: Role, target: Role, ok: bool) -> None:
     assert can_grant_role(granter, target) is ok
+
+
+@pytest.mark.parametrize(
+    ("role", "own_location", "elsewhere"),
+    [
+        (R.OWNER, True, True),
+        (R.ADMIN, True, True),
+        (R.MANAGER, True, False),
+        (R.STAFF, True, False),
+        (R.VIEWER, False, False),
+    ],
+)
+def test_who_can_take_over_items(role, own_location, elsewhere):
+    assert can_look_after(actor(role), LOC_A) is own_location
+    assert can_look_after(actor(role), LOC_B) is elsewhere
