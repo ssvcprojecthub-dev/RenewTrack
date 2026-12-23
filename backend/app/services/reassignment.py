@@ -7,12 +7,13 @@ from uuid import UUID
 
 from sqlalchemy import Select
 
+from app.core.clock import Clock, system_clock
 from app.core.errors import AppError, ErrorCode, NotFound, PermissionDenied
 from app.domain.permissions import Role, can_grant_role
 from app.models import ComplianceItem, Location, Membership, User
 from app.repositories.items import ItemRepository
 from app.repositories.locations import LocationRepository
-from app.repositories.workspace import MembershipRepository
+from app.repositories.workspace import MembershipRepository, NotificationRepository
 from app.schemas.workspace import MemberItemsOut, ReassignOut, ReassignRequest
 from app.services import audit
 from app.services.context import RequestContext
@@ -22,8 +23,10 @@ from app.services.references import member_can_look_after, require_locations
 class ReassignmentService:
     """Archived items stay with the person who looked after them, as a record."""
 
-    def __init__(self, ctx: RequestContext) -> None:
+    def __init__(self, ctx: RequestContext, clock: Clock = system_clock) -> None:
         self.ctx = ctx
+        self.clock = clock
+        self.notifications = NotificationRepository(ctx.session, ctx.organization_id)
         self.items = ItemRepository(ctx.session, ctx.organization_id)
         self.locations = LocationRepository(ctx.session, ctx.organization_id)
         self.memberships = MembershipRepository(ctx.session, ctx.organization_id)
@@ -58,6 +61,7 @@ class ReassignmentService:
         for item in rows:
             before = {"responsible_user_id": str(item.responsible_user_id)}
             item.responsible_user_id = new_owner[item.location_id].user_id
+            self.notifications.settle(item.id, self.clock.now_utc())
             audit.record(
                 self.ctx.session,
                 organization_id=self.ctx.organization_id,

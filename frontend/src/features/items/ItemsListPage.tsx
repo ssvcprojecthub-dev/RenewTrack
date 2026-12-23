@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { apiDownload } from "@/api/workspace";
 import { CloseIcon, PlusIcon, SearchIcon } from "@/components/icons";
+import { Pagination } from "@/components/Pagination";
 import { QueryError } from "@/components/QueryError";
 import { STATUS_META } from "@/components/StatusBadge";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -22,7 +23,6 @@ import {
   type ItemFilters,
 } from "./filters";
 import { ItemRows } from "./ItemRows";
-import { Pagination } from "./Pagination";
 
 const PAGE_SIZE = 25;
 

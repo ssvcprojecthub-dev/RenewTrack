@@ -129,6 +129,7 @@ erDiagram
       uuid organization_id FK
       uuid user_id FK
       uuid item_id FK
+      text kind "reminder|undeliverable"
       text message
       timestamptz read_at
     }
@@ -191,6 +192,7 @@ CREATE INDEX ix_items_tags         ON compliance_items USING gin (tags);
 CREATE INDEX ix_reminders_pending  ON reminder_logs (status, scheduled_for) WHERE status = 'pending';
 CREATE INDEX ix_audit_org_time     ON audit_logs (organization_id, created_at DESC);
 CREATE INDEX ix_notif_user_unread  ON notifications (user_id) WHERE read_at IS NULL;
+CREATE INDEX ix_notif_user_created ON notifications (user_id, created_at);
 ```
 
 Search (US-17) has no index of its own. It looks for parts of words, and only among one

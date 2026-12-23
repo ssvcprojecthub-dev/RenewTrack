@@ -90,6 +90,7 @@ export type CalendarData = {
 export type NotificationItem = {
   id: string;
   item_id: string | null;
+  kind: string;
   message: string;
   read_at: string | null;
   created_at: string;

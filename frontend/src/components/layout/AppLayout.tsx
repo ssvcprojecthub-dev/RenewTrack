@@ -21,6 +21,7 @@ import { Logo } from "@/components/Logo";
 import { useAuth, type Role } from "@/features/auth/AuthProvider";
 import { can, PAGE_NEEDS, type GuardedPath } from "@/features/auth/permissions";
 import { useMe } from "@/features/auth/useMe";
+import { NotificationBell } from "@/features/notifications/NotificationBell";
 
 type NavItem = { to: GuardedPath; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> };
 
@@ -107,13 +108,7 @@ export function AppLayout() {
             <Brand compact />
           </div>
           <div className="ml-auto flex items-center gap-2 sm:gap-4">
-            <Link
-              to="/notifications"
-              className="rounded-full p-2 text-slate-600 hover:bg-slate-100"
-              aria-label="Notifications"
-            >
-              <BellIcon />
-            </Link>
+            <NotificationBell />
             <div className="flex items-center gap-3 border-l border-slate-200 pl-3 sm:pl-4">
               <Link
                 to="/account"

@@ -12,7 +12,7 @@ from pydantic import BaseModel, EmailStr, Field
 
 from app.domain.recurrence import CycleType
 from app.domain.status import ItemStatus
-from app.schemas.common import PageQuery, Schema
+from app.schemas.common import PageMeta, PageQuery, Schema
 
 # ---------- Categories ----------
 
@@ -262,6 +262,7 @@ class DocumentOut(BaseModel):
 class NotificationOut(BaseModel):
     id: UUID
     item_id: UUID | None = None
+    kind: str = Field(description="reminder, or undeliverable: an email that did not arrive")
     message: str
     read_at: datetime | None = None
     created_at: datetime
@@ -269,7 +270,8 @@ class NotificationOut(BaseModel):
 
 class NotificationListOut(BaseModel):
     data: list[NotificationOut]
-    unread_count: int
+    unread_count: int = Field(description="Of all pages")
+    meta: PageMeta
 
 
 # ---------- Settings / Reminder Rules (US-20) ----------

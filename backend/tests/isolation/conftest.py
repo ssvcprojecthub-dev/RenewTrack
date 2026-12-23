@@ -115,6 +115,7 @@ def _populate(org: Org) -> None:
                 organization_id=org.id,
                 user_id=org.user_id,
                 item_id=item.id,
+                kind="reminder",
                 message=f"Note {org.marker}",
             )
         )

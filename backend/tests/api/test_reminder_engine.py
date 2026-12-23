@@ -69,11 +69,11 @@ class Org:
     def send(self, id_, mailer, now=datetime(2031, 6, 23, 9, tzinfo=UTC)):
         return deliver(self.id, id_, mailer, at(now))
 
-    def rows(self):
+    def rows(self, channel="email"):
         with SystemSessionLocal() as s:
             return s.scalars(
                 select(ReminderLog)
-                .where(ReminderLog.organization_id == self.id)
+                .where(ReminderLog.organization_id == self.id, ReminderLog.channel == channel)
                 .order_by(ReminderLog.offset_days.desc())
             ).all()
 
@@ -232,7 +232,11 @@ def test_a_bounce_tells_owners_and_admins(org):
     org.send(id_, Mailer(PermanentEmailError("no such mailbox")))
     assert org.seen() == [(7, "bounced")]
     with SystemSessionLocal() as s:
-        notes = s.scalars(select(Notification).where(Notification.organization_id == org.id)).all()
+        notes = s.scalars(
+            select(Notification).where(
+                Notification.organization_id == org.id, Notification.kind == "undeliverable"
+            )
+        ).all()
     assert {str(n.user_id) for n in notes} == {org.me, admin}
     assert {str(n.item_id) for n in notes} == {item}
     assert "“Fire permit” could not be delivered to Mem Ber" in notes[0].message

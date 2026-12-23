@@ -99,6 +99,12 @@ def is_optional(kind: ReminderKind, offset_days: int) -> bool:
     return kind is ReminderKind.REMINDER and offset_days > OPTIONAL_BEYOND_DAYS
 
 
+def inbox_text(title: str, location: str, expiry: date, days_left: int) -> str:
+    """For the inbox, where it may be read much later: names the date, not the days left."""
+    verb = "expired" if days_left < 0 else "expires"
+    return f"“{title}” at {location} {verb} on {expiry.day} {expiry:%B %Y}."
+
+
 def when_text(days_left: int) -> str:
     """How an email says it: "expires in 30 days"."""
     if days_left < 0:
