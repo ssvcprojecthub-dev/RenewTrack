@@ -1,7 +1,6 @@
 import { ApiRequestError, toApiRequestError } from "@/api/errors";
+import { parseSession, type Session } from "@/api/session";
 import { apiRequest } from "@/api/workspace";
-
-import type { Role } from "./AuthProvider";
 
 export type LoginCredentials = {
   email: string;
@@ -15,36 +14,6 @@ export type RegisterPayload = {
   password: string;
   timezone?: string;
 };
-
-export type LoginResult = {
-  accessToken: string;
-  role: Role;
-};
-
-const VALID_ROLES: readonly Role[] = ["owner", "admin", "manager", "staff", "viewer"];
-
-function isRole(value: unknown): value is Role {
-  return typeof value === "string" && (VALID_ROLES as readonly string[]).includes(value);
-}
-
-function parseLoginResponse(body: unknown): LoginResult | null {
-  if (typeof body !== "object" || body === null) return null;
-  const record = body as Record<string, unknown>;
-  const token =
-    typeof record.access_token === "string"
-      ? record.access_token
-      : typeof record.token === "string"
-        ? record.token
-        : null;
-  const userRecord =
-    typeof record.user === "object" && record.user !== null
-      ? (record.user as Record<string, unknown>)
-      : null;
-  const roleCandidate = record.role ?? userRecord?.role;
-
-  if (!token || !isRole(roleCandidate)) return null;
-  return { accessToken: token, role: roleCandidate };
-}
 
 /**
  * Turn an API error into a clear, user-safe message.
@@ -143,11 +112,10 @@ export function resendVerification(email: string): Promise<void> {
 
 /**
  * POST /api/v1/auth/login.
- * Uses fetch directly until the backend OpenAPI schema replaces the 501 stub (`npm run gen:api`).
  * Refresh tokens travel via HttpOnly cookie (`credentials: "include"`); access tokens stay in
  * memory only.
  */
-export async function loginUser(credentials: LoginCredentials): Promise<LoginResult> {
+export async function loginUser(credentials: LoginCredentials): Promise<Session> {
   const response = await fetch("/api/v1/auth/login", {
     method: "POST",
     credentials: "include",
@@ -163,7 +131,7 @@ export async function loginUser(credentials: LoginCredentials): Promise<LoginRes
     throw toApiRequestError(body, response);
   }
 
-  const parsed = parseLoginResponse(body);
+  const parsed = parseSession(body);
   if (!parsed) {
     throw new ApiRequestError(
       "Unexpected response from the sign-in service.",
@@ -208,12 +176,12 @@ export async function acceptInvite(payload: {
   token: string;
   name: string;
   password: string;
-}): Promise<LoginResult> {
+}): Promise<Session> {
   const body = await apiRequest<unknown>("/api/v1/auth/invites/accept", {
     method: "POST",
     body: JSON.stringify(payload),
   });
-  const parsed = parseLoginResponse(body);
+  const parsed = parseSession(body);
   if (!parsed) throw new Error("Unexpected response from the server. Try signing in.");
   return parsed;
 }

@@ -1,4 +1,4 @@
-import { getAccessToken } from "./client";
+import { authorizedFetch } from "./client";
 import { toApiRequestError } from "./errors";
 
 export type Category = { id: string; name: string; is_custom: boolean };
@@ -119,13 +119,17 @@ export type ImportJob = {
 };
 
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const token = getAccessToken();
   const headers = new Headers(init.headers);
-  if (token) headers.set("Authorization", `Bearer ${token}`);
   if (init.body && !(init.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
-  const response = await fetch(path, { ...init, credentials: "include", headers });
+  const response = await authorizedFetch((authorization) =>
+    fetch(path, {
+      ...init,
+      credentials: "include",
+      headers: { ...Object.fromEntries(headers), ...authorization },
+    }),
+  );
   if (response.status === 204) return undefined as T;
   const body: unknown = await response.json().catch(() => null);
   if (!response.ok) throw toApiRequestError(body, response);
@@ -133,10 +137,9 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
 }
 
 export async function apiDownload(path: string, filename: string): Promise<void> {
-  const token = getAccessToken();
-  const headers = new Headers();
-  if (token) headers.set("Authorization", `Bearer ${token}`);
-  const response = await fetch(path, { credentials: "include", headers });
+  const response = await authorizedFetch((headers) =>
+    fetch(path, { credentials: "include", headers }),
+  );
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null);
     throw toApiRequestError(body, response);
