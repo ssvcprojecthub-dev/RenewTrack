@@ -21,6 +21,17 @@ const invite = (id: string, email: string, role: string, days: number, extra = {
   ...extra,
 });
 
+const member = (id: string, name: string, role: string, location_ids: string[]) => ({
+  id,
+  user_id: `user-${id}`,
+  email: `${id}@example.com`,
+  name,
+  role,
+  status: "active",
+  location_ids,
+  created_at: "2026-12-01T00:00:00Z",
+});
+
 let locations: { id: string; name: string }[];
 
 beforeEach(() => {
@@ -43,7 +54,15 @@ beforeEach(() => {
         return Promise.resolve(invite("new", email, "staff", 7));
       }
       if (init?.method === "DELETE") return Promise.resolve(undefined);
-      if (path.endsWith("/members")) return Promise.resolve([]);
+      if (init?.method === "PATCH") return Promise.resolve(member("sam", "Sam", "staff", []));
+      if (path.endsWith("/members")) {
+        return Promise.resolve([
+          member("olivia", "Olivia", "owner", []),
+          member("ada", "Ada", "admin", []),
+          member("sam", "Sam", "staff", ["loc-1"]),
+          member("vic", "Vic", "viewer", []),
+        ]);
+      }
       if (path.endsWith("/locations")) return Promise.resolve(locations);
       return Promise.resolve([
         invite("a", "admin@example.com", "admin", 3),
@@ -118,5 +137,28 @@ describe("TeamPage invitations", () => {
       "staff",
       "viewer",
     ]);
+  });
+});
+
+describe("TeamPage locations", () => {
+  it("shows where people work and lets an owner change it", async () => {
+    renderPage(<TeamPage />);
+    expect(await screen.findByText("Main")).toBeInTheDocument();
+    expect(screen.getAllByText("All locations")).toHaveLength(2);
+    expect(screen.getByText(/No location/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /locations for Ada/ })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Change locations for Sam" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Locations for Sam" }));
+    fireEvent.click(await dialog.findByLabelText("Main"));
+    fireEvent.click(dialog.getByRole("button", { name: "Save" }));
+    expect(dialog.getByRole("alert")).toHaveTextContent("at least one location");
+    expect(calls("PATCH")).toHaveLength(0);
+
+    fireEvent.click(dialog.getByLabelText("Annex"));
+    fireEvent.click(dialog.getByRole("button", { name: "Save" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Locations for Sam were saved");
+    expect(calls("PATCH")[0]![0]).toBe("/api/v1/org/members/sam");
+    expect(JSON.parse(calls("PATCH")[0]![1]!.body as string)).toEqual({ location_ids: ["loc-2"] });
   });
 });

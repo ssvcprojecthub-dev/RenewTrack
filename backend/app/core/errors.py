@@ -71,6 +71,12 @@ _PLAN_CODES = {
 }
 
 
+_MAKE_ROOM = {
+    "items": "Archive something or upgrade",
+    "users": "Deactivate someone or upgrade",
+}
+
+
 def _envelope(request: Request, code: str, message: str, details: Any = None) -> dict[str, Any]:
     return {
         "error": {
@@ -92,10 +98,9 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(PlanLimitExceeded)
     async def _plan_limit(request: Request, exc: PlanLimitExceeded) -> JSONResponse:
         code = _PLAN_CODES.get(exc.resource, ErrorCode.PLAN_LIMIT_ITEMS)
-        msg = (
-            f"Your plan allows {exc.limit} {exc.resource}. "
-            "Archive something or upgrade your plan to add more."
-        )
+        resource = exc.resource.removesuffix("s") if exc.limit == 1 else exc.resource
+        make_room = _MAKE_ROOM.get(exc.resource, "Upgrade")
+        msg = f"Your plan allows {exc.limit} {resource}. {make_room} your plan to add more."
         return JSONResponse(
             _envelope(request, code, msg, {"limit": exc.limit, "current": exc.current}),
             status_code=status.HTTP_409_CONFLICT,
