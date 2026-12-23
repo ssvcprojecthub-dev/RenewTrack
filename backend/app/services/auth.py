@@ -57,6 +57,7 @@ _RESET_RATE_LIMIT_PER_EMAIL = 5
 _RESET_RATE_LIMIT_WINDOW_SECONDS = 300
 _VERIFY_RATE_LIMIT_PER_EMAIL = 5
 _VERIFY_RATE_LIMIT_WINDOW_SECONDS = 300
+_CHANGE_KEY_PREFIX = "pwd_change:"
 
 
 @dataclass(frozen=True, slots=True)
@@ -598,6 +599,14 @@ def confirm_password_reset(
     return AuthOutcome()
 
 
+def _change_unavailable() -> AppError:
+    return AppError(
+        ErrorCode.INTERNAL_ERROR,
+        "Your password could not be changed. Try again in a few minutes.",
+        status_code=503,
+    )
+
+
 def change_password(
     session: Session,
     *,
@@ -622,12 +631,33 @@ def change_password(
             error=AppError(ErrorCode.AUTH_REQUIRED, "Account is not active", status_code=401)
         )
 
+    # Someone else may be at this user's screen, so guessing is limited as it is at sign-in.
+    # Counted before the check, so many requests at once don't get extra guesses.
+    settings = get_settings()
+    tries_key = f"{_CHANGE_KEY_PREFIX}{user.id}"
+    try:
+        client = _redis_client()
+        tries = int(client.incr(tries_key))
+        if tries == 1:
+            client.expire(tries_key, settings.LOGIN_LOCKOUT_MINUTES * 60)
+    except RedisError:
+        return AuthOutcome(error=_change_unavailable())
+    if tries > settings.LOGIN_MAX_FAILURES:
+        return AuthOutcome(
+            error=AppError(
+                ErrorCode.RATE_LIMITED,
+                "Too many wrong passwords. "
+                f"Wait {settings.LOGIN_LOCKOUT_MINUTES} minutes and try again.",
+                status_code=429,
+            )
+        )
     if not verify_password(body.current_password, user.password_hash):
+        # Not 401: the web app would take that for an expired access token and send it again.
         return AuthOutcome(
             error=AppError(
                 ErrorCode.AUTH_INVALID_CREDENTIALS,
                 "Current password is incorrect",
-                status_code=401,
+                status_code=422,
             )
         )
 
@@ -648,6 +678,13 @@ def change_password(
                 status_code=422,
             )
         )
+
+    # A reset link that was emailed earlier must not undo this change.
+    try:
+        client.delete(f"{_RESET_KEY_PREFIX}{user.id}")
+        client.delete(tries_key)
+    except RedisError:
+        return AuthOutcome(error=_change_unavailable())
 
     now = clock.now_utc()
     user.password_hash = hash_password(body.new_password)

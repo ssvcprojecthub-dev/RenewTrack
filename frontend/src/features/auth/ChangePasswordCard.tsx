@@ -62,7 +62,7 @@ export function ChangePasswordCard() {
       errors.newPassword = "New password must be at least 10 characters.";
     } else if (!passwordMeetsPolicy(newPassword)) {
       errors.newPassword =
-        "Use at least 10 characters with 3 of: lowercase, uppercase, digit, symbol.";
+        "Use 10 to 128 characters with 3 of: lowercase, uppercase, digit, symbol.";
     } else if (newPassword === currentPassword) {
       errors.newPassword = "New password must differ from your current password.";
     }
@@ -107,7 +107,7 @@ export function ChangePasswordCard() {
       setShowCurrent(false);
       setShowNew(false);
       setShowConfirm(false);
-      setNotice("Your password has been updated. All other sessions were signed out.");
+      setNotice("Your password has been updated. Other devices are signed out within 15 minutes.");
     } catch (err) {
       const friendly = authErrorMessage(err);
       setErrorBanner({ message: friendly.message, requestId: friendly.requestId });

@@ -31,7 +31,7 @@ describe("ChangePasswordCard", () => {
     });
     fireEvent.change(screen.getByLabelText("New password"), { target: { value: "onlylowercase" } });
     fireEvent.click(screen.getByRole("button", { name: "Update password" }));
-    expect(screen.getByText(/Use at least 10 characters with 3 of/)).toBeInTheDocument();
+    expect(screen.getByText(/Use 10 to 128 characters with 3 of/)).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("New password"), { target: { value: "Old-Passw0rd" } });
     fireEvent.click(screen.getByRole("button", { name: "Update password" }));
@@ -77,7 +77,7 @@ describe("ChangePasswordCard", () => {
     changePasswordMock.mockRejectedValueOnce(
       new ApiRequestError(
         "Current password is incorrect",
-        401,
+        422,
         "AUTH_INVALID_CREDENTIALS",
         "req-pwd-1",
       ),

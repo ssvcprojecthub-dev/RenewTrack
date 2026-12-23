@@ -53,7 +53,8 @@ export function ResetPasswordPage() {
     if (!passwordMeetsPolicy(password)) {
       setFieldInvalid(true);
       setError({
-        message: "Use at least 3 of: lowercase, uppercase, digit, symbol.",
+        message:
+          "Use 10 to 128 characters with at least 3 of: lowercase, uppercase, digit, symbol.",
       });
       passwordRef.current?.focus();
       return;

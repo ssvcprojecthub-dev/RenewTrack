@@ -270,7 +270,7 @@ def test_authenticated_password_change_updates_database_and_rotates_sessions(ema
         headers={"Authorization": f"Bearer {access_token}"},
         json={"current_password": "Wrong-Password-1!", "new_password": NEW_PW},
     )
-    assert failure(bad) == (401, "AUTH_INVALID_CREDENTIALS")
+    assert failure(bad) == (422, "AUTH_INVALID_CREDENTIALS")
 
     same = current.post(
         f"{A}/auth/password/change",
@@ -290,3 +290,24 @@ def test_authenticated_password_change_updates_database_and_rotates_sessions(ema
     assert refresh(current) == 200
     assert failure(login(email, PW)) == (401, "AUTH_INVALID_CREDENTIALS")
     assert login(email, NEW_PW).status_code == 200
+
+
+def test_a_changed_password_cancels_reset_links_and_limits_guesses(email, outbox):
+    c = client()
+    headers = {"Authorization": f"Bearer {login(email, c=c).json()['access_token']}"}
+
+    def change(current, new):
+        return c.post(
+            f"{A}/auth/password/change",
+            headers=headers,
+            json={"current_password": current, "new_password": new},
+        )
+
+    forgot(email)
+    assert change(PW, NEW_PW).status_code == 200
+    assert failure(reset(outbox.token(), PW)) == (400, "AUTH_TOKEN_EXPIRED")
+
+    for _ in range(5):
+        assert failure(change(PW, "Third-Passw0rd")) == (422, "AUTH_INVALID_CREDENTIALS")
+    assert failure(change(NEW_PW, "Third-Passw0rd")) == (429, "RATE_LIMITED")
+    assert login(email, NEW_PW).status_code == 200  # signing in is not affected

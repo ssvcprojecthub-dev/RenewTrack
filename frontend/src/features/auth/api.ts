@@ -1,5 +1,6 @@
 import { ApiRequestError, toApiRequestError } from "@/api/errors";
-import { parseSession, type Session } from "@/api/session";
+import { authorizedFetch } from "@/api/client";
+import { oneTabAtATime, parseSession, type Session } from "@/api/session";
 import { apiRequest } from "@/api/workspace";
 
 export type LoginCredentials = {
@@ -66,7 +67,7 @@ export function authErrorMessage(error: unknown): {
         };
       case "RATE_LIMITED":
         return {
-          message: "Too many sign-in attempts. Please wait a moment and try again.",
+          message: error.message || "Too many attempts. Please wait a moment and try again.",
           code: error.code,
           requestId: error.requestId,
         };
@@ -194,10 +195,22 @@ export async function changePassword(payload: {
   current_password: string;
   new_password: string;
 }): Promise<Session> {
-  const body = await apiRequest<unknown>("/api/v1/auth/password/change", {
-    method: "POST",
-    body: JSON.stringify(payload),
-  });
+  // The answer replaces the session cookie, as a refresh does. Only the request itself holds the
+  // lock: if the access token has expired, authorizedFetch refreshes it, which needs the lock too.
+  const response = await authorizedFetch((authorization) =>
+    oneTabAtATime(() =>
+      fetch("/api/v1/auth/password/change", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json", ...authorization },
+        body: JSON.stringify(payload),
+        keepalive: true, // the new cookie must arrive even if the page is closed
+        signal: AbortSignal.timeout(15_000), // other tabs may be waiting for this one
+      }),
+    ),
+  );
+  const body: unknown = await response.json().catch(() => null);
+  if (!response.ok) throw toApiRequestError(body, response);
   const parsed = parseSession(body);
   if (!parsed) throw new Error("Unexpected response from the server. Try signing in again.");
   return parsed;

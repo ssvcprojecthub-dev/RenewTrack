@@ -30,6 +30,7 @@ show up in PRs). This document defines the conventions.
 | | `POST /auth/logout` | auth | US-02 |
 | | `POST /auth/password-reset/request` | public, rate-limited | US-02 |
 | | `POST /auth/password-reset/confirm` | public (token, 30 min, single-use) | US-02 |
+| | `POST /auth/password/change` | auth, 5 wrong tries per 15 min | US-02 |
 | Org | `GET/PATCH /org` | read: all / write: `org.manage` | US-27 |
 | | `GET /org/members` · `PATCH /org/members/{id}` | `users.manage` | US-03, US-05 |
 | | `GET /org/members/{id}/items` · `POST /org/members/{id}/reassign` | `users.manage` | US-05 |

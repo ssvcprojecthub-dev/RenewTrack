@@ -1,5 +1,6 @@
 export type PasswordPolicyStatus = {
   minLength: boolean;
+  tooLong: boolean;
   hasLower: boolean;
   hasUpper: boolean;
   hasDigit: boolean;
@@ -12,11 +13,14 @@ export type PasswordPolicyStatus = {
 
 /** Inspect each password rule so forms can show clear live feedback alongside validation. */
 export function evaluatePasswordPolicy(password: string, email?: string): PasswordPolicyStatus {
-  const minLength = password.length >= 10;
-  const hasLower = /[a-z]/.test(password);
-  const hasUpper = /[A-Z]/.test(password);
-  const hasDigit = /\d/.test(password);
-  const hasSymbol = /[^A-Za-z0-9]/.test(password);
+  // As the server counts: whole characters, and letters of any alphabet are letters, not symbols.
+  const length = [...password].length;
+  const minLength = length >= 10;
+  const tooLong = length > 128;
+  const hasLower = /\p{Lowercase}/u.test(password);
+  const hasUpper = /\p{Uppercase}/u.test(password);
+  const hasDigit = /\p{Nd}/u.test(password);
+  const hasSymbol = /[^\p{L}\p{N}]/u.test(password);
   const classCount = [hasLower, hasUpper, hasDigit, hasSymbol].filter(Boolean).length;
   const meetsClasses = classCount >= 3;
   const trimmedEmail = email?.trim().toLowerCase();
@@ -24,6 +28,7 @@ export function evaluatePasswordPolicy(password: string, email?: string): Passwo
 
   return {
     minLength,
+    tooLong,
     hasLower,
     hasUpper,
     hasDigit,
@@ -31,12 +36,11 @@ export function evaluatePasswordPolicy(password: string, email?: string): Passwo
     classCount,
     meetsClasses,
     differsFromEmail,
-    meetsPolicy: minLength && meetsClasses && differsFromEmail,
+    meetsPolicy: minLength && !tooLong && meetsClasses && differsFromEmail,
   };
 }
 
-/** Same rule as the API: 10+ characters from at least 3 character classes. */
+/** Same rule as the API: 10 to 128 characters from at least 3 character classes. */
 export function passwordMeetsPolicy(password: string): boolean {
-  const { minLength, meetsClasses } = evaluatePasswordPolicy(password);
-  return minLength && meetsClasses;
+  return evaluatePasswordPolicy(password).meetsPolicy;
 }

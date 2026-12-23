@@ -28,28 +28,35 @@ export function PasswordStrengthChecklist({ password, email, id }: Props) {
 
   const strength = !started
     ? { label: "Password requirements", width: "w-0", bar: "bg-slate-200", text: "text-slate-600" }
-    : score >= 5
+    : status.tooLong
       ? {
-          label: "Strong password",
-          width: "w-full",
-          bar: "bg-status-healthy",
-          text: "text-status-healthy",
+          label: "Too long",
+          width: "w-1/4",
+          bar: "bg-status-expired",
+          text: "text-status-expired",
         }
-      : status.meetsPolicy
-        ? { label: "Good password", width: "w-3/4", bar: "bg-brand-600", text: "text-brand-700" }
-        : score >= 2
-          ? {
-              label: "Needs more variety",
-              width: "w-2/4",
-              bar: "bg-status-exp30",
-              text: "text-status-exp30",
-            }
-          : {
-              label: "Too short or weak",
-              width: "w-1/4",
-              bar: "bg-status-expired",
-              text: "text-status-expired",
-            };
+      : score >= 5
+        ? {
+            label: "Strong password",
+            width: "w-full",
+            bar: "bg-status-healthy",
+            text: "text-status-healthy",
+          }
+        : status.meetsPolicy
+          ? { label: "Good password", width: "w-3/4", bar: "bg-brand-600", text: "text-brand-700" }
+          : score >= 2
+            ? {
+                label: "Needs more variety",
+                width: "w-2/4",
+                bar: "bg-status-exp30",
+                text: "text-status-exp30",
+              }
+            : {
+                label: "Too short or weak",
+                width: "w-1/4",
+                bar: "bg-status-expired",
+                text: "text-status-expired",
+              };
 
   return (
     <div id={id} className="mt-2 rounded-lg border border-slate-200 bg-slate-50/80 p-3 text-xs">
@@ -101,6 +108,12 @@ export function PasswordStrengthChecklist({ password, email, id }: Props) {
             })}
           </div>
         </li>
+        {status.tooLong && (
+          <li className="flex items-center gap-1.5 text-status-expired">
+            <RuleBadge met={false} invalid />
+            <span className="font-medium">At most 128 characters</span>
+          </li>
+        )}
         {email !== undefined && !status.differsFromEmail && (
           <li className="flex items-center gap-1.5 text-status-expired">
             <RuleBadge met={false} invalid />

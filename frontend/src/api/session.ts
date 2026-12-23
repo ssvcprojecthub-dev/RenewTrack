@@ -26,7 +26,8 @@ async function requestSession(): Promise<Session | null> {
   return parseSession(body);
 }
 
-async function oneTabAtATime<T>(run: () => Promise<T>): Promise<T> {
+/** Anything that replaces the session cookie runs in here, so that no answer overwrites another. */
+export async function oneTabAtATime<T>(run: () => Promise<T>): Promise<T> {
   // Not available on plain-HTTP sites; there, tabs that start together may have to sign in again.
   if (!("locks" in navigator)) return run();
   return await navigator.locks.request("renewtrack-session", run);

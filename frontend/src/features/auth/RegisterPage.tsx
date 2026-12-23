@@ -65,8 +65,7 @@ export function RegisterPage() {
       errors.email = "Enter a valid email address (for example, name@company.com).";
     }
     if (!passwordMeetsPolicy(password)) {
-      errors.password =
-        "Use at least 10 characters with 3 of: lowercase, uppercase, digit, symbol.";
+      errors.password = "Use 10 to 128 characters with 3 of: lowercase, uppercase, digit, symbol.";
     } else if (trimmedEmail && password.toLowerCase() === trimmedEmail.toLowerCase()) {
       errors.password = "Password cannot match your email address.";
     }

@@ -45,7 +45,7 @@ export function AcceptInvitePage() {
     e.preventDefault();
     if (!name.trim()) return setError("Enter your name.");
     if (!passwordMeetsPolicy(password)) {
-      return setError("Use at least 10 characters with 3 of: lowercase, uppercase, digit, symbol.");
+      return setError("Use 10 to 128 characters with 3 of: lowercase, uppercase, digit, symbol.");
     }
     setError(null);
     setSubmitting(true);
@@ -162,7 +162,7 @@ export function AcceptInvitePage() {
                   className={INPUT}
                 />
                 <p id={`${id}-hint`} className="mt-1 text-xs text-slate-500">
-                  At least 10 characters with 3 of: lowercase, uppercase, digit, symbol.
+                  10 to 128 characters with 3 of: lowercase, uppercase, digit, symbol.
                 </p>
               </div>
               <button

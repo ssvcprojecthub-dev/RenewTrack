@@ -314,6 +314,44 @@ def test_change_password_rejects_wrong_current_same_password_or_email(user, repo
     )
 
 
+def change(user, repo, current=OLD, new=NEW):
+    membership = repo.get_membership_by_id.return_value
+    return auth.change_password(
+        MagicMock(),
+        user_id=user.id,
+        organization_id=membership.organization_id,
+        membership_id=membership.id,
+        body=PasswordChangeRequest(current_password=current, new_password=new),
+        clock=CLOCK,
+    ).error
+
+
+def test_the_current_password_cannot_be_guessed_without_limit(user, repo, store):
+    for _ in range(5):
+        assert change(user, repo, current=NEW).status_code == 422
+    assert change(user, repo).code is ErrorCode.RATE_LIMITED  # even the right one
+    assert verify_password(OLD, user.password_hash)
+    assert store.ttl[f"pwd_change:{user.id}"] == 15 * 60
+
+    store.data.clear()  # the wait is over
+    assert change(user, repo) is None
+    assert store.data == {}
+
+
+def test_a_changed_password_cancels_reset_links(user, repo, sender):
+    request_reset()
+    token = sent_token(sender)
+    assert change(user, repo) is None
+    assert confirm(token, "Third-Passw0rd").code is ErrorCode.AUTH_TOKEN_EXPIRED
+    assert verify_password(NEW, user.password_hash)
+
+
+def test_the_password_stays_when_attempts_cannot_be_counted(user, repo, store):
+    store.down = True
+    assert change(user, repo).status_code == 503
+    assert verify_password(OLD, user.password_hash)
+
+
 def test_a_new_link_replaces_the_previous_one(user, sender):
     request_reset()
     first = sent_token(sender)
