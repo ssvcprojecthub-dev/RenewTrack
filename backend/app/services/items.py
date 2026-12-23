@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import builtins
 from datetime import UTC, datetime
+from decimal import Decimal
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import or_, select, update
@@ -13,7 +15,7 @@ from app.core.errors import AppError, ErrorCode, NotFound, PermissionDenied
 from app.domain.permissions import Permission, ResourceRef, Scope, is_allowed, scope_for
 from app.domain.plans import LIMITS, Plan, check_capacity
 from app.domain.recurrence import CycleType
-from app.domain.status import StatusThresholds, compute_status, days_until_expiry
+from app.domain.status import ItemStatus, StatusThresholds, compute_status, days_until_expiry
 from app.models import Category, ComplianceItem, ItemCycle, Location, Organization, ReminderLog
 from app.repositories.items import CycleRepository, ItemRepository
 from app.repositories.locations import LocationRepository
@@ -22,6 +24,28 @@ from app.schemas.workspace import CategoryCreate, CategoryOut, ItemCycleOut, Ite
 from app.services import audit
 from app.services.context import RequestContext
 from app.services.references import require_category, require_responsible
+
+_EDITABLE = (
+    "title",
+    "category_id",
+    "responsible_user_id",
+    "cycle_type",
+    "cycle_custom_days",
+    "issuing_authority",
+    "reference_number",
+    "cost",
+    "notes",
+    "tags",
+)
+
+
+def _audited(item: ComplianceItem) -> dict[str, Any]:
+    """Everything that can be edited, in a form that fits in the audit log."""
+    values = {field: getattr(item, field) for field in _EDITABLE}
+    return {
+        field: str(value) if isinstance(value, UUID | Decimal) else value
+        for field, value in values.items()
+    }
 
 
 class ItemService:
@@ -47,12 +71,13 @@ class ItemService:
             expiry_to=q.expiry_to,
             q=q.q,
             include_archived=q.include_archived,
+            only_archived=q.status is ItemStatus.ARCHIVED,
         )
         rows, total = self.items.list(stmt, page=q.page, page_size=q.page_size)
         out = [self._to_out(r) for r in rows]
         # NOTE: status filtering is done in SQL in the full implementation
         # (derived from current_expiry_date vs local date); kept simple here.
-        if q.status:
+        if q.status and q.status is not ItemStatus.ARCHIVED:
             out = [o for o in out if o.status == q.status]
             return out, len(out)
         return out, total
@@ -163,25 +188,15 @@ class ItemService:
             require_category(self.ctx, data.category_id)
         # An item may stay with someone who was deactivated, but not be given to them.
         if data.responsible_user_id not in (None, item.responsible_user_id):
+            # As when creating: staff may not give items to others.
+            given = ResourceRef(
+                location_id=item.location_id, responsible_user_id=data.responsible_user_id
+            )
+            if not is_allowed(self.ctx.actor, Permission.ITEMS_WRITE, given):
+                raise PermissionDenied()
             require_responsible(self.ctx, data.responsible_user_id, item.location_id)
-        before = {
-            "title": item.title,
-            "category_id": str(item.category_id),
-            "responsible_user_id": str(item.responsible_user_id),
-            "cycle_type": item.cycle_type,
-        }
-        for field in (
-            "title",
-            "category_id",
-            "responsible_user_id",
-            "cycle_type",
-            "cycle_custom_days",
-            "issuing_authority",
-            "reference_number",
-            "cost",
-            "notes",
-            "tags",
-        ):
+        before = _audited(item)
+        for field in _EDITABLE:
             if field in data.model_fields_set:
                 setattr(item, field, getattr(data, field))
         if item.cycle_type != CycleType.CUSTOM:
@@ -192,22 +207,18 @@ class ItemService:
                 "Enter the number of days for a custom cycle.",
                 status_code=422,
             )
-        after = {
-            "title": item.title,
-            "category_id": str(item.category_id),
-            "responsible_user_id": str(item.responsible_user_id),
-            "cycle_type": item.cycle_type,
-        }
-        audit.record(
-            self.ctx.session,
-            organization_id=self.ctx.organization_id,
-            actor_user_id=self.ctx.actor.user_id,
-            action="item.updated",
-            entity_type="compliance_item",
-            entity_id=item.id,
-            changes=audit.diff(before, after),
-            ip=self.ctx.ip,
-        )
+        changes = audit.diff(before, _audited(item))
+        if changes:
+            audit.record(
+                self.ctx.session,
+                organization_id=self.ctx.organization_id,
+                actor_user_id=self.ctx.actor.user_id,
+                action="item.updated",
+                entity_type="compliance_item",
+                entity_id=item.id,
+                changes=changes,
+                ip=self.ctx.ip,
+            )
         return self._to_detail(item)
 
     def archive(self, item_id: UUID) -> ItemDetailOut:
@@ -216,6 +227,8 @@ class ItemService:
             raise PermissionDenied()
         if item.archived_at is None:
             item.archived_at = self.clock.now_utc()
+            if item.current_cycle_id:
+                self._cancel_reminders(item.current_cycle_id)
             audit.record(
                 self.ctx.session,
                 organization_id=self.ctx.organization_id,
@@ -262,6 +275,12 @@ class ItemService:
         if not is_allowed(self.ctx.actor, Permission.ITEMS_RENEW, self._ref(item)):
             raise PermissionDenied()
 
+        if item.archived_at is not None:
+            raise AppError(
+                ErrorCode.VALIDATION_ERROR,
+                "Archived items can't be renewed. Unarchive it first.",
+                status_code=422,
+            )
         if data.new_expiry_date <= item.current_expiry_date:
             raise AppError(
                 ErrorCode.VALIDATION_ERROR,
@@ -275,15 +294,7 @@ class ItemService:
             old.is_current = False
             old.renewed_at = now
             old.renewed_by = self.ctx.actor.user_id
-            self.ctx.session.execute(
-                update(ReminderLog)
-                .where(
-                    ReminderLog.organization_id == self.ctx.organization_id,
-                    ReminderLog.cycle_id == old.id,
-                    ReminderLog.status == "pending",
-                )
-                .values(status="cancelled")
-            )
+            self._cancel_reminders(old.id)
             self.ctx.session.flush()
 
         new = self.cycles.add(
@@ -312,6 +323,17 @@ class ItemService:
         return self._to_out(item)
 
     # ---------- helpers ----------
+    def _cancel_reminders(self, cycle_id: UUID) -> None:
+        self.ctx.session.execute(
+            update(ReminderLog)
+            .where(
+                ReminderLog.organization_id == self.ctx.organization_id,
+                ReminderLog.cycle_id == cycle_id,
+                ReminderLog.status == "pending",
+            )
+            .values(status="cancelled")
+        )
+
     def _ref(self, item: ComplianceItem) -> ResourceRef:
         return ResourceRef(
             location_id=item.location_id, responsible_user_id=item.responsible_user_id

@@ -65,6 +65,8 @@ Single DB transaction in `ItemService.renew()`:
 6. Attach uploaded document (if any) to the new cycle.
 7. Write audit entry `item.renewed` with old/new expiry.
 
+Archived items cannot be renewed. Archiving an item cancels its pending reminders, as in step 5.
+
 ## 4. Reminder engine (PRD §8.2)
 
 ### 4.1 Offsets

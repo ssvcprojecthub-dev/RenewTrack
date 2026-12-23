@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiRequestError } from "@/api/errors";
@@ -132,11 +132,49 @@ describe("ItemDetailPage", () => {
     expect(screen.getByRole("link", { name: "Renew" })).toBeInTheDocument();
   });
 
-  it("archives the item", async () => {
+  it("archives the item only after confirmation", async () => {
     fetchItemMock.mockResolvedValue(ITEM);
+    vi.mocked(setArchived).mockResolvedValue();
+    renderPage(<ItemDetailPage />, at);
+    const archive = await screen.findByRole("button", { name: "Archive" });
+    fireEvent.click(archive);
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(setArchived).not.toHaveBeenCalled();
+
+    fireEvent.click(archive);
+    const dialog = screen.getByRole("dialog", { name: "Archive Fire Safety Certificate?" });
+    fetchItemMock.mockResolvedValue({ ...ITEM, archived: true, status: "archived" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Archive" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Item archived.");
+    expect(setArchived).toHaveBeenCalledWith("item-1", true, null);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Unarchive" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Renew" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the dialog open when archiving fails", async () => {
+    fetchItemMock.mockResolvedValue(ITEM);
+    vi.mocked(setArchived).mockRejectedValue(new ApiRequestError("Try again later.", 500, "X"));
     renderPage(<ItemDetailPage />, at);
     fireEvent.click(await screen.findByRole("button", { name: "Archive" }));
-    await waitFor(() => expect(setArchived).toHaveBeenCalledWith("item-1", true, null));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Archive" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Try again later.");
+  });
+
+  it("unarchives at once, and says why when the plan is full", async () => {
+    fetchItemMock.mockResolvedValue({ ...ITEM, archived: true, status: "archived" });
+    vi.mocked(setArchived).mockRejectedValueOnce(
+      new ApiRequestError("Your plan allows 10 items.", 409, "PLAN_LIMIT_ITEMS"),
+    );
+    renderPage(<ItemDetailPage />, at);
+    fireEvent.click(await screen.findByRole("button", { name: "Unarchive" }));
+    expect(await screen.findByText(/Your plan allows 10 items/)).toBeInTheDocument();
+    vi.mocked(setArchived).mockResolvedValue();
+    fireEvent.click(screen.getByRole("button", { name: "Unarchive" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Item unarchived.");
+    expect(setArchived).toHaveBeenLastCalledWith("item-1", false, null);
   });
 
   it("names documents that did not upload during a renewal", async () => {

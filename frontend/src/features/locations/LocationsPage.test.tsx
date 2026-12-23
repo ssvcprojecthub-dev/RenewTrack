@@ -20,13 +20,6 @@ const MAIN = {
 };
 
 beforeEach(() => {
-  // jsdom has no modal dialogs.
-  HTMLDialogElement.prototype.showModal = function () {
-    this.open = true;
-  };
-  HTMLDialogElement.prototype.close = function () {
-    this.open = false;
-  };
   vi.mocked(apiRequest)
     .mockReset()
     .mockImplementation((_path, init) => {

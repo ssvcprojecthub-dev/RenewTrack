@@ -24,12 +24,15 @@ class ItemRepository(TenantRepository[ComplianceItem]):
         expiry_to: date | None = None,
         q: str | None = None,
         include_archived: bool = False,
+        only_archived: bool = False,
     ) -> Select[ComplianceItem]:
         m = ComplianceItem
         stmt = self.query()
         if restrict_to_locations:
             stmt = stmt.where(m.location_id.in_(location_ids or frozenset()))
-        if not include_archived:
+        if only_archived:
+            stmt = stmt.where(m.archived_at.is_not(None))
+        elif not include_archived:
             stmt = stmt.where(m.archived_at.is_(None))
         if location_id:
             stmt = stmt.where(m.location_id == location_id)

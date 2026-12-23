@@ -22,6 +22,11 @@ const FIELD: Record<string, string> = {
   category_id: "Category",
   responsible_user_id: "Responsible person",
   cycle_type: "Renewal cycle",
+  cycle_custom_days: "Days between renewals",
+  issuing_authority: "Issuing authority",
+  reference_number: "Reference number",
+  cost: "Cost",
+  tags: "Tags",
   expiry_date: "Expiry date",
 };
 
@@ -101,6 +106,7 @@ function describe(entry: AuditEntry, names: Map<string, string>): string[] {
   const changes = entry.changes ?? {};
   if (entry.entity_type === "document") return changes.name ? [String(changes.name)] : [];
   return Object.entries(changes).flatMap(([field, value]) => {
+    if (field === "notes") return ["Notes changed"]; // too long to compare here
     if (!FIELD[field] || typeof value !== "object" || value === null) return [];
     const { from, to } = value as { from?: unknown; to?: unknown };
     return [`${FIELD[field]}: ${show(field, from, names)} → ${show(field, to, names)}`];
@@ -109,9 +115,11 @@ function describe(entry: AuditEntry, names: Map<string, string>): string[] {
 
 function show(field: string, value: unknown, names: Map<string, string>): string {
   if (value === null || value === undefined) return "—";
+  if (Array.isArray(value)) return value.join(", ") || "—";
   const text = String(value);
   if (field === "expiry_date") return formatDate(text);
   if (field === "cycle_type") return (CYCLE_LABEL as Record<string, string>)[text] ?? text;
   if (field === "title") return `“${text}”`;
-  return names.get(text) ?? "unknown";
+  if (field.endsWith("_id")) return names.get(text) ?? "unknown";
+  return text;
 }
