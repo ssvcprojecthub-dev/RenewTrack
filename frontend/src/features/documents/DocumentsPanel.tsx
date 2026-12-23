@@ -1,31 +1,66 @@
-import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { FormDialog } from "@/components/FormDialog";
 import { FileIcon } from "@/components/icons";
 import { QueryError } from "@/components/QueryError";
 import { useDataset } from "@/features/items/api";
 import { formatDate } from "@/lib/dates";
 
 import {
-  documentsKey,
   downloadDocument,
+  useDeleteDocument,
   useDocuments,
+  useRefreshDocuments,
   viewDocument,
   type ItemDocument,
 } from "./api";
 import { DocumentUploader, useUploads } from "./DocumentUploader";
 import { formatBytes } from "./upload";
 
-/** An item's documents: list, view, download and add (US-13, US-14). */
-export function DocumentsPanel({ itemId, canUpload }: { itemId: string; canUpload: boolean }) {
+/** An item's documents: list, view, download, add and delete (US-13 to US-15). */
+export function DocumentsPanel({
+  itemId,
+  canUpload,
+  canDelete,
+}: {
+  itemId: string;
+  canUpload: boolean;
+  canDelete: boolean;
+}) {
   const dataset = useDataset();
-  const client = useQueryClient();
+  const refresh = useRefreshDocuments(itemId);
   const documents = useDocuments(itemId);
   const uploads = useUploads(itemId, {
-    onUploaded: () => void client.invalidateQueries({ queryKey: documentsKey(dataset, itemId) }),
+    onUploaded: () => void refresh(),
   });
   const [failed, setFailed] = useState<{ id: string; message: string } | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+
+  const remove = useDeleteDocument(itemId);
+  const [deleting, setDeleting] = useState<ItemDocument | null>(null);
+  const [deletedName, setDeletedName] = useState<string | null>(null);
+  const deletedRef = useRef<HTMLParagraphElement>(null);
+  // The button that had the focus is gone.
+  useEffect(() => {
+    if (deletedName) deletedRef.current?.focus();
+  }, [deletedName]);
+
+  const askToDelete = (doc: ItemDocument) => {
+    remove.reset();
+    setDeletedName(null);
+    setDeleting(doc);
+  };
+  const onDelete = (doc: ItemDocument) =>
+    remove.mutate(doc, {
+      onSuccess: () => {
+        // It should not still say "Uploaded" below.
+        uploads.uploads
+          .filter((u) => u.status === "done" && u.file.name === doc.original_name)
+          .forEach((u) => uploads.remove(u.key));
+        setDeleting(null);
+        setDeletedName(doc.original_name);
+      },
+    });
 
   const attempt = async (doc: ItemDocument, open: typeof viewDocument) => {
     setFailed(null);
@@ -46,6 +81,11 @@ export function DocumentsPanel({ itemId, canUpload }: { itemId: string; canUploa
 
   return (
     <div className="space-y-6">
+      {deletedName && (
+        <p ref={deletedRef} tabIndex={-1} role="status" className="font-medium text-slate-800">
+          {deletedName} was deleted.
+        </p>
+      )}
       {documents.isPending ? (
         <p aria-busy="true" className="text-slate-600">
           Loading documents…
@@ -91,11 +131,37 @@ export function DocumentsPanel({ itemId, canUpload }: { itemId: string; canUploa
               >
                 {downloadingId === doc.id ? "Downloading…" : "Download"}
               </button>
+              {canDelete && (
+                <button
+                  type="button"
+                  onClick={() => askToDelete(doc)}
+                  aria-label={`Delete ${doc.original_name}`}
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-status-expired hover:bg-red-50"
+                >
+                  Delete
+                </button>
+              )}
             </li>
           ))}
         </ul>
       )}
       {canUpload && <DocumentUploader {...uploads} label="Add documents" />}
+      {deleting && (
+        <FormDialog
+          title={`Delete ${deleting.original_name}?`}
+          error={remove.error?.message}
+          submitLabel={remove.isPending ? "Deleting…" : "Delete"}
+          danger
+          busy={remove.isPending}
+          onSubmit={() => onDelete(deleting)}
+          onClose={() => setDeleting(null)}
+        >
+          <p className="text-sm text-slate-700">
+            Nobody will be able to open it any more, and you cannot undo this. The item&apos;s
+            activity keeps a record that you deleted it.
+          </p>
+        </FormDialog>
+      )}
     </div>
   );
 }

@@ -12,6 +12,7 @@ export type Permission =
   | "items.write"
   | "items.renew"
   | "documents.write"
+  | "documents.delete"
   | "data.import_export"
   | "audit.read";
 
@@ -20,6 +21,7 @@ const ITEM_WORK: readonly Permission[] = [
   "items.write",
   "items.renew",
   "documents.write",
+  "documents.delete",
 ];
 const ADMIN: readonly Permission[] = [
   ...ITEM_WORK,

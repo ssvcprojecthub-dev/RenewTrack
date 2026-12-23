@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
 
 /** A modal form. Mount it to open it, and unmount it to close it. */
@@ -6,6 +7,7 @@ export function FormDialog({
   description,
   error,
   submitLabel,
+  danger = false,
   busy,
   onSubmit,
   onClose,
@@ -15,6 +17,8 @@ export function FormDialog({
   description?: ReactNode;
   error?: string | null;
   submitLabel: string;
+  /** Red button, for what cannot be undone. */
+  danger?: boolean;
   busy: boolean;
   onSubmit: () => void;
   onClose: () => void;
@@ -71,7 +75,10 @@ export function FormDialog({
           <button
             type="submit"
             disabled={busy}
-            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+            className={clsx(
+              "rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:opacity-60",
+              danger ? "bg-red-700 hover:bg-red-800" : "bg-brand-600 hover:bg-brand-700",
+            )}
           >
             {submitLabel}
           </button>

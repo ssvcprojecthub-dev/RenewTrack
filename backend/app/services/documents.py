@@ -84,11 +84,7 @@ class DocumentService:
         return DocumentInitResponse(document_id=doc.id, upload_url=url, storage_key=key)
 
     def complete_upload(self, document_id: UUID) -> DocumentOut:
-        doc = self.ctx.session.scalar(
-            self.docs.query().where(Document.id == document_id).with_for_update()
-        )
-        if doc is None or doc.deleted_at is not None:
-            raise NotFound("Document")
+        doc = self._lock(document_id)
         item = self._load_item(doc.item_id, Permission.DOCUMENTS_WRITE)
         if doc.status == "active":  # the browser asks again when it missed the answer
             return self._to_out(doc)
@@ -144,9 +140,8 @@ class DocumentService:
         return DocumentLinkOut(url=url, expires_in=get_settings().PRESIGNED_GET_TTL_SECONDS)
 
     def soft_delete(self, document_id: UUID) -> None:
-        doc = self.docs.get(document_id)
-        if doc is None or doc.deleted_at is not None:
-            raise NotFound("Document")
+        """Hide it from everyone. The file itself stays in the storage."""
+        doc = self._lock(document_id)
         self._load_item(doc.item_id, Permission.DOCUMENTS_DELETE)
         doc.deleted_at = self.clock.now_utc()
         doc.deleted_by = self.ctx.actor.user_id
@@ -160,6 +155,14 @@ class DocumentService:
             changes={"name": doc.original_name},
             ip=self.ctx.ip,
         )
+
+    def _lock(self, document_id: UUID) -> Document:
+        doc = self.ctx.session.scalar(
+            self.docs.query().where(Document.id == document_id).with_for_update()
+        )
+        if doc is None or doc.deleted_at is not None:
+            raise NotFound("Document")
+        return doc
 
     def _load_item(self, item_id: UUID, perm: Permission) -> ComplianceItem:
         item = self.items.get(item_id)

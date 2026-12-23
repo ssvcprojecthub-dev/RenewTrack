@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/api/client";
 import { ApiRequestError, toApiRequestError } from "@/api/errors";
@@ -6,11 +6,11 @@ import type { components } from "@/api/schema";
 import type { DevDataset } from "@/features/auth/devSession";
 import { useDataset } from "@/features/items/api";
 
-import { listFixtureDocuments } from "./fixtures";
+import { deleteFixtureDocument, listFixtureDocuments } from "./fixtures";
 
 export type ItemDocument = components["schemas"]["DocumentOut"];
 
-export const documentsKey = (dataset: DevDataset | null, itemId: string) =>
+const documentsKey = (dataset: DevDataset | null, itemId: string) =>
   ["items", "documents", dataset, itemId] as const;
 
 /** GET /api/v1/items/{item_id}/documents */
@@ -31,6 +31,36 @@ export function useDocuments(itemId: string) {
   return useQuery({
     queryKey: documentsKey(dataset, itemId),
     queryFn: () => fetchDocuments(itemId, dataset),
+  });
+}
+
+/** DELETE /api/v1/documents/{document_id} (US-15) */
+async function deleteDocument(doc: ItemDocument, dataset: DevDataset | null): Promise<void> {
+  if (dataset) return deleteFixtureDocument(doc);
+  const { error, response } = await api.DELETE("/api/v1/documents/{document_id}", {
+    params: { path: { document_id: doc.id } },
+  });
+  // Not found: someone else deleted it a moment ago, which is what was asked for.
+  if (error !== undefined && response.status !== 404) throw toApiRequestError(error, response);
+}
+
+/** Reload an item's documents, and its activity, which mentions them. */
+export function useRefreshDocuments(itemId: string) {
+  const dataset = useDataset();
+  const client = useQueryClient();
+  return () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: documentsKey(dataset, itemId) }),
+      client.invalidateQueries({ queryKey: ["items", "activity", itemId] }),
+    ]);
+}
+
+export function useDeleteDocument(itemId: string) {
+  const dataset = useDataset();
+  const refresh = useRefreshDocuments(itemId);
+  return useMutation({
+    mutationFn: (doc: ItemDocument) => deleteDocument(doc, dataset),
+    onSuccess: refresh,
   });
 }
 
