@@ -53,9 +53,9 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 
 | Feature | Owner | Sprint | SP | Sub-tasks done | Progress | Status | Completed | PR |
 |---|---|---|---|---|---|---|---|---|
-| **US-01: Register an organization** (RT-139) | Surya | Sprint 1 (Wk 3-4) | 5 | 5 / 7 | `███████░░░` 71% | 🔄 In Progress |  |  |
+| **US-01: Register an organization** (RT-139) | Surya | Sprint 1 (Wk 3-4) | 5 | 5 / 7 | `███████░░░` 71% | 🔄 In Progress |  | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13) |
 | **US-02: Login, logout and password reset** (RT-147) | Surya | Sprint 1 (Wk 3-4) | 5 | 4 / 7 | `██████░░░░` 57% | 🔄 In Progress |  | [#9](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9) |
-| **US-03: Invite team members and assign roles** (RT-155) | Surya | Sprint 1 (Wk 3-4) | 5 | 5 / 6 | `████████░░` 83% | 🔄 In Progress |  |  |
+| **US-03: Invite team members and assign roles** (RT-155) | Surya | Sprint 1 (Wk 3-4) | 5 | 5 / 6 | `████████░░` 83% | 🔄 In Progress |  | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13) |
 | **US-04: Add and edit locations** (RT-162) | Surya | Sprint 1 (Wk 3-4) | 3 | 5 / 6 | `████████░░` 83% | 🔄 In Progress |  |  |
 | **US-05: Deactivate a team member** (RT-169) | Surya | Sprint 1 (Wk 3-4) | 3 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-06: Create a compliance item** (RT-180) | Nanda | Sprint 1 (Wk 3-4) | 8 | 0 / 8 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -124,6 +124,16 @@ _None._
 | 2026-12-23 | RT-165 Locations page and add/edit form (time zone picker) | To Do → **Done** | Surya |   |
 | 2026-12-23 | RT-164 Assign members to locations via membership | To Do → **Done** | Surya |   |
 | 2026-12-23 | RT-163 Location model, GET/POST /locations, PATCH/DELETE /locations/{id} with IANA… | To Do → **Done** | Surya |   |
+| 2026-12-23 | RT-160 API tests (positive, negative, authorization): invitations | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
+| 2026-12-23 | RT-159 Unit tests: invitations | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
+| 2026-12-23 | RT-158 Team and roles page with invite dialog, pending invites and revoke | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
+| 2026-12-23 | RT-157 Invitation email template and GET /org/members, PATCH /org/members/{id} | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
+| 2026-12-23 | RT-156 POST /org/invites, revoke, accept flow; 7-day expiry; role applied on acceptance | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
+| 2026-12-23 | RT-145 API tests (positive, negative, authorization): registration | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
+| 2026-12-23 | RT-144 Unit tests: registration | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
+| 2026-12-23 | RT-142 Email verification token flow and verification email | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
+| 2026-12-23 | RT-141 POST /auth/register with password policy and argon2/bcrypt hashing | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
+| 2026-12-23 | RT-140 Create Organization/User/Membership models and Alembic migration | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
 | 2026-12-23 | RT-145 API tests (positive, negative, authorization): registration | In Progress → **Done** | Surya |   |
 | 2026-12-23 | RT-144 Unit tests: registration | In Progress → **Done** | Surya |   |
 | 2026-12-23 | RT-142 Email verification token flow and verification email | In Progress → **Done** | Surya |   |
@@ -134,16 +144,6 @@ _None._
 | 2026-12-23 | RT-142 Email verification token flow and verification email | To Do → **In Progress** | Surya |   |
 | 2026-12-23 | RT-141 POST /auth/register with password policy and argon2/bcrypt hashing | To Do → **In Progress** | Surya |   |
 | 2026-12-23 | RT-140 Create Organization/User/Membership models and Alembic migration | To Do → **In Progress** | Surya |   |
-| 2026-12-21 | RT-160 API tests (positive, negative, authorization): invitations | To Do → **Done** | Surya |   |
-| 2026-12-21 | RT-159 Unit tests: invitations | To Do → **Done** | Surya |   |
-| 2026-12-21 | RT-158 Team and roles page with invite dialog, pending invites and revoke | To Do → **Done** | Surya |   |
-| 2026-12-21 | RT-157 Invitation email template and GET /org/members, PATCH /org/members/{id} | To Do → **Done** | Surya |   |
-| 2026-12-21 | RT-156 POST /org/invites, revoke, accept flow; 7-day expiry; role applied on acceptance | To Do → **Done** | Surya |   |
-| 2026-12-21 | RT-234 Drag-and-drop uploader with progress and error states | Done → **Done** | SamppurnaTH | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10)  |
-| 2026-12-21 | RT-205 Mark-as-renewed dialog (fewer than 3 clicks from dashboard) and renewal… | Done → **Done** | SamppurnaTH | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10)  |
-| 2026-12-21 | RT-241 Document list and preview/download actions on item detail | To Do → **In Progress** | Narayana |   |
-| 2026-12-21 | RT-234 Drag-and-drop uploader with progress and error states | To Do → **Done** | Narayana |   |
-| 2026-12-21 | RT-205 Mark-as-renewed dialog (fewer than 3 clicks from dashboard) and renewal… | To Do → **Done** | Narayana |   |
 
 ## 8. Weekly plan vs. actual
 
@@ -288,12 +288,12 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 - [ ] `RT-177` Implement organization-scoped repository layer (automatic organization_id filter on all queries) — Surya · 10h · W3
 - [ ] `RT-179` Onboarding wizard (organization, first location, choose template) end-to-end flow — Narayana · 10h · W4
 - 🔄 **US-01: Register an organization** (RT-139) — Surya · 5 SP
-  - [x] `RT-140` Create Organization/User/Membership models and Alembic migration — Surya · 6h · W3 · ✅ Done 2026-12-23
-  - [x] `RT-145` API tests (positive, negative, authorization): registration — Vishnu · 4h · W3 · ✅ Done 2026-12-23
-  - [x] `RT-141` POST /auth/register with password policy and argon2/bcrypt hashing — Surya · 8h · W3 · ✅ Done 2026-12-23
+  - [x] `RT-140` Create Organization/User/Membership models and Alembic migration — Surya · 6h · W3 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
+  - [x] `RT-145` API tests (positive, negative, authorization): registration — Vishnu · 4h · W3 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
+  - [x] `RT-141` POST /auth/register with password policy and argon2/bcrypt hashing — Surya · 8h · W3 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
   - [ ] `RT-143` Sign-up page and onboarding wizard step 1 (organization) — Narayana · 8h · W3
-  - [x] `RT-142` Email verification token flow and verification email — Surya · 8h · W3 · ✅ Done 2026-12-23
-  - [x] `RT-144` Unit tests: registration — Surya · 4h · W3 · ✅ Done 2026-12-23
+  - [x] `RT-142` Email verification token flow and verification email — Surya · 8h · W3 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
+  - [x] `RT-144` Unit tests: registration — Surya · 4h · W3 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
   - [ ] `RT-146` Playwright e2e test automation (dev writes, QA reviews): registration — Surya · 4h · W3
 - 🔄 **US-02: Login, logout and password reset** (RT-147) — Surya · 5 SP
   - [ ] `RT-153` API tests (positive, negative, authorization): login/reset — Vishnu · 4h · W3
@@ -304,11 +304,11 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
   - [ ] `RT-152` Unit tests: login/reset — Surya · 4h · W3
   - [ ] `RT-154` Playwright e2e test automation (dev writes, QA reviews): login/reset — Surya · 4h · W3
 - 🔄 **US-03: Invite team members and assign roles** (RT-155) — Surya · 5 SP
-  - [x] `RT-160` API tests (positive, negative, authorization): invitations — Vishnu · 4h · W4 · ✅ Done 2026-12-21
-  - [x] `RT-156` POST /org/invites, revoke, accept flow; 7-day expiry; role applied on acceptance — Surya · 8h · W4 · ✅ Done 2026-12-21
-  - [x] `RT-157` Invitation email template and GET /org/members, PATCH /org/members/{id} — Surya · 5h · W4 · ✅ Done 2026-12-21
-  - [x] `RT-158` Team and roles page with invite dialog, pending invites and revoke — Surya · 8h · W4 · ✅ Done 2026-12-21
-  - [x] `RT-159` Unit tests: invitations — Surya · 4h · W4 · ✅ Done 2026-12-21
+  - [x] `RT-160` API tests (positive, negative, authorization): invitations — Vishnu · 4h · W4 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
+  - [x] `RT-156` POST /org/invites, revoke, accept flow; 7-day expiry; role applied on acceptance — Surya · 8h · W4 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
+  - [x] `RT-157` Invitation email template and GET /org/members, PATCH /org/members/{id} — Surya · 5h · W4 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
+  - [x] `RT-158` Team and roles page with invite dialog, pending invites and revoke — Surya · 8h · W4 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
+  - [x] `RT-159` Unit tests: invitations — Surya · 4h · W4 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
   - [ ] `RT-161` Playwright e2e test automation (dev writes, QA reviews): invitations — Surya · 4h · W4
 - 🔄 **US-04: Add and edit locations** (RT-162) — Surya · 3 SP
   - [x] `RT-167` API tests (positive, negative, authorization): locations — Vishnu · 4h · W3 · ✅ Done 2026-12-23
