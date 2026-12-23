@@ -9,13 +9,13 @@
 
 | Measure | Done / Total | Progress |
 |---|---|---|
-| MVP work items (tasks + sub-tasks) | 114 / 333 | `███████░░░░░░░░░░░░░` 34% |
-| MVP effort (hours) | 653h / 1696h | `████████░░░░░░░░░░░░` 39% |
+| MVP work items (tasks + sub-tasks) | 120 / 333 | `███████░░░░░░░░░░░░░` 36% |
+| MVP effort (hours) | 687h / 1696h | `████████░░░░░░░░░░░░` 41% |
 | MVP features (user stories) | 16 / 25 | `█████████████░░░░░░░` 64% |
 | MVP story points | 94 / 144 | `█████████████░░░░░░░` 65% |
-| All items incl. stretch | 114 / 361 | `██████░░░░░░░░░░░░░░` 32% |
+| All items incl. stretch | 120 / 361 | `███████░░░░░░░░░░░░░` 33% |
 
-**Work items by status:** ✅ Done: **114**  ·  👀 In Review: **0**  ·  🔄 In Progress: **3**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **244**
+**Work items by status:** ✅ Done: **120**  ·  👀 In Review: **0**  ·  🔄 In Progress: **4**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **237**
 
 ## 2. Sprint progress
 
@@ -23,7 +23,7 @@
 |---|---|---|---|---|---|---|
 | **Sprint 0 (Wk 1-2)** | Discovery, planning, design, scaffolding | 0 / 71 | 0h / 302h | 0 / 0 | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
 | **Sprint 1 (Wk 3-4)** | Foundation: auth, orgs, roles, locations, items CRUD, first deploy | 57 / 91 | 317h / 481h | 40 / 45 | `████████░░░░` 63% | 🔄 In Progress |
-| **Sprint 2 (Wk 5-6)** | Core features — feature freeze at end of week 6 | 57 / 118 | 336h / 626h | 54 / 99 | `██████░░░░░░` 48% | 🔄 In Progress |
+| **Sprint 2 (Wk 5-6)** | Core features — feature freeze at end of week 6 | 63 / 118 | 370h / 626h | 54 / 99 | `██████░░░░░░` 53% | 🔄 In Progress |
 | **Sprint 3 (Wk 7)** | Hardening: bugs, performance, security, a11y, load | 0 / 33 | 0h / 208h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | **Sprint 4 (Wk 8)** | Release, QA sign-off, pilot onboarding, handover | 0 / 20 | 0h / 79h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | **Stretch Backlog** | Should-have items, outside MVP capacity | 0 / 28 | 0h / 196h | 0 / 34 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
@@ -37,7 +37,7 @@
 | EP-02 Planning, Design & Architecture | — | 0 / 19 | 0h / 142h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | EP-03 DevOps, CI/CD & Environments | — | 0 / 15 | 0h / 79h | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
 | EP-04 Accounts, Organizations & Roles (PRD Epic 1) | 4 / 5 | 31 / 36 | 159h / 213h | `██████████░░` 86% | 🔄 In Progress |
-| EP-05 Compliance Items (PRD Epic 2) | 4 / 7 | 26 / 43 | 155h / 253h | `███████░░░░░` 60% | 🔄 In Progress |
+| EP-05 Compliance Items (PRD Epic 2) | 4 / 7 | 32 / 43 | 189h / 253h | `█████████░░░` 74% | 🔄 In Progress |
 | EP-06 Documents (PRD Epic 3) | 3 / 3 | 18 / 18 | 92h / 92h | `████████████` 100% | ✅ Done |
 | EP-07 Dashboard, Search & Calendar (PRD Epic 4) | 1 / 4 | 13 / 23 | 78h / 127h | `███████░░░░░` 57% | 🔄 In Progress |
 | EP-08 Reminders & Escalation (PRD Epic 5) | 4 / 6 | 25 / 32 | 149h / 183h | `█████████░░░` 78% | 🔄 In Progress |
@@ -62,7 +62,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-07: Edit or archive an item** (RT-189) | Nanda | Sprint 1 (Wk 3-4) | 3 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 | [#20](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/20) |
 | **US-08: Define renewal cycles** (RT-195) | Nanda | Sprint 1 (Wk 3-4) | 5 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21) |
 | **US-09: Mark an item as renewed** (RT-202) | Nanda | Sprint 2 (Wk 5-6) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23) [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24) |
-| **US-10: Create items from an industry template** (RT-210) | Nanda | Sprint 2 (Wk 5-6) | 5 | 0 / 7 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
+| **US-10: Create items from an industry template** (RT-210) | Nanda | Sprint 2 (Wk 5-6) | 5 | 6 / 7 | `█████████░` 86% | 🔄 In Progress |  |  |
 | **US-11: Import items from CSV** (RT-218) | Nanda | Sprint 2 (Wk 5-6) | 8 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-12: Tags and custom categories (stretch)** (RT-225) | Nanda | Stretch Backlog | 5 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-13: Upload documents to an item** (RT-230) | Nanda | Sprint 2 (Wk 5-6) | 8 | 8 / 8 | `██████████` 100% | ✅ Done | 2026-12-23 | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28) |
@@ -89,12 +89,12 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 
 | Person | Items done | In progress / review | Blocked | Hours done | Progress | Next up |
 |---|---|---|---|---|---|---|
-| **Venu Thota** | 0 / 78 | 1 | 0 | 0h / 332h | `░░░░░░░░░░` 0% | RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR |
+| **Venu Thota** | 0 / 78 | 2 | 0 | 0h / 332h | `░░░░░░░░░░` 0% | RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR |
 | **Afisha** | 26 / 44 | 0 | 0 | 154h / 232h | `██████░░░░` 59% | RT-96 Environment setup and onboarding checklist - Afisha |
-| **Nanda** | 25 / 56 | 1 | 0 | 139h / 247h | `████░░░░░░` 45% | RT-274 GET /items/export streaming CSV honoring filters and permissions |
-| **Narayana** | 15 / 40 | 1 | 0 | 109h / 275h | `████░░░░░░` 38% | RT-275 Export button and import/export page |
+| **Nanda** | 29 / 56 | 1 | 0 | 161h / 247h | `█████░░░░░` 52% | RT-274 GET /items/export streaming CSV honoring filters and permissions |
+| **Narayana** | 16 / 40 | 1 | 0 | 117h / 275h | `████░░░░░░` 40% | RT-275 Export button and import/export page |
 | **Surya** | 23 / 53 | 0 | 0 | 121h / 275h | `████░░░░░░` 43% | RT-94 Environment setup and onboarding checklist - Surya |
-| **Vishnu** | 25 / 62 | 0 | 0 | 130h / 335h | `████░░░░░░` 40% | RT-98 Environment setup and onboarding checklist - Vishnu |
+| **Vishnu** | 26 / 62 | 0 | 0 | 134h / 335h | `████░░░░░░` 42% | RT-98 Environment setup and onboarding checklist - Vishnu |
 
 _Counts cover MVP sprints only (stretch backlog excluded). “Next up” = first item in the person's sequence whose dependencies are done._
 
@@ -108,11 +108,12 @@ _None._
 
 _None._
 
-**🔄 In progress (3)**
+**🔄 In progress (4)**
 
 | Item | Owner | Sprint | Detail |
 |---|---|---|---|
 | RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR | Venu Thota | Sprint 0 (Wk 1-2) | since 2026-12-08 |
+| RT-214 Review template content with sector-familiar reviewers; add legal disclaimer | Venu Thota | Sprint 2 (Wk 5-6) | since 2026-12-23 |
 | RT-274 GET /items/export streaming CSV honoring filters and permissions | Nanda | Sprint 2 (Wk 5-6) | since 2026-12-23 |
 | RT-275 Export button and import/export page | Narayana | Sprint 2 (Wk 5-6) | since 2026-12-23 |
 
@@ -120,6 +121,13 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-214 Review template content with sector-familiar reviewers; add legal disclaimer | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-217 Playwright e2e test automation (dev writes, QA reviews): templates | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-216 API tests (positive, negative, authorization): templates | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-215 Unit tests: templates | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-213 Template picker and bulk-create review screen with date entry | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-212 GET /templates and POST /templates/{id}/apply | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-211 ItemTemplate/TemplateItem models and seed scripts for clinic, restaurant, school | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-250 API tests (positive, negative, authorization): document delete | Done → **Done** | SamppurnaTH | [#29](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/29)  |
 | 2026-12-23 | RT-249 Unit tests: document delete | Done → **Done** | SamppurnaTH | [#29](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/29)  |
 | 2026-12-23 | RT-248 Delete action with confirmation | Done → **Done** | SamppurnaTH | [#29](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/29)  |
@@ -138,13 +146,6 @@ _None._
 | 2026-12-23 | RT-237 API tests (positive, negative, authorization): document upload | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
 | 2026-12-23 | RT-236 Unit tests: document upload | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
 | 2026-12-23 | RT-235 File upload abuse tests (renamed extensions, oversized, polyglot, path… | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
-| 2026-12-23 | RT-233 S3-compatible private storage adapter with generated keys | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
-| 2026-12-23 | RT-232 Server-side MIME/magic-byte validation and 10 MB limit | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
-| 2026-12-23 | RT-231 Document model and POST /items/{id}/documents (multi-file) | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
-| 2026-12-23 | RT-245 Playwright e2e test automation (dev writes, QA reviews): document access | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-244 API tests (positive, negative, authorization): document access | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-243 Unit tests: document access | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-242 Cross-tenant and expired-link download tests | To Do → **Done** | Venu Thota |   |
 
 ## 8. Weekly plan vs. actual
 
@@ -154,7 +155,7 @@ _None._
 | Week 2 | 37 | 0 | 191h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 3 | 45 | 27 | 273h | 161h | `███████░░░░░` 60% |
 | Week 4 | 46 | 30 | 208h | 156h | `████████░░░░` 65% |
-| Week 5 | 65 | 42 | 387h | 261h | `████████░░░░` 65% |
+| Week 5 | 65 | 48 | 387h | 295h | `█████████░░░` 74% |
 | Week 6 | 53 | 15 | 239h | 75h | `███░░░░░░░░░` 28% |
 | Week 7 | 33 | 0 | 208h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 8 | 20 | 0 | 79h | 0h | `░░░░░░░░░░░░` 0% |
@@ -375,7 +376,7 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 </details>
 
 <details open>
-<summary><b>Sprint 2 (Wk 5-6)</b> — 57 / 118 done · 336h / 626h</summary>
+<summary><b>Sprint 2 (Wk 5-6)</b> — 63 / 118 done · 370h / 626h</summary>
 
 #### EP-00 Project Administration & Intern Program
 
@@ -407,14 +408,14 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
   - [x] `RT-207` Unit tests: renewal workflow — Nanda · 4h · W5 · ✅ Done 2026-12-23 · [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)
   - [x] `RT-208` API tests (positive, negative, authorization): renewal workflow — Vishnu · 4h · W5 · ✅ Done 2026-12-23 · [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)
   - [x] `RT-209` Playwright e2e test automation (dev writes, QA reviews): renewal workflow — Nanda · 4h · W5 · ✅ Done 2026-12-23 · [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)
-- ⬜ **US-10: Create items from an industry template** (RT-210) — Nanda · 5 SP
-  - [ ] `RT-213` Template picker and bulk-create review screen with date entry — Narayana · 8h · W5
-  - [ ] `RT-216` API tests (positive, negative, authorization): templates — Vishnu · 4h · W5
-  - [ ] `RT-211` ItemTemplate/TemplateItem models and seed scripts for clinic, restaurant, school — Nanda · 8h · W5
-  - [ ] `RT-212` GET /templates and POST /templates/{id}/apply — Nanda · 6h · W5
-  - [ ] `RT-215` Unit tests: templates — Nanda · 4h · W5
-  - [ ] `RT-217` Playwright e2e test automation (dev writes, QA reviews): templates — Nanda · 4h · W5
-  - [ ] `RT-214` Review template content with sector-familiar reviewers; add legal disclaimer — Venu Thota · 6h · W5
+- 🔄 **US-10: Create items from an industry template** (RT-210) — Nanda · 5 SP
+  - [x] `RT-213` Template picker and bulk-create review screen with date entry — Narayana · 8h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-216` API tests (positive, negative, authorization): templates — Vishnu · 4h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-211` ItemTemplate/TemplateItem models and seed scripts for clinic, restaurant, school — Nanda · 8h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-212` GET /templates and POST /templates/{id}/apply — Nanda · 6h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-215` Unit tests: templates — Nanda · 4h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-217` Playwright e2e test automation (dev writes, QA reviews): templates — Nanda · 4h · W5 · ✅ Done 2026-12-23
+  - [ ] `RT-214` Review template content with sector-familiar reviewers; add legal disclaimer — Venu Thota · 6h · W5 · 🔄 In Progress
 - ⬜ **US-11: Import items from CSV** (RT-218) — Nanda · 8 SP
   - [ ] `RT-221` Import page: upload, progress, error report display, sample download — Narayana · 8h · W6
   - [ ] `RT-219` ImportJob model; POST /items/import with row-level validation and 500-row limit — Nanda · 10h · W6

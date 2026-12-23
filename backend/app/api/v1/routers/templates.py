@@ -11,7 +11,7 @@ from app.api.deps import Ctx, require_permission
 from app.domain.permissions import Permission
 from app.schemas.workspace import TemplateApplyRequest, TemplateApplyResponse, TemplateOut
 from app.services.context import RequestContext
-from app.services.workspace import TemplateService
+from app.services.templates import TemplateService
 
 router = APIRouter(prefix="/templates", tags=["templates"])
 
@@ -24,8 +24,9 @@ def list_templates(ctx: Ctx) -> list[TemplateOut]:
 
 
 @router.get("/{template_id}", response_model=TemplateOut, summary="Template detail (US-10)")
-def get_template(ctx: Ctx, template_id: UUID) -> TemplateOut:
-    return TemplateService(ctx).get(template_id)
+def get_template(ctx: Ctx, template_id: UUID, location_id: UUID | None = None) -> TemplateOut:
+    """With a location, says which items it already has."""
+    return TemplateService(ctx).get(template_id, location_id)
 
 
 @router.post(

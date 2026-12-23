@@ -47,6 +47,7 @@ export type TemplateItem = {
   default_cycle: string;
   default_custom_days: number | null;
   hint: string | null;
+  already_there: boolean;
 };
 export type Template = {
   id: string;

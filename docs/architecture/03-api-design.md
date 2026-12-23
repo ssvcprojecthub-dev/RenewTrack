@@ -46,7 +46,7 @@ show up in PRs). This document defines the conventions.
 | Calendar | `GET /calendar?month=2027-03` | `items.read` | US-18 |
 | Documents | `POST /items/{id}/documents` (init) · `POST /documents/{id}/complete` | `documents.write` | US-13 |
 | | `GET /documents/{id}` (302 → presigned) · `GET /documents/{id}/link` (`?inline=true` to view) · `DELETE /documents/{id}` | `documents.read` / `documents.delete` | US-14, US-15 |
-| Templates | `GET /templates` · `GET /templates/{id}` · `POST /templates/{id}/apply` | `items.write` | US-10 |
+| Templates | `GET /templates` · `GET /templates/{id}` (`?location_id=` marks what is already there) · `POST /templates/{id}/apply` (chosen items, each with its expiry date) | `items.write` | US-10 |
 | Import/Export | `GET /items/import/sample` · `POST /items/import` · `GET /import-jobs/{id}` · `GET /items/export` | `data.import_export` | US-11, US-19 |
 | Dashboard | `GET /dashboard/summary` | `items.read` | US-16 |
 | Notifications | `GET /notifications` · `PATCH /notifications/{id}/read` · `POST /notifications/read-all` | auth | US-22 |
