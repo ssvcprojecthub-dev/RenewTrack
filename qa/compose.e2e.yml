@@ -32,6 +32,11 @@ services:
 
   api:
     <<: *backend
+    environment:
+      FRONTEND_URL: "http://localhost"
+      S3_PUBLIC_ENDPOINT_URL: http://minio:9000
+      PRESIGNED_GET_TTL_SECONDS: 5
+      FORWARDED_ALLOW_IPS: "172.16.0.0/12,192.168.0.0/16" # as on the servers
     command: !reset null
     ports: !reset []
     depends_on:

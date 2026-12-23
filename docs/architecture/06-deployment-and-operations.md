@@ -74,6 +74,7 @@ before release (PRD §4.1).
 | `EMAIL_BACKEND` | `smtp` / `console` | `console` in local/ci |
 | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | | SPF + DKIM verified domain |
 | `SENTRY_DSN` | | optional locally |
+| `FORWARDED_ALLOW_IPS` | `172.16.0.0/12,192.168.0.0/16` | set in `docker-compose.server.yml`: which proxies to believe about a visitor's address (audit log, sign-in limits). Change it if the edge is not on a Docker network |
 | `FRONTEND_URL` | `https://staging.renewtrack.app` | for links in emails |
 
 The bucket has to exist, be private, and have:

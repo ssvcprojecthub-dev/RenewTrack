@@ -17,6 +17,7 @@ const entry = (id: number, action: string, changes: unknown, actor: string | nul
   changes,
   entity_type: action.split(".")[0] === "document" ? "document" : "compliance_item",
   actor_user_id: actor,
+  actor_name: actor && "Asha",
   created_at: "2027-01-15T10:00:00Z",
 });
 const LOG = [

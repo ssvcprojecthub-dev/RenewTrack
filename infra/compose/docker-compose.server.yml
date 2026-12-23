@@ -23,6 +23,10 @@ services:
   api:
     <<: *backend
     expose: ["8000"]
+    environment:
+      # Only the edge proxy can reach the API. Believe it about who is asking: the audit log and
+      # the sign-in limits need the visitor's address. These are Docker's own networks.
+      FORWARDED_ALLOW_IPS: "172.16.0.0/12,192.168.0.0/16"
 
   worker:
     <<: *backend
