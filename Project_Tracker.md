@@ -54,7 +54,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | Feature | Owner | Sprint | SP | Sub-tasks done | Progress | Status | Completed | PR |
 |---|---|---|---|---|---|---|---|---|
 | **US-01: Register an organization** (RT-139) | Surya | Sprint 1 (Wk 3-4) | 5 | 6 / 7 | `█████████░` 86% | 🔄 In Progress |  | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13) [#16](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/16) |
-| **US-02: Login, logout and password reset** (RT-147) | Surya | Sprint 1 (Wk 3-4) | 5 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 | [#9](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9) |
+| **US-02: Login, logout and password reset** (RT-147) | Surya | Sprint 1 (Wk 3-4) | 5 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 | [#18](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/18) [#9](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9) |
 | **US-03: Invite team members and assign roles** (RT-155) | Surya | Sprint 1 (Wk 3-4) | 5 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13) [#16](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/16) |
 | **US-04: Add and edit locations** (RT-162) | Surya | Sprint 1 (Wk 3-4) | 3 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14) [#16](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/16) |
 | **US-05: Deactivate a team member** (RT-169) | Surya | Sprint 1 (Wk 3-4) | 3 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15) [#16](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/16) |
@@ -122,14 +122,14 @@ _None._
 | 2026-12-23 | RT-188 Playwright e2e test automation (dev writes, QA reviews): create item/status… | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-187 API tests (positive, negative, authorization): create item/status logic | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-186 Unit tests: create item/status logic | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-185 Item detail page (details, documents, history, activity tabs) | In Progress → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-184 Add/Edit item form with validation and error messages | In Progress → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-185 Item detail page (details, documents, history, activity tabs) | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-184 Add/Edit item form with validation and error messages | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-183 Status calculation service (Healthy/90/30/7/Expired/Archived) in location time… | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-182 POST/GET /items, GET /items/{id} with validation rules and permission checks | In Progress → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-182 POST/GET /items, GET /items/{id} with validation rules and permission checks | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-181 ComplianceItem + ItemCycle models and migrations | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-185 Item detail page (details, documents, history, activity tabs) | To Do → **In Progress** | Venu Thota |   |
-| 2026-12-23 | RT-184 Add/Edit item form with validation and error messages | To Do → **In Progress** | Venu Thota |   |
-| 2026-12-23 | RT-182 POST/GET /items, GET /items/{id} with validation rules and permission checks | To Do → **In Progress** | Venu Thota |   |
+| 2026-12-23 | RT-154 Playwright e2e test automation (dev writes, QA reviews): login/reset | Done → **Done** | SamppurnaTH | [#18](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/18)  |
+| 2026-12-23 | RT-153 API tests (positive, negative, authorization): login/reset | Done → **Done** | SamppurnaTH | [#18](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/18)  |
+| 2026-12-23 | RT-152 Unit tests: login/reset | Done → **Done** | SamppurnaTH | [#18](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/18)  |
 | 2026-12-23 | RT-154 Playwright e2e test automation (dev writes, QA reviews): login/reset | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-153 API tests (positive, negative, authorization): login/reset | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-152 Unit tests: login/reset | To Do → **Done** | Venu Thota |   |
@@ -296,13 +296,13 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
   - [x] `RT-144` Unit tests: registration — Surya · 4h · W3 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
   - [x] `RT-146` Playwright e2e test automation (dev writes, QA reviews): registration — Surya · 4h · W3 · ✅ Done 2026-12-23 · [#16](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/16)
 - ✅ **US-02: Login, logout and password reset** (RT-147) — Surya · 5 SP
-  - [x] `RT-153` API tests (positive, negative, authorization): login/reset — Vishnu · 4h · W3 · ✅ Done 2026-12-23
+  - [x] `RT-153` API tests (positive, negative, authorization): login/reset — Vishnu · 4h · W3 · ✅ Done 2026-12-23 · [#18](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/18)
   - [x] `RT-151` Login, forgot-password and reset-password pages with accessible errors — Narayana · 8h · W3 · ✅ Done 2026-12-21 · [#9](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9)
   - [x] `RT-148` POST /auth/login, /auth/logout with session/JWT + refresh and expiry — Surya · 8h · W3 · ✅ Done 2026-12-21 · [#9](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9)
   - [x] `RT-149` Rate limiting and temporary lockout after 5 failed attempts — Surya · 5h · W3 · ✅ Done 2026-12-21 · [#9](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9)
   - [x] `RT-150` Password reset: single-use token, 30-minute expiry, email — Surya · 6h · W3 · ✅ Done 2026-12-21 · [#9](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9)
-  - [x] `RT-152` Unit tests: login/reset — Surya · 4h · W3 · ✅ Done 2026-12-23
-  - [x] `RT-154` Playwright e2e test automation (dev writes, QA reviews): login/reset — Surya · 4h · W3 · ✅ Done 2026-12-23
+  - [x] `RT-152` Unit tests: login/reset — Surya · 4h · W3 · ✅ Done 2026-12-23 · [#18](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/18)
+  - [x] `RT-154` Playwright e2e test automation (dev writes, QA reviews): login/reset — Surya · 4h · W3 · ✅ Done 2026-12-23 · [#18](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/18)
 - ✅ **US-03: Invite team members and assign roles** (RT-155) — Surya · 5 SP
   - [x] `RT-160` API tests (positive, negative, authorization): invitations — Vishnu · 4h · W4 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
   - [x] `RT-156` POST /org/invites, revoke, accept flow; 7-day expiry; role applied on acceptance — Surya · 8h · W4 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)

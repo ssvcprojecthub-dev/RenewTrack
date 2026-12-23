@@ -4050,8 +4050,8 @@
    "status": "Done",
    "started_on": "2026-12-23",
    "completed_on": "2026-12-23",
-   "completed_by": "Venu Thota",
-   "pr": null,
+   "completed_by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/18",
    "notes": null
   },
   {
@@ -4078,8 +4078,8 @@
    "status": "Done",
    "started_on": "2026-12-23",
    "completed_on": "2026-12-23",
-   "completed_by": "Venu Thota",
-   "pr": null,
+   "completed_by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/18",
    "notes": null
   },
   {
@@ -4106,8 +4106,8 @@
    "status": "Done",
    "started_on": "2026-12-23",
    "completed_on": "2026-12-23",
-   "completed_by": "Venu Thota",
-   "pr": null,
+   "completed_by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/18",
    "notes": null
   },
   {
@@ -11784,24 +11784,27 @@
   },
   {
    "date": "2026-12-23",
-   "id": 182,
-   "from": "To Do",
-   "to": "In Progress",
-   "by": "Venu Thota"
+   "id": 152,
+   "from": "Done",
+   "to": "Done",
+   "by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/18"
   },
   {
    "date": "2026-12-23",
-   "id": 184,
-   "from": "To Do",
-   "to": "In Progress",
-   "by": "Venu Thota"
+   "id": 153,
+   "from": "Done",
+   "to": "Done",
+   "by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/18"
   },
   {
    "date": "2026-12-23",
-   "id": 185,
-   "from": "To Do",
-   "to": "In Progress",
-   "by": "Venu Thota"
+   "id": 154,
+   "from": "Done",
+   "to": "Done",
+   "by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/18"
   },
   {
    "date": "2026-12-23",
@@ -11813,7 +11816,7 @@
   {
    "date": "2026-12-23",
    "id": 182,
-   "from": "In Progress",
+   "from": "To Do",
    "to": "Done",
    "by": "Venu Thota"
   },
@@ -11827,14 +11830,14 @@
   {
    "date": "2026-12-23",
    "id": 184,
-   "from": "In Progress",
+   "from": "To Do",
    "to": "Done",
    "by": "Venu Thota"
   },
   {
    "date": "2026-12-23",
    "id": 185,
-   "from": "In Progress",
+   "from": "To Do",
    "to": "Done",
    "by": "Venu Thota"
   },
