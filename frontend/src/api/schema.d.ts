@@ -277,6 +277,40 @@ export interface paths {
     patch: operations["update_member_api_v1_org_members__member_id__patch"];
     trace?: never;
   };
+  "/api/v1/org/members/{member_id}/items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Count someone's active items per location (US-05) */
+    get: operations["member_items_api_v1_org_members__member_id__items_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/org/members/{member_id}/reassign": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Hand someone's active items over, per location (US-05) */
+    post: operations["reassign_items_api_v1_org_members__member_id__reassign_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/org/invites": {
     parameters: {
       query?: never;
@@ -1264,6 +1298,19 @@ export interface components {
       /** Tags */
       tags?: string[] | null;
     };
+    /** LocationAssignment */
+    LocationAssignment: {
+      /**
+       * Location Id
+       * Format: uuid
+       */
+      location_id: string;
+      /**
+       * Member Id
+       * Format: uuid
+       */
+      member_id: string;
+    };
     /** LocationCreate */
     LocationCreate: {
       /** Name */
@@ -1366,6 +1413,21 @@ export interface components {
       location_ids: string[];
       /** Permissions */
       permissions: string[];
+    };
+    /**
+     * MemberItemsOut
+     * @description How many active items someone is responsible for at one location.
+     */
+    MemberItemsOut: {
+      /**
+       * Location Id
+       * Format: uuid
+       */
+      location_id: string;
+      /** Location Name */
+      location_name: string;
+      /** Items */
+      items: number;
     };
     /** MemberOut */
     MemberOut: {
@@ -1502,6 +1564,16 @@ export interface components {
        * Format: email
        */
       email: string;
+    };
+    /** ReassignOut */
+    ReassignOut: {
+      /** Reassigned */
+      reassigned: number;
+    };
+    /** ReassignRequest */
+    ReassignRequest: {
+      /** Assignments */
+      assignments: components["schemas"]["LocationAssignment"][];
     };
     /**
      * RegisterRequest
@@ -2166,6 +2238,72 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MemberOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  member_items_api_v1_org_members__member_id__items_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        member_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MemberItemsOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  reassign_items_api_v1_org_members__member_id__reassign_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        member_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReassignRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReassignOut"];
         };
       };
       /** @description Validation Error */

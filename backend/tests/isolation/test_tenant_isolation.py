@@ -35,6 +35,10 @@ ClientFor = Callable[[Org], TestClient]
 UPLOAD = {"filename": "a.pdf", "content_type": "application/pdf", "size_bytes": 10}
 ID_ROUTES: dict[tuple[str, str], dict[str, Any] | None] = {
     ("PATCH", "/org/members/{member_id}"): {"status": "deactivated"},
+    ("GET", "/org/members/{member_id}/items"): None,
+    ("POST", "/org/members/{member_id}/reassign"): {
+        "assignments": [{"location_id": str(uuid4()), "member_id": str(uuid4())}]
+    },
     ("DELETE", "/org/invites/{invite_id}"): None,
     ("POST", "/org/invites/{invite_id}/resend"): None,
     ("PATCH", "/locations/{location_id}"): {"name": "Taken over"},

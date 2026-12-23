@@ -12,13 +12,17 @@ from app.domain.permissions import Permission
 from app.schemas.workspace import (
     InviteCreate,
     InviteOut,
+    MemberItemsOut,
     MemberOut,
     MemberUpdate,
     MeOut,
     OrganizationOut,
     OrganizationUpdate,
+    ReassignOut,
+    ReassignRequest,
 )
 from app.services.context import RequestContext
+from app.services.reassignment import ReassignmentService
 from app.services.workspace import OrgService
 
 router = APIRouter(prefix="/org", tags=["organization"])
@@ -54,6 +58,24 @@ def list_members(ctx: Ctx) -> list[MemberOut]:
 )
 def update_member(ctx: CanManageUsers, member_id: UUID, body: MemberUpdate) -> MemberOut:
     return OrgService(ctx).update_member(member_id, body)
+
+
+@router.get(
+    "/members/{member_id}/items",
+    response_model=list[MemberItemsOut],
+    summary="Count someone's active items per location (US-05)",
+)
+def member_items(ctx: CanManageUsers, member_id: UUID) -> list[MemberItemsOut]:
+    return ReassignmentService(ctx).items_by_location(member_id)
+
+
+@router.post(
+    "/members/{member_id}/reassign",
+    response_model=ReassignOut,
+    summary="Hand someone's active items over, per location (US-05)",
+)
+def reassign_items(ctx: CanManageUsers, member_id: UUID, body: ReassignRequest) -> ReassignOut:
+    return ReassignmentService(ctx).reassign(member_id, body)
 
 
 @router.get("/invites", response_model=list[InviteOut], summary="List invites (US-03)")

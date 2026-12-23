@@ -38,6 +38,8 @@ export type OrgInfo = {
   status_thresholds: Record<string, number>;
   created_at: string;
 };
+/** How many active items someone is responsible for at one location. */
+export type MemberItems = { location_id: string; location_name: string; items: number };
 export type TemplateItem = {
   id: string;
   title: string;

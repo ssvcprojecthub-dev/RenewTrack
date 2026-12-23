@@ -32,6 +32,7 @@ show up in PRs). This document defines the conventions.
 | | `POST /auth/password-reset/confirm` | public (token, 30 min, single-use) | US-02 |
 | Org | `GET/PATCH /org` | read: all / write: `org.manage` | US-27 |
 | | `GET /org/members` · `PATCH /org/members/{id}` | `users.manage` | US-03, US-05 |
+| | `GET /org/members/{id}/items` · `POST /org/members/{id}/reassign` | `users.manage` | US-05 |
 | | `GET/POST /org/invites` · `POST /org/invites/{id}/resend` · `DELETE /org/invites/{id}` | `users.manage` | US-03 |
 | | `POST /auth/invites/preview` · `POST /auth/invites/accept` (token in the body, so it stays out of access logs) | public (token, 7 days, single-use) | US-03 |
 | Locations | `GET/POST /locations` · `PATCH/DELETE /locations/{id}` | `locations.manage` | US-04 |
