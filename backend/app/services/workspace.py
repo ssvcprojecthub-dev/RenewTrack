@@ -146,7 +146,7 @@ class LocationService:
             require_membership(self.ctx, data.manager_membership_id)
         loc = self.repo.add(
             name=data.name,
-            address=data.address,
+            address=data.address or None,
             timezone=timezone,
             manager_membership_id=data.manager_membership_id,
         )
@@ -172,8 +172,8 @@ class LocationService:
         before = {"name": loc.name, "address": loc.address, "timezone": loc.timezone}
         if data.name is not None:
             loc.name = data.name
-        if data.address is not None:
-            loc.address = data.address
+        if "address" in data.model_fields_set:
+            loc.address = data.address or None
         if normalized_tz is not None:
             loc.timezone = normalized_tz
         if "manager_membership_id" in data.model_fields_set:
@@ -329,7 +329,7 @@ class OrgService:
         if data.location_ids is not None:
             require_locations(self.ctx, data.location_ids)
         self._keep_an_owner(member, data)
-        before = {"role": member.role, "status": member.status}
+        before = self._member_state(member)
 
         if data.role is not None:
             try:
@@ -377,18 +377,10 @@ class OrgService:
             action="member.updated",
             entity_type="membership",
             entity_id=member.id,
-            changes=audit.diff(before, {"role": member.role, "status": member.status}),
+            changes=audit.diff(before, self._member_state(member)),
             ip=self.ctx.ip,
         )
         u = self.ctx.session.get(User, member.user_id)
-        loc_ids = list(
-            self.ctx.session.scalars(
-                select(MembershipLocation.location_id).where(
-                    MembershipLocation.organization_id == self.ctx.organization_id,
-                    MembershipLocation.membership_id == member.id,
-                )
-            ).all()
-        )
         return MemberOut(
             id=member.id,
             user_id=member.user_id,
@@ -396,9 +388,23 @@ class OrgService:
             name=u.name if u else "",
             role=member.role,
             status=member.status,
-            location_ids=loc_ids,
+            location_ids=self._location_ids(member),
             created_at=member.created_at,
         )
+
+    def _location_ids(self, member: Membership) -> list[UUID]:
+        links = self.ctx.session.scalars(
+            self.mem_locations.query().where(MembershipLocation.membership_id == member.id)
+        )
+        return sorted(link.location_id for link in links)
+
+    def _member_state(self, member: Membership) -> dict[str, object]:
+        """What the audit log compares."""
+        return {
+            "role": member.role,
+            "status": member.status,
+            "location_ids": [str(lid) for lid in self._location_ids(member)],
+        }
 
     def _keep_an_owner(self, member: Membership, data: MemberUpdate) -> None:
         """An organization must always have an active owner."""

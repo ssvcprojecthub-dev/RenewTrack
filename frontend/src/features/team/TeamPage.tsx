@@ -9,12 +9,15 @@ import { formatDate } from "@/lib/dates";
 
 import { grantableRoles } from "./grantableRoles";
 import { InviteDialog } from "./InviteDialog";
+import { useLocations } from "./LocationChecklist";
+import { MemberLocationsDialog } from "./MemberLocationsDialog";
 
 // US-03, US-05
 export function TeamPage() {
   const qc = useQueryClient();
   const { role } = useAuth();
   const [inviting, setInviting] = useState(false);
+  const [assigning, setAssigning] = useState<Member | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const refreshInvites = () => void qc.invalidateQueries({ queryKey: ["org-invites"] });
@@ -27,6 +30,7 @@ export function TeamPage() {
     queryKey: ["org-members"],
     queryFn: () => apiRequest<Member[]>("/api/v1/org/members"),
   });
+  const locations = useLocations();
   const invites = useQuery({
     queryKey: ["org-invites"],
     queryFn: () => apiRequest<Invite[]>("/api/v1/org/invites"),
@@ -57,6 +61,13 @@ export function TeamPage() {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["org-members"] }),
     onError: (err) => setError(err instanceof Error ? err.message : "Could not update member."),
   });
+
+  function whereabouts(m: Member): string {
+    if (m.role === "owner" || m.role === "admin") return "All locations";
+    const names = (locations.data ?? []).filter((l) => m.location_ids.includes(l.id));
+    if (names.length > 0) return names.map((l) => l.name).join(", ");
+    return locations.data ? "No location, so they see no items" : "";
+  }
 
   const open = (invites.data ?? []).filter((i) => !i.revoked_at && !i.accepted_at);
 
@@ -119,9 +130,10 @@ export function TeamPage() {
           <ul className="divide-y divide-slate-200">
             {members.data.map((m) => (
               <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
-                <div>
+                <div className="min-w-0">
                   <p className="font-semibold text-slate-900">{m.name}</p>
-                  <p className="text-sm text-slate-600">{m.email}</p>
+                  <p className="break-all text-sm text-slate-600">{m.email}</p>
+                  <p className="text-sm text-slate-600">{whereabouts(m)}</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium capitalize text-slate-700">
@@ -136,6 +148,19 @@ export function TeamPage() {
                   >
                     {m.status}
                   </span>
+                  {m.role !== "admin" && grantableRoles(role).some((r) => r === m.role) && (
+                    <button
+                      type="button"
+                      aria-label={`Change locations for ${m.name}`}
+                      onClick={() => {
+                        reset();
+                        setAssigning(m);
+                      }}
+                      className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      Locations
+                    </button>
+                  )}
                   {m.role !== "owner" && (
                     <button
                       type="button"
@@ -223,6 +248,17 @@ export function TeamPage() {
         </section>
       )}
 
+      {assigning && (
+        <MemberLocationsDialog
+          member={assigning}
+          onClose={() => setAssigning(null)}
+          onSaved={() => {
+            setNotice(`Locations for ${assigning.name} were saved.`);
+            setAssigning(null);
+            void qc.invalidateQueries({ queryKey: ["org-members"] });
+          }}
+        />
+      )}
       {inviting && (
         <InviteDialog
           roles={grantableRoles(role)}
