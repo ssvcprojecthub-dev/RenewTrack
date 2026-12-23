@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { useId, useRef, useState, type FormEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import { ApiRequestError } from "@/api/errors";
 import {
@@ -33,6 +33,7 @@ type BannerState = {
   tone: "error" | "warning" | "success";
   message: string;
   requestId?: string;
+  action?: "reset-password";
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -93,18 +94,33 @@ export function LoginPage() {
   const { signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const routeState = location.state as {
+    sessionEnded?: boolean;
+    passwordReset?: boolean;
+    email?: string;
+  } | null;
 
-  const [view, setView] = useState<AuthView>("login");
-  const [email, setEmail] = useState("");
+  const [view, setView] = useState<AuthView>(() =>
+    searchParams.get("view") === "forgot" ? "forgot" : "login",
+  );
+  const [email, setEmail] = useState(() => routeState?.email ?? searchParams.get("email") ?? "");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [banner, setBanner] = useState<BannerState | null>(() =>
-    (location.state as { sessionEnded?: boolean } | null)?.sessionEnded
-      ? { tone: "warning", message: "Your session has ended. Sign in again to continue." }
-      : null,
-  );
+  const [banner, setBanner] = useState<BannerState | null>(() => {
+    if (routeState?.passwordReset) {
+      return {
+        tone: "success",
+        message: "Your password has been updated. Sign in with your new password.",
+      };
+    }
+    if (routeState?.sessionEnded) {
+      return { tone: "warning", message: "Your session has ended. Sign in again to continue." };
+    }
+    return null;
+  });
   const [resetSent, setResetSent] = useState(false);
 
   const emailRef = useRef<HTMLInputElement>(null);
@@ -119,6 +135,11 @@ export function LoginPage() {
     setFieldErrors({});
     setBanner(null);
     setResetSent(false);
+    if (next === "login" && searchParams.has("view")) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete("view");
+      setSearchParams(nextParams, { replace: true });
+    }
   }
 
   function validateLogin(): FieldErrors {
@@ -173,6 +194,7 @@ export function LoginPage() {
         tone: friendly.unavailable ? "warning" : "error",
         message: friendly.message,
         requestId: friendly.requestId,
+        action: friendly.code === "AUTH_ACCOUNT_LOCKED" ? "reset-password" : undefined,
       });
     } finally {
       setSubmitting(false);
@@ -203,6 +225,7 @@ export function LoginPage() {
         tone: friendly.unavailable ? "warning" : "error",
         message: friendly.message,
         requestId: friendly.requestId,
+        action: friendly.code === "AUTH_ACCOUNT_LOCKED" ? "reset-password" : undefined,
       });
     } finally {
       setSubmitting(false);
@@ -310,7 +333,22 @@ export function LoginPage() {
             aria-labelledby="page-title"
             className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
           >
-            {view === "forgot" && (
+            {view === "login" ? (
+              <div className="mb-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-center text-sm font-medium">
+                <span
+                  aria-current="page"
+                  className="rounded-lg bg-white px-3 py-2 font-semibold text-slate-900 shadow-sm"
+                >
+                  Sign in
+                </span>
+                <Link
+                  to="/register"
+                  className="rounded-lg px-3 py-2 text-slate-600 transition hover:text-slate-900"
+                >
+                  Create account
+                </Link>
+              </div>
+            ) : (
               <button
                 type="button"
                 onClick={() => switchView("login")}
@@ -332,7 +370,7 @@ export function LoginPage() {
               </p>
             </header>
 
-            {banner && <AlertBanner banner={banner} />}
+            {banner && <AlertBanner banner={banner} onResetPassword={() => switchView("forgot")} />}
 
             {view === "login" ? (
               <form noValidate onSubmit={handleLoginSubmit} className="mt-6 space-y-5">
@@ -351,6 +389,7 @@ export function LoginPage() {
                       autoComplete="email"
                       placeholder="you@company.com"
                       value={email}
+                      onBlur={() => setEmail((v) => v.trim())}
                       onChange={(e) => {
                         setEmail(e.target.value);
                         if (fieldErrors.email) {
@@ -470,6 +509,7 @@ export function LoginPage() {
                       autoComplete="email"
                       placeholder="you@company.com"
                       value={email}
+                      onBlur={() => setEmail((v) => v.trim())}
                       onChange={(e) => {
                         setEmail(e.target.value);
                         if (fieldErrors.email) {
@@ -534,7 +574,13 @@ export function LoginPage() {
   );
 }
 
-function AlertBanner({ banner }: { banner: BannerState }) {
+function AlertBanner({
+  banner,
+  onResetPassword,
+}: {
+  banner: BannerState;
+  onResetPassword?: () => void;
+}) {
   const styles = {
     error: "border-red-200 bg-red-50 text-status-expired",
     warning: "border-amber-200 bg-amber-50 text-status-exp30",
@@ -551,6 +597,17 @@ function AlertBanner({ banner }: { banner: BannerState }) {
       <Icon className="mt-0.5 h-4 w-4 shrink-0" />
       <div className="min-w-0">
         <p className="font-medium leading-snug">{banner.message}</p>
+        {banner.action === "reset-password" && onResetPassword && (
+          <p className="mt-2">
+            <button
+              type="button"
+              onClick={onResetPassword}
+              className="text-xs font-semibold underline hover:no-underline"
+            >
+              Reset password now
+            </button>
+          </p>
+        )}
         {banner.requestId && (
           <p className="mt-1 text-xs opacity-90">
             Request ID: <code>{banner.requestId}</code>

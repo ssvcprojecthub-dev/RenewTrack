@@ -4,6 +4,7 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import { apiRequest, type OrgInfo, type ReminderRule } from "@/api/workspace";
 import { CheckCircleIcon } from "@/components/icons";
 import { QueryError } from "@/components/QueryError";
+import { ChangePasswordCard } from "@/features/auth/ChangePasswordCard";
 
 // US-20, US-27
 export function SettingsPage() {
@@ -202,6 +203,10 @@ export function SettingsPage() {
           Save reminder defaults
         </button>
       </form>
+
+      <div className="mt-6">
+        <ChangePasswordCard />
+      </div>
     </section>
   );
 }

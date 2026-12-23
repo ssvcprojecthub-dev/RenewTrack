@@ -38,6 +38,7 @@ from app.schemas.auth import (
     EmailVerifyRequest,
     EmailVerifyResend,
     LoginRequest,
+    PasswordChangeRequest,
     PasswordResetConfirm,
     PasswordResetRequest,
     RegisterRequest,
@@ -524,6 +525,7 @@ def confirm_password_reset(
     session: Session,
     body: PasswordResetConfirm,
     *,
+    ip: str | None = None,
     clock: Clock = system_clock,
 ) -> AuthOutcome:
     expired = AppError(
@@ -581,4 +583,87 @@ def confirm_password_reset(
     user.failed_login_count = 0
     user.locked_until = None
     auth_repo.revoke_all_user_refresh_tokens(session, user_id=user.id, revoked_at=now)
+    membership = auth_repo.find_active_membership_for_user(user.id)
+    if membership is not None:
+        bind_tenant(session, membership.organization_id)
+        audit.record(
+            session,
+            organization_id=membership.organization_id,
+            actor_user_id=user.id,
+            action="auth.password_reset",
+            entity_type="user",
+            entity_id=user.id,
+            ip=ip,
+        )
     return AuthOutcome()
+
+
+def change_password(
+    session: Session,
+    *,
+    user_id: UUID,
+    organization_id: UUID,
+    membership_id: UUID,
+    body: PasswordChangeRequest,
+    ip: str | None = None,
+    clock: Clock = system_clock,
+) -> AuthOutcome:
+    """Verify current password against DB, update password hash, revoke old sessions, and audit."""
+    user = auth_repo.get_user_by_id(session, user_id)
+    membership = auth_repo.get_membership_by_id(membership_id)
+    if (
+        user is None
+        or user.status != "active"
+        or membership is None
+        or membership.status != "active"
+        or membership.organization_id != organization_id
+    ):
+        return AuthOutcome(
+            error=AppError(ErrorCode.AUTH_REQUIRED, "Account is not active", status_code=401)
+        )
+
+    if not verify_password(body.current_password, user.password_hash):
+        return AuthOutcome(
+            error=AppError(
+                ErrorCode.AUTH_INVALID_CREDENTIALS,
+                "Current password is incorrect",
+                status_code=401,
+            )
+        )
+
+    if body.new_password == body.current_password:
+        return AuthOutcome(
+            error=AppError(
+                ErrorCode.VALIDATION_ERROR,
+                "New password must differ from your current password",
+                status_code=422,
+            )
+        )
+
+    if body.new_password.lower() == user.email:
+        return AuthOutcome(
+            error=AppError(
+                ErrorCode.VALIDATION_ERROR,
+                "Password cannot match your email address",
+                status_code=422,
+            )
+        )
+
+    now = clock.now_utc()
+    user.password_hash = hash_password(body.new_password)
+    user.failed_login_count = 0
+    user.locked_until = None
+    auth_repo.revoke_all_user_refresh_tokens(session, user_id=user.id, revoked_at=now)
+    bind_tenant(session, organization_id)
+    audit.record(
+        session,
+        organization_id=organization_id,
+        actor_user_id=user.id,
+        action="auth.password_changed",
+        entity_type="user",
+        entity_id=user.id,
+        ip=ip,
+    )
+    session.flush()
+    token_response, raw_refresh = issue_session(session, user=user, membership=membership, now=now)
+    return AuthOutcome(token_response=token_response, refresh_token=raw_refresh)

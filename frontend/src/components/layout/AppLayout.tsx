@@ -115,16 +115,23 @@ export function AppLayout() {
               <BellIcon />
             </Link>
             <div className="flex items-center gap-3 border-l border-slate-200 pl-3 sm:pl-4">
-              <span
-                aria-hidden="true"
-                className="grid h-9 w-9 place-items-center rounded-full bg-brand-600 text-sm font-semibold text-white"
+              <Link
+                to="/account"
+                className="flex items-center gap-3 rounded-lg px-2 py-1 hover:bg-slate-100"
+                aria-label="Account and password settings"
+                title="Account & password"
               >
-                {(me?.name ?? (role ? ROLE_LABEL[role] : "?")).slice(0, 2).toUpperCase()}
-              </span>
-              <div className="hidden text-sm leading-tight sm:block">
-                <p className="max-w-[12rem] truncate font-semibold">{me?.name ?? "Signed in"}</p>
-                <p className="text-slate-500">{role ? ROLE_LABEL[role] : ""}</p>
-              </div>
+                <span
+                  aria-hidden="true"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-brand-600 text-sm font-semibold text-white"
+                >
+                  {(me?.name ?? (role ? ROLE_LABEL[role] : "?")).slice(0, 2).toUpperCase()}
+                </span>
+                <div className="hidden text-sm leading-tight sm:block">
+                  <p className="max-w-[12rem] truncate font-semibold">{me?.name ?? "Signed in"}</p>
+                  <p className="text-slate-500">{role ? ROLE_LABEL[role] : ""}</p>
+                </div>
+              </Link>
               <button
                 type="button"
                 onClick={signOut}

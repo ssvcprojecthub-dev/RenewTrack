@@ -258,3 +258,35 @@ def test_a_weak_password_is_refused_and_the_link_still_works(password, email, ou
 def test_one_address_gets_at_most_five_links_in_five_minutes(email, outbox):
     assert {forgot(email).status_code for _ in range(7)} == {204}
     assert len(outbox.sent) == 5
+
+
+def test_authenticated_password_change_updates_database_and_rotates_sessions(email):
+    current = signed_in(email)
+    other = signed_in(email)
+    access_token = login(email, c=current).json()["access_token"]
+
+    bad = current.post(
+        f"{A}/auth/password/change",
+        headers={"Authorization": f"Bearer {access_token}"},
+        json={"current_password": "Wrong-Password-1!", "new_password": NEW_PW},
+    )
+    assert failure(bad) == (401, "AUTH_INVALID_CREDENTIALS")
+
+    same = current.post(
+        f"{A}/auth/password/change",
+        headers={"Authorization": f"Bearer {access_token}"},
+        json={"current_password": PW, "new_password": PW},
+    )
+    assert failure(same) == (422, "VALIDATION_ERROR")
+
+    changed = current.post(
+        f"{A}/auth/password/change",
+        headers={"Authorization": f"Bearer {access_token}"},
+        json={"current_password": PW, "new_password": NEW_PW},
+    )
+    assert changed.status_code == 200, changed.text
+    assert "rt_refresh" in changed.cookies
+    assert refresh(other) == 401
+    assert refresh(current) == 200
+    assert failure(login(email, PW)) == (401, "AUTH_INVALID_CREDENTIALS")
+    assert login(email, NEW_PW).status_code == 200

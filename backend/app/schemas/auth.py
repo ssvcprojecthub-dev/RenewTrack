@@ -80,6 +80,18 @@ class PasswordResetConfirm(Schema):
     new_password: str = Field(min_length=10, max_length=128)
 
 
+class PasswordChangeRequest(Schema):
+    """Authenticated password update verified against the user's current password hash."""
+
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=10, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def _strength(cls, v: str) -> str:
+        return _check_password_strength(v)
+
+
 class InvitePreviewRequest(Schema):
     """US-03. The token is in the body, not the URL, so it stays out of access logs."""
 

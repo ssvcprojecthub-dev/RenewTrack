@@ -13,7 +13,12 @@ from redis.exceptions import RedisError
 from app.core.errors import ErrorCode
 from app.core.security import hash_opaque_token, hash_password, verify_password
 from app.integrations.email import PermanentEmailError, TransientEmailError
-from app.schemas.auth import LoginRequest, PasswordResetConfirm, PasswordResetRequest
+from app.schemas.auth import (
+    LoginRequest,
+    PasswordChangeRequest,
+    PasswordResetConfirm,
+    PasswordResetRequest,
+)
 from app.services import auth
 
 NOW = datetime(2026, 12, 21, 12, tzinfo=UTC)
@@ -233,15 +238,80 @@ def test_a_failed_email_does_not_reveal_that_the_account_exists(error, sender):
 
 def test_a_reset_changes_the_password_unlocks_and_ends_all_sessions(user, repo, sender):
     user.failed_login_count, user.locked_until = 5, NOW + SECOND
+    session = MagicMock()
     request_reset()
     token = sent_token(sender)
-    assert confirm(token) is None
+    assert (
+        auth.confirm_password_reset(
+            session, PasswordResetConfirm(token=token, new_password=NEW), clock=CLOCK
+        ).error
+        is None
+    )
     assert verify_password(NEW, user.password_hash)
     assert (user.failed_login_count, user.locked_until) == (0, None)
     ended = repo.revoke_all_user_refresh_tokens.call_args.kwargs
     assert ended == {"user_id": user.id, "revoked_at": NOW}
+    assert session.add.call_args.args[0].action == "auth.password_reset"
     assert confirm(token, "Third-Passw0rd").code is ErrorCode.AUTH_TOKEN_EXPIRED
     assert verify_password(NEW, user.password_hash)
+
+
+def test_change_password_verifies_current_updates_hash_and_rotates_sessions(user, repo):
+    session = MagicMock()
+    membership = repo.get_membership_by_id.return_value
+    outcome = auth.change_password(
+        session,
+        user_id=user.id,
+        organization_id=membership.organization_id,
+        membership_id=membership.id,
+        body=PasswordChangeRequest(current_password=OLD, new_password=NEW),
+        ip="203.0.113.10",
+        clock=CLOCK,
+    )
+    assert outcome.error is None
+    assert outcome.token_response is not None
+    assert outcome.refresh_token is not None
+    assert verify_password(NEW, user.password_hash)
+    assert repo.revoke_all_user_refresh_tokens.call_args.kwargs == {
+        "user_id": user.id,
+        "revoked_at": NOW,
+    }
+    assert session.add.call_args.args[0].action == "auth.password_changed"
+
+
+def test_change_password_rejects_wrong_current_same_password_or_email(user, repo):
+    membership = repo.get_membership_by_id.return_value
+    wrong = auth.change_password(
+        MagicMock(),
+        user_id=user.id,
+        organization_id=membership.organization_id,
+        membership_id=membership.id,
+        body=PasswordChangeRequest(current_password="Wrong-Passw0rd", new_password=NEW),
+        clock=CLOCK,
+    )
+    assert wrong.error is not None and wrong.error.code is ErrorCode.AUTH_INVALID_CREDENTIALS
+
+    reused = auth.change_password(
+        MagicMock(),
+        user_id=user.id,
+        organization_id=membership.organization_id,
+        membership_id=membership.id,
+        body=PasswordChangeRequest(current_password=OLD, new_password=OLD),
+        clock=CLOCK,
+    )
+    assert reused.error is not None and reused.error.code is ErrorCode.VALIDATION_ERROR
+
+    same_as_email = auth.change_password(
+        MagicMock(),
+        user_id=user.id,
+        organization_id=membership.organization_id,
+        membership_id=membership.id,
+        body=PasswordChangeRequest(current_password=OLD, new_password="Asha1@Example.com"),
+        clock=CLOCK,
+    )
+    assert (
+        same_as_email.error is not None and same_as_email.error.code is ErrorCode.VALIDATION_ERROR
+    )
 
 
 def test_a_new_link_replaces_the_previous_one(user, sender):

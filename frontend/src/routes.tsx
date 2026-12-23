@@ -6,6 +6,7 @@ import type { GuardedPath } from "@/features/auth/permissions";
 import { RequireAuth } from "@/features/auth/RequireAuth";
 import { RequirePermission } from "@/features/auth/RequirePermission";
 import { AcceptInvitePage } from "@/features/auth/AcceptInvitePage";
+import { AccountPage } from "@/features/auth/AccountPage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { RegisterPage } from "@/features/auth/RegisterPage";
 import { ResetPasswordPage } from "@/features/auth/ResetPasswordPage";
@@ -43,6 +44,7 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <Navigate to="/dashboard" replace /> },
+      { path: "/account", element: <AccountPage /> },
       { path: "/onboarding", element: guard("/onboarding", <OnboardingPage />) },
       { path: "/dashboard", element: <DashboardPage /> },
       { path: "/items", element: <ItemsListPage /> },

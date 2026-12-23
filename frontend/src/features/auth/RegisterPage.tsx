@@ -7,6 +7,7 @@ import { Logo } from "@/components/Logo";
 
 import { authErrorMessage, registerUser } from "./api";
 import { passwordMeetsPolicy } from "./passwordPolicy";
+import { PasswordStrengthChecklist } from "./PasswordStrengthChecklist";
 
 type FieldErrors = {
   organizationName?: string;
@@ -28,9 +29,11 @@ export function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [errorBanner, setErrorBanner] = useState<{ message: string; requestId?: string } | null>(
-    null,
-  );
+  const [errorBanner, setErrorBanner] = useState<{
+    message: string;
+    code?: string;
+    requestId?: string;
+  } | null>(null);
 
   const orgRef = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -64,6 +67,8 @@ export function RegisterPage() {
     if (!passwordMeetsPolicy(password)) {
       errors.password =
         "Use at least 10 characters with 3 of: lowercase, uppercase, digit, symbol.";
+    } else if (trimmedEmail && password.toLowerCase() === trimmedEmail.toLowerCase()) {
+      errors.password = "Password cannot match your email address.";
     }
     return errors;
   }
@@ -101,7 +106,11 @@ export function RegisterPage() {
       navigate("/verify-email", { replace: true, state: { email: result.email } });
     } catch (error) {
       const friendly = authErrorMessage(error);
-      setErrorBanner({ message: friendly.message, requestId: friendly.requestId });
+      setErrorBanner({
+        message: friendly.message,
+        code: friendly.code,
+        requestId: friendly.requestId,
+      });
     } finally {
       setSubmitting(false);
     }
@@ -118,6 +127,21 @@ export function RegisterPage() {
           aria-labelledby="page-title"
           className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
         >
+          <div className="mb-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-center text-sm font-medium">
+            <Link
+              to="/login"
+              className="rounded-lg px-3 py-2 text-slate-600 transition hover:text-slate-900"
+            >
+              Sign in
+            </Link>
+            <span
+              aria-current="page"
+              className="rounded-lg bg-white px-3 py-2 font-semibold text-slate-900 shadow-sm"
+            >
+              Create account
+            </span>
+          </div>
+
           <header>
             <h1 id="page-title" className="text-2xl font-semibold tracking-tight text-slate-900">
               Create your organization
@@ -135,6 +159,17 @@ export function RegisterPage() {
               <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
               <div className="min-w-0">
                 <p className="font-medium leading-snug">{errorBanner.message}</p>
+                {errorBanner.code === "CONFLICT_DUPLICATE_EMAIL" && (
+                  <p className="mt-2">
+                    <Link
+                      to="/login"
+                      state={{ email: email.trim() }}
+                      className="text-xs font-semibold underline hover:no-underline"
+                    >
+                      Sign in with this email
+                    </Link>
+                  </p>
+                )}
                 {errorBanner.requestId && (
                   <p className="mt-1 text-xs opacity-90">
                     Request ID: <code>{errorBanner.requestId}</code>
@@ -236,6 +271,7 @@ export function RegisterPage() {
                   autoComplete="email"
                   placeholder="you@company.com"
                   value={email}
+                  onBlur={() => setEmail((v) => v.trim())}
                   onChange={(e) => {
                     setEmail(e.target.value);
                     if (fieldErrors.email) {
@@ -308,9 +344,7 @@ export function RegisterPage() {
                   )}
                 </button>
               </div>
-              <p id={passwordHintId} className="mt-1 text-xs text-slate-500">
-                At least 10 characters with 3 of: lowercase, uppercase, digit, symbol.
-              </p>
+              <PasswordStrengthChecklist password={password} email={email} id={passwordHintId} />
               {fieldErrors.password && (
                 <p
                   id={passwordErrorId}

@@ -6,7 +6,7 @@ import ipaddress
 
 from fastapi import APIRouter, Request, Response, status
 
-from app.api.deps import DbSession
+from app.api.deps import Ctx, DbSession
 from app.core.config import get_settings
 from app.core.errors import AppError, ErrorCode
 from app.schemas.auth import (
@@ -16,6 +16,7 @@ from app.schemas.auth import (
     InvitePreviewOut,
     InvitePreviewRequest,
     LoginRequest,
+    PasswordChangeRequest,
     PasswordResetConfirm,
     PasswordResetRequest,
     RegisterRequest,
@@ -174,11 +175,38 @@ def password_reset_request(
 )
 def password_reset_confirm(
     body: PasswordResetConfirm,
+    request: Request,
     session: DbSession,
 ) -> None:
-    outcome = auth_service.confirm_password_reset(session, body)
+    outcome = auth_service.confirm_password_reset(session, body, ip=_client_ip(request))
     if outcome.error is not None:
         raise outcome.error
+
+
+@router.post(
+    "/password/change",
+    response_model=TokenResponse,
+    summary="Change current user's password and rotate sessions (US-02)",
+)
+def change_password(
+    body: PasswordChangeRequest,
+    ctx: Ctx,
+    response: Response,
+) -> TokenResponse:
+    outcome = auth_service.change_password(
+        ctx.session,
+        user_id=ctx.actor.user_id,
+        organization_id=ctx.organization_id,
+        membership_id=ctx.membership_id,
+        body=body,
+        ip=ctx.ip,
+    )
+    if outcome.error is not None:
+        raise outcome.error
+    if outcome.token_response is None or outcome.refresh_token is None:
+        raise AppError(ErrorCode.INTERNAL_ERROR, "Password change failed", status_code=500)
+    _set_refresh_cookie(response, outcome.refresh_token)
+    return outcome.token_response
 
 
 @router.post(

@@ -1,9 +1,20 @@
-import { useId, useState, type FormEvent } from "react";
+import clsx from "clsx";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
-import { apiRequest } from "@/api/workspace";
+import { ApiRequestError } from "@/api/errors";
 import { AlertIcon, CheckCircleIcon, EyeIcon, EyeOffIcon, LockIcon } from "@/components/icons";
 import { Logo } from "@/components/Logo";
+
+import { authErrorMessage, confirmPasswordReset } from "./api";
+import { passwordMeetsPolicy } from "./passwordPolicy";
+import { PasswordStrengthChecklist } from "./PasswordStrengthChecklist";
+
+type ResetError = {
+  message: string;
+  requestId?: string;
+  canRequestNewLink?: boolean;
+};
 
 // US-02 (RT-151): Password reset confirmation page (/reset-password?token=...).
 export function ResetPasswordPage() {
@@ -13,24 +24,57 @@ export function ResetPasswordPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ResetError | null>(null);
+  const [fieldInvalid, setFieldInvalid] = useState(false);
+
+  const passwordRef = useRef<HTMLInputElement>(null);
   const passwordId = useId();
+  const passwordHintId = useId();
+  const errorId = useId();
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!token) return setError("Missing reset token. Please request a new reset link.");
-    if (password.length < 10) return setError("Password must be at least 10 characters.");
+    setFieldInvalid(false);
+
+    if (!token) {
+      setError({
+        message: "Missing reset token. Please request a new reset link.",
+        canRequestNewLink: true,
+      });
+      return;
+    }
+    if (password.length < 10) {
+      setFieldInvalid(true);
+      setError({ message: "Password must be at least 10 characters." });
+      passwordRef.current?.focus();
+      return;
+    }
+    if (!passwordMeetsPolicy(password)) {
+      setFieldInvalid(true);
+      setError({
+        message: "Use at least 3 of: lowercase, uppercase, digit, symbol.",
+      });
+      passwordRef.current?.focus();
+      return;
+    }
 
     setSubmitting(true);
     try {
-      await apiRequest<void>("/api/v1/auth/password-reset/confirm", {
-        method: "POST",
-        body: JSON.stringify({ token, new_password: password }),
-      });
+      await confirmPasswordReset({ token, new_password: password });
       setDone(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not reset password.");
+      const friendly = authErrorMessage(err);
+      if (err instanceof ApiRequestError && err.code === "VALIDATION_ERROR") {
+        setFieldInvalid(true);
+      }
+      setError({
+        message: friendly.message || "Could not reset password.",
+        requestId: friendly.requestId,
+        canRequestNewLink:
+          friendly.code === "AUTH_TOKEN_EXPIRED" ||
+          (err instanceof ApiRequestError && err.status === 400),
+      });
     } finally {
       setSubmitting(false);
     }
@@ -46,9 +90,17 @@ export function ResetPasswordPage() {
           aria-labelledby="page-title"
           className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
         >
-          <h1 id="page-title" className="text-2xl font-semibold text-slate-900">
-            Choose a new password
-          </h1>
+          <header>
+            <h1 id="page-title" className="text-2xl font-semibold text-slate-900">
+              Choose a new password
+            </h1>
+            {!done && (
+              <p className="mt-1.5 text-sm text-slate-600">
+                Saving a new password unlocks your account and signs out all existing sessions.
+              </p>
+            )}
+          </header>
+
           {done ? (
             <div className="mt-5 space-y-4">
               <p
@@ -60,21 +112,40 @@ export function ResetPasswordPage() {
               </p>
               <Link
                 to="/login"
+                state={{ passwordReset: true }}
                 className="inline-flex w-full justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
               >
                 Back to sign in
               </Link>
             </div>
           ) : (
-            <form onSubmit={onSubmit} className="mt-5 space-y-4">
+            <form noValidate onSubmit={onSubmit} className="mt-5 space-y-4">
               {error && (
-                <p
+                <div
+                  id={errorId}
                   role="alert"
-                  className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-status-expired"
+                  className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-status-expired"
                 >
                   <AlertIcon className="mt-0.5 h-4 w-4 shrink-0" />
-                  {error}
-                </p>
+                  <div className="min-w-0">
+                    <p className="font-medium leading-snug">{error.message}</p>
+                    {error.requestId && (
+                      <p className="mt-1 text-xs opacity-90">
+                        Request ID: <code>{error.requestId}</code>
+                      </p>
+                    )}
+                    {error.canRequestNewLink && (
+                      <p className="mt-2">
+                        <Link
+                          to="/login?view=forgot"
+                          className="text-xs font-semibold underline hover:no-underline"
+                        >
+                          Request a new reset link
+                        </Link>
+                      </p>
+                    )}
+                  </div>
+                </div>
               )}
               <div>
                 <label htmlFor={passwordId} className="block text-sm font-medium text-slate-700">
@@ -83,20 +154,33 @@ export function ResetPasswordPage() {
                 <div className="relative mt-1.5">
                   <LockIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
+                    ref={passwordRef}
                     id={passwordId}
                     type={showPassword ? "text" : "password"}
                     autoComplete="new-password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (fieldInvalid) setFieldInvalid(false);
+                    }}
                     placeholder="At least 10 characters"
-                    className="block w-full rounded-lg border border-slate-300 py-2.5 pl-10 pr-11 text-sm"
+                    aria-invalid={fieldInvalid}
+                    aria-describedby={
+                      error && fieldInvalid ? `${passwordHintId} ${errorId}` : passwordHintId
+                    }
+                    className={clsx(
+                      "block w-full rounded-lg border bg-white py-2.5 pl-10 pr-11 text-sm text-slate-900 placeholder:text-slate-500 transition",
+                      fieldInvalid
+                        ? "border-status-expired focus:border-status-expired"
+                        : "border-slate-300 focus:border-brand-600",
+                    )}
                   />
                   <button
                     type="button"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                     aria-pressed={showPassword}
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-500 hover:bg-slate-100"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
                   >
                     {showPassword ? (
                       <EyeOffIcon className="h-4 w-4" />
@@ -105,9 +189,7 @@ export function ResetPasswordPage() {
                     )}
                   </button>
                 </div>
-                <p className="mt-1 text-xs text-slate-500">
-                  Use at least 3 of: lowercase, uppercase, digit, symbol.
-                </p>
+                <PasswordStrengthChecklist password={password} id={passwordHintId} />
               </div>
               <button
                 type="submit"
