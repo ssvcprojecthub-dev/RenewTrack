@@ -69,7 +69,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-14: View and download documents** (RT-239) | Nanda | Sprint 2 (Wk 5-6) | 5 | 0 / 6 | `░░░░░░░░░░` 0% | 🔄 In Progress |  |  |
 | **US-15: Delete a document** (RT-246) | Nanda | Sprint 2 (Wk 5-6) | 2 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-16: Dashboard with status counts per location** (RT-251) | Afisha | Sprint 2 (Wk 5-6) | 8 | 6 / 7 | `█████████░` 86% | 🔄 In Progress |  | [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6) [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8) |
-| **US-17: Search and filter item list** (RT-259) | Afisha | Sprint 1 (Wk 3-4) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 |  |
+| **US-17: Search and filter item list** (RT-259) | Afisha | Sprint 1 (Wk 3-4) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25) |
 | **US-18: Month calendar view** (RT-267) | Afisha | Sprint 2 (Wk 5-6) | 5 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-19: Export filtered list to CSV** (RT-273) | Nanda | Sprint 2 (Wk 5-6) | 3 | 0 / 4 | `░░░░░░░░░░` 0% | 🔄 In Progress |  |  |
 | **US-20: Configure reminder schedule** (RT-278) | Afisha | Sprint 2 (Wk 5-6) | 5 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24) |
@@ -121,6 +121,13 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-266 Playwright e2e test automation (dev writes, QA reviews): filters/search | Done → **Done** | SamppurnaTH | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)  |
+| 2026-12-23 | RT-265 API tests (positive, negative, authorization): filters/search | Done → **Done** | SamppurnaTH | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)  |
+| 2026-12-23 | RT-264 Unit tests: filters/search | Done → **Done** | SamppurnaTH | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)  |
+| 2026-12-23 | RT-263 Performance check: list < 2 s with 5,000 items | Done → **Done** | SamppurnaTH | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)  |
+| 2026-12-23 | RT-262 Items list with filters, search, pagination, empty states | Done → **Done** | SamppurnaTH | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)  |
+| 2026-12-23 | RT-261 Add DB indexes and seed 5,000-item dataset for performance check | Done → **Done** | SamppurnaTH | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)  |
+| 2026-12-23 | RT-260 GET /items with combinable filters, search, sorting (urgent first) and… | Done → **Done** | SamppurnaTH | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)  |
 | 2026-12-23 | RT-275 Export button and import/export page | To Do → **In Progress** | Venu Thota |   |
 | 2026-12-23 | RT-274 GET /items/export streaming CSV honoring filters and permissions | To Do → **In Progress** | Venu Thota |   |
 | 2026-12-23 | RT-266 Playwright e2e test automation (dev writes, QA reviews): filters/search | To Do → **Done** | Venu Thota |   |
@@ -139,13 +146,6 @@ _None._
 | 2026-12-23 | RT-287 Email sender with retries (3x backoff) and delivery result logging… | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
 | 2026-12-23 | RT-286 ReminderLog with unique (item, cycle, offset, channel) for idempotency | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
 | 2026-12-23 | RT-285 Celery/APScheduler job every 15 minutes generating due reminders | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
-| 2026-12-23 | RT-283 Playwright e2e test automation (dev writes, QA reviews): reminder rules | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
-| 2026-12-23 | RT-282 API tests (positive, negative, authorization): reminder rules | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
-| 2026-12-23 | RT-281 Unit tests: reminder rules | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
-| 2026-12-23 | RT-280 Reminder settings page and per-item override UI | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
-| 2026-12-23 | RT-279 ReminderRule model; GET/PATCH /settings/reminders; per-item override | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
-| 2026-12-23 | RT-204 Cancel pending reminders of the old cycle and schedule for new cycle | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
-| 2026-12-23 | RT-293 API tests (positive, negative, authorization): reminder engine | To Do → **Done** | Venu Thota |   |
 
 ## 8. Weekly plan vs. actual
 
@@ -355,13 +355,13 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 #### EP-07 Dashboard, Search & Calendar (PRD Epic 4)
 
 - ✅ **US-17: Search and filter item list** (RT-259) — Afisha · 8 SP
-  - [x] `RT-260` GET /items with combinable filters, search, sorting (urgent first) and pagination — Afisha · 10h · W4 · ✅ Done 2026-12-23
-  - [x] `RT-261` Add DB indexes and seed 5,000-item dataset for performance check — Afisha · 5h · W4 · ✅ Done 2026-12-23
-  - [x] `RT-263` Performance check: list < 2 s with 5,000 items — Afisha · 4h · W4 · ✅ Done 2026-12-23
-  - [x] `RT-264` Unit tests: filters/search — Afisha · 4h · W4 · ✅ Done 2026-12-23
-  - [x] `RT-266` Playwright e2e test automation (dev writes, QA reviews): filters/search — Afisha · 4h · W4 · ✅ Done 2026-12-23
-  - [x] `RT-262` Items list with filters, search, pagination, empty states — Narayana · 12h · W4 · ✅ Done 2026-12-23
-  - [x] `RT-265` API tests (positive, negative, authorization): filters/search — Vishnu · 4h · W4 · ✅ Done 2026-12-23
+  - [x] `RT-260` GET /items with combinable filters, search, sorting (urgent first) and pagination — Afisha · 10h · W4 · ✅ Done 2026-12-23 · [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)
+  - [x] `RT-261` Add DB indexes and seed 5,000-item dataset for performance check — Afisha · 5h · W4 · ✅ Done 2026-12-23 · [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)
+  - [x] `RT-263` Performance check: list < 2 s with 5,000 items — Afisha · 4h · W4 · ✅ Done 2026-12-23 · [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)
+  - [x] `RT-264` Unit tests: filters/search — Afisha · 4h · W4 · ✅ Done 2026-12-23 · [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)
+  - [x] `RT-266` Playwright e2e test automation (dev writes, QA reviews): filters/search — Afisha · 4h · W4 · ✅ Done 2026-12-23 · [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)
+  - [x] `RT-262` Items list with filters, search, pagination, empty states — Narayana · 12h · W4 · ✅ Done 2026-12-23 · [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)
+  - [x] `RT-265` API tests (positive, negative, authorization): filters/search — Vishnu · 4h · W4 · ✅ Done 2026-12-23 · [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)
 
 #### EP-10 QA & Test Automation
 
