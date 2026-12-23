@@ -68,7 +68,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-13: Upload documents to an item** (RT-230) | Nanda | Sprint 2 (Wk 5-6) | 8 | 8 / 8 | `██████████` 100% | ✅ Done | 2026-12-23 | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28) |
 | **US-14: View and download documents** (RT-239) | Nanda | Sprint 2 (Wk 5-6) | 5 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28) |
 | **US-15: Delete a document** (RT-246) | Nanda | Sprint 2 (Wk 5-6) | 2 | 4 / 4 | `██████████` 100% | ✅ Done | 2026-12-23 | [#29](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/29) |
-| **US-16: Dashboard with status counts per location** (RT-251) | Afisha | Sprint 2 (Wk 5-6) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 | [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6) [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8) |
+| **US-16: Dashboard with status counts per location** (RT-251) | Afisha | Sprint 2 (Wk 5-6) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 | [#31](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/31) [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6) [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8) |
 | **US-17: Search and filter item list** (RT-259) | Afisha | Sprint 1 (Wk 3-4) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25) |
 | **US-18: Month calendar view** (RT-267) | Afisha | Sprint 2 (Wk 5-6) | 5 | 0 / 5 | `░░░░░░░░░░` 0% | 🔄 In Progress |  |  |
 | **US-19: Export filtered list to CSV** (RT-273) | Nanda | Sprint 2 (Wk 5-6) | 3 | 0 / 4 | `░░░░░░░░░░` 0% | 🔄 In Progress |  |  |
@@ -78,7 +78,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-23: Escalation for overdue/ignored items** (RT-300) | Afisha | Sprint 2 (Wk 5-6) | 8 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27) |
 | **US-24: Weekly summary email (stretch)** (RT-307) | Afisha | Stretch Backlog | 5 | 0 / 3 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-25: Snooze a reminder (stretch)** (RT-311) | Afisha | Stretch Backlog | 3 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
-| **US-26: Audit log** (RT-316) | Surya | Sprint 2 (Wk 5-6) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 |  |
+| **US-26: Audit log** (RT-316) | Surya | Sprint 2 (Wk 5-6) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 | [#31](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/31) |
 | **US-27: Organization settings** (RT-324) | Surya | Sprint 2 (Wk 5-6) | 3 | 0 / 5 | `░░░░░░░░░░` 0% | 🔄 In Progress |  |  |
 | **US-28: Enforce free-plan limits** (RT-330) | Surya | Sprint 2 (Wk 5-6) | 5 | 2 / 6 | `███░░░░░░░` 33% | 🔄 In Progress |  |  |
 | **US-29: Export all organization data (stretch)** (RT-337) | Surya | Stretch Backlog | 5 | 0 / 3 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -132,6 +132,14 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-258 Playwright e2e test automation (dev writes, QA reviews): dashboard counts | Done → **Done** | SamppurnaTH | [#31](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/31)  |
+| 2026-12-23 | RT-323 Playwright e2e test automation (dev writes, QA reviews): audit log | Done → **Done** | SamppurnaTH | [#31](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/31)  |
+| 2026-12-23 | RT-322 API tests (positive, negative, authorization): audit log | Done → **Done** | SamppurnaTH | [#31](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/31)  |
+| 2026-12-23 | RT-321 Unit tests: audit log | Done → **Done** | SamppurnaTH | [#31](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/31)  |
+| 2026-12-23 | RT-320 Audit log page with filters | Done → **Done** | SamppurnaTH | [#31](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/31)  |
+| 2026-12-23 | RT-319 GET /audit with filters and pagination (Owner/Admin only) | Done → **Done** | SamppurnaTH | [#31](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/31)  |
+| 2026-12-23 | RT-318 Hook audit events into items, documents, roles, logins | Done → **Done** | SamppurnaTH | [#31](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/31)  |
+| 2026-12-23 | RT-317 Append-only AuditLog model and service (DB-level restrictions on update/delete) | Done → **Done** | SamppurnaTH | [#31](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/31)  |
 | 2026-12-23 | RT-258 Playwright e2e test automation (dev writes, QA reviews): dashboard counts | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-323 Playwright e2e test automation (dev writes, QA reviews): audit log | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-322 API tests (positive, negative, authorization): audit log | To Do → **Done** | Venu Thota |   |
@@ -149,14 +157,6 @@ _None._
 | 2026-12-23 | RT-325 GET/PATCH /org settings with audit entry | To Do → **In Progress** | Venu Thota |   |
 | 2026-12-23 | RT-269 Month calendar component with accessible keyboard navigation | To Do → **In Progress** | Venu Thota |   |
 | 2026-12-23 | RT-268 Calendar endpoint (items by month with location time zone) | To Do → **In Progress** | Venu Thota |   |
-| 2026-12-23 | RT-221 Import page: upload, progress, error report display, sample download | To Do → **In Progress** | Venu Thota |   |
-| 2026-12-23 | RT-219 ImportJob model; POST /items/import with row-level validation and 500-row limit | To Do → **In Progress** | Venu Thota |   |
-| 2026-12-23 | RT-179 Onboarding wizard (organization, first location, choose template) end-to-end… | To Do → **In Progress** | Venu Thota |   |
-| 2026-12-23 | RT-143 Sign-up page and onboarding wizard step 1 (organization) | To Do → **In Progress** | Venu Thota |   |
-| 2026-12-23 | RT-132 Set up structured logging, error tracking and uptime monitoring | To Do → **In Progress** | Venu Thota |   |
-| 2026-12-23 | RT-130 Configure secrets via environment variables/secrets manager; add secret-scan… | To Do → **In Progress** | Venu Thota |   |
-| 2026-12-23 | RT-122 Write Test Plan (scope, approach, environments, entry/exit criteria, risks) | To Do → **In Progress** | Venu Thota |   |
-| 2026-12-23 | RT-368 Raise backend code coverage to >= 70% | To Do → **Done** | Venu Thota |   |
 
 ## 8. Weekly plan vs. actual
 
@@ -465,7 +465,7 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
   - [x] `RT-252` GET /dashboard/summary with per-location counts (Expired, 7/30/90 days, Healthy) — Afisha · 8h · W5 · ✅ Done 2026-12-21 · [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8)
   - [x] `RT-253` Configurable status thresholds at organization level — Afisha · 4h · W5 · ✅ Done 2026-12-21 · [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8)
   - [x] `RT-256` Unit tests: dashboard counts — Afisha · 4h · W5 · ✅ Done 2026-12-21 · [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8)
-  - [x] `RT-258` Playwright e2e test automation (dev writes, QA reviews): dashboard counts — Afisha · 4h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-258` Playwright e2e test automation (dev writes, QA reviews): dashboard counts — Afisha · 4h · W5 · ✅ Done 2026-12-23 · [#31](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/31)
   - [x] `RT-254` Dashboard UI with count cards and items needing action this week — Narayana · 12h · W5 · ✅ Done 2026-12-15 · [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6)
   - [x] `RT-255` Click-through links to filtered item list — Narayana · 3h · W5 · ✅ Done 2026-12-15 · [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6)
   - [x] `RT-257` API tests (positive, negative, authorization): dashboard counts — Vishnu · 4h · W5 · ✅ Done 2026-12-21 · [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8)
@@ -516,13 +516,13 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 #### EP-09 Audit, Settings & Plans (PRD Epic 6)
 
 - ✅ **US-26: Audit log** (RT-316) — Surya · 8 SP
-  - [x] `RT-317` Append-only AuditLog model and service (DB-level restrictions on update/delete) — Surya · 8h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-318` Hook audit events into items, documents, roles, logins — Surya · 8h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-319` GET /audit with filters and pagination (Owner/Admin only) — Surya · 5h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-320` Audit log page with filters — Surya · 8h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-322` API tests (positive, negative, authorization): audit log — Vishnu · 4h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-321` Unit tests: audit log — Surya · 4h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-323` Playwright e2e test automation (dev writes, QA reviews): audit log — Surya · 4h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-317` Append-only AuditLog model and service (DB-level restrictions on update/delete) — Surya · 8h · W5 · ✅ Done 2026-12-23 · [#31](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/31)
+  - [x] `RT-318` Hook audit events into items, documents, roles, logins — Surya · 8h · W5 · ✅ Done 2026-12-23 · [#31](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/31)
+  - [x] `RT-319` GET /audit with filters and pagination (Owner/Admin only) — Surya · 5h · W5 · ✅ Done 2026-12-23 · [#31](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/31)
+  - [x] `RT-320` Audit log page with filters — Surya · 8h · W5 · ✅ Done 2026-12-23 · [#31](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/31)
+  - [x] `RT-322` API tests (positive, negative, authorization): audit log — Vishnu · 4h · W5 · ✅ Done 2026-12-23 · [#31](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/31)
+  - [x] `RT-321` Unit tests: audit log — Surya · 4h · W5 · ✅ Done 2026-12-23 · [#31](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/31)
+  - [x] `RT-323` Playwright e2e test automation (dev writes, QA reviews): audit log — Surya · 4h · W5 · ✅ Done 2026-12-23 · [#31](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/31)
 - 🔄 **US-27: Organization settings** (RT-324) — Surya · 3 SP
   - [ ] `RT-325` GET/PATCH /org settings with audit entry — Surya · 5h · W6 · 🔄 In Progress
   - [ ] `RT-326` Organization settings page — Surya · 5h · W6 · 🔄 In Progress
