@@ -16,6 +16,7 @@ from app.schemas.workspace import (
     MemberOut,
     MemberUpdate,
     MeOut,
+    MeUpdate,
     OrganizationOut,
     OrganizationUpdate,
     ReassignOut,
@@ -34,6 +35,11 @@ CanManageUsers = Annotated[RequestContext, Depends(require_permission(Permission
 @router.get("/me", response_model=MeOut, summary="Current user profile & permissions")
 def get_me(ctx: Ctx) -> MeOut:
     return OrgService(ctx).me()
+
+
+@router.patch("/me", response_model=MeOut, summary="Choose which emails I get (US-21)")
+def update_me(ctx: Ctx, body: MeUpdate) -> MeOut:
+    return OrgService(ctx).update_me(body)
 
 
 @router.get("", response_model=OrganizationOut, summary="Get organization (US-27)")

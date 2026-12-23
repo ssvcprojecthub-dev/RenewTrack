@@ -14,7 +14,16 @@ class ReminderRule(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     """item_id NULL = organization default; otherwise a per-item override (US-20)."""
 
     __tablename__ = "reminder_rules"
-    __table_args__ = (UniqueConstraint("organization_id", "item_id"),)
+    __table_args__ = (
+        UniqueConstraint("organization_id", "item_id"),
+        # The constraint above lets any number of NULLs through.
+        Index(
+            "uq_reminder_rules_default",
+            "organization_id",
+            unique=True,
+            postgresql_where="item_id IS NULL",
+        ),
+    )
 
     item_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("compliance_items.id", ondelete="CASCADE")
@@ -60,6 +69,7 @@ class ReminderLog(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     recipient_user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"))
     scheduled_for: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # pending|sending|sent|failed|bounced|cancelled
     status: Mapped[str] = mapped_column(String(20), default="pending")
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     last_error: Mapped[str | None] = mapped_column(Text)

@@ -4,21 +4,16 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import { apiRequest, type OrgInfo, type ReminderRule } from "@/api/workspace";
 import { CheckCircleIcon } from "@/components/icons";
 import { QueryError } from "@/components/QueryError";
+import { ReminderScheduleForm } from "@/features/reminders/ReminderScheduleForm";
 
 // US-20, US-27
 export function SettingsPage() {
   const qc = useQueryClient();
   const [orgName, setOrgName] = useState("");
-  const [offsets, setOffsets] = useState("90, 60, 30, 14, 7, 1");
-  const [overdueRepeat, setOverdueRepeat] = useState("3");
-  const [escalateAfter, setEscalateAfter] = useState("7");
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const orgNameId = useId();
-  const offsetsId = useId();
-  const repeatId = useId();
-  const escalateId = useId();
 
   const org = useQuery({
     queryKey: ["org"],
@@ -32,14 +27,6 @@ export function SettingsPage() {
   useEffect(() => {
     if (org.data) setOrgName(org.data.name);
   }, [org.data]);
-
-  useEffect(() => {
-    if (reminders.data) {
-      setOffsets(reminders.data.offsets_days.join(", "));
-      setOverdueRepeat(String(reminders.data.overdue_repeat_days));
-      setEscalateAfter(String(reminders.data.escalate_owner_after_days));
-    }
-  }, [reminders.data]);
 
   const saveOrg = useMutation({
     mutationFn: () =>
@@ -56,24 +43,16 @@ export function SettingsPage() {
   });
 
   const saveReminders = useMutation({
-    mutationFn: () => {
-      const parsedOffsets = offsets
-        .split(",")
-        .map((s) => Number(s.trim()))
-        .filter((n) => Number.isFinite(n) && n > 0);
-      return apiRequest<ReminderRule>("/api/v1/settings/reminders", {
+    mutationFn: (rule: ReminderRule) =>
+      apiRequest<ReminderRule>("/api/v1/settings/reminders", {
         method: "PATCH",
-        body: JSON.stringify({
-          offsets_days: parsedOffsets,
-          overdue_repeat_days: Number(overdueRepeat),
-          escalate_owner_after_days: Number(escalateAfter),
-        }),
-      });
-    },
+        body: JSON.stringify(rule),
+      }),
     onSuccess: () => {
       setError(null);
       setNotice("Reminder schedule saved.");
       void qc.invalidateQueries({ queryKey: ["settings-reminders"] });
+      void qc.invalidateQueries({ queryKey: ["items", "reminders"] });
     },
     onError: (err) => setError(err instanceof Error ? err.message : "Could not save reminders."),
   });
@@ -84,12 +63,6 @@ export function SettingsPage() {
     e.preventDefault();
     setNotice(null);
     saveOrg.mutate();
-  }
-
-  function onRemSubmit(e: FormEvent) {
-    e.preventDefault();
-    setNotice(null);
-    saveReminders.mutate();
   }
 
   return (
@@ -148,60 +121,36 @@ export function SettingsPage() {
         </button>
       </form>
 
-      <form
-        onSubmit={onRemSubmit}
+      <section
+        aria-labelledby="reminder-schedule"
         className="mt-6 space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
       >
-        <h2 className="text-base font-semibold">Default reminder schedule</h2>
-        <div>
-          <label htmlFor={offsetsId} className="block text-sm font-medium text-slate-700">
-            Days before expiry (comma-separated)
-          </label>
-          <input
-            id={offsetsId}
-            value={offsets}
-            onChange={(e) => setOffsets(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+        <h2 id="reminder-schedule" className="text-base font-semibold">
+          Default reminder schedule
+        </h2>
+        <p className="text-sm text-slate-600">
+          Reminders are emailed to the responsible person at 09:00 at the item&apos;s location. You
+          can change the schedule of a single item on its Reminders tab.
+        </p>
+        {reminders.isError ? (
+          <QueryError error={reminders.error} onRetry={() => void reminders.refetch()} />
+        ) : reminders.isPending ? (
+          <p aria-busy="true" className="text-slate-600">
+            Loading schedule…
+          </p>
+        ) : (
+          <ReminderScheduleForm
+            rule={reminders.data}
+            submitLabel="Save reminder defaults"
+            busy={saveReminders.isPending}
+            onSave={(rule) => {
+              setNotice(null);
+              setError(null);
+              saveReminders.mutate(rule);
+            }}
           />
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor={repeatId} className="block text-sm font-medium text-slate-700">
-              Repeat overdue every (days)
-            </label>
-            <input
-              id={repeatId}
-              type="number"
-              min={1}
-              max={30}
-              value={overdueRepeat}
-              onChange={(e) => setOverdueRepeat(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label htmlFor={escalateId} className="block text-sm font-medium text-slate-700">
-              Escalate to owner after (days)
-            </label>
-            <input
-              id={escalateId}
-              type="number"
-              min={1}
-              max={60}
-              value={escalateAfter}
-              onChange={(e) => setEscalateAfter(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-        </div>
-        <button
-          type="submit"
-          disabled={saveReminders.isPending}
-          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
-        >
-          Save reminder defaults
-        </button>
-      </form>
+        )}
+      </section>
     </section>
   );
 }

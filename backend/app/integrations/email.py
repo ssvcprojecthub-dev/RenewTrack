@@ -5,6 +5,7 @@ from __future__ import annotations
 import smtplib
 from dataclasses import dataclass
 from email.message import EmailMessage
+from email.utils import make_msgid, parseaddr
 from typing import Protocol
 
 import structlog
@@ -49,6 +50,8 @@ class SmtpEmailSender:
     def send(self, msg: OutgoingEmail) -> str | None:
         m = EmailMessage()
         m["From"], m["To"], m["Subject"] = self.s.EMAIL_FROM, msg.to, msg.subject
+        domain = parseaddr(self.s.EMAIL_FROM)[1].partition("@")[2]
+        m["Message-ID"] = make_msgid(domain=domain or None)
         m.set_content(msg.text)
         if msg.html:
             m.add_alternative(msg.html, subtype="html")
@@ -60,6 +63,9 @@ class SmtpEmailSender:
                     smtp.login(self.s.SMTP_USER, self.s.SMTP_PASSWORD.get_secret_value())
                 smtp.send_message(m)
         except smtplib.SMTPRecipientsRefused as exc:
+            # 4xx means "try again later", e.g. greylisting or a full mailbox.
+            if any(400 <= code < 500 for code, _ in exc.recipients.values()):
+                raise TransientEmailError(str(exc)) from exc
             raise PermanentEmailError(str(exc)) from exc
         except (smtplib.SMTPException, OSError) as exc:
             raise TransientEmailError(str(exc)) from exc

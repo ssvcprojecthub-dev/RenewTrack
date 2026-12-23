@@ -50,7 +50,6 @@ class FakeSMTP:
     def send_message(self, m: EmailMessage) -> None:
         if FakeSMTP.raise_on_send is not None:
             raise FakeSMTP.raise_on_send
-        m["Message-ID"] = "<id-1@test>"
         self.sent.append(m)
 
 
@@ -71,9 +70,18 @@ def test_console_sender_returns_no_message_id() -> None:
 
 
 def test_smtp_sender_sends_multipart_message_without_auth() -> None:
-    sender = SmtpEmailSender(_settings(SMTP_HOST="mail", SMTP_PORT=2525, SMTP_TLS=False))
+    sender = SmtpEmailSender(
+        _settings(
+            SMTP_HOST="mail",
+            SMTP_PORT=2525,
+            SMTP_TLS=False,
+            EMAIL_FROM="RenewTrack <no-reply@renewtrack.test>",
+        )
+    )
 
-    assert sender.send(MSG) == "<id-1@test>"
+    message_id = sender.send(MSG)
+    assert message_id and message_id.endswith("@renewtrack.test>")
+    assert FakeSMTP.instances[0].sent[0]["Message-ID"] == message_id
     smtp = FakeSMTP.instances[0]
     assert (smtp.host, smtp.port) == ("mail", 2525)
     assert smtp.calls == ["quit"]
@@ -99,6 +107,13 @@ def test_refused_recipient_is_permanent() -> None:
     FakeSMTP.raise_on_send = smtplib.SMTPRecipientsRefused({"a@example.com": (550, b"no")})
 
     with pytest.raises(PermanentEmailError):
+        SmtpEmailSender(_settings()).send(MSG)
+
+
+def test_a_recipient_refused_for_now_is_transient() -> None:
+    FakeSMTP.raise_on_send = smtplib.SMTPRecipientsRefused({"a@example.com": (451, b"later")})
+
+    with pytest.raises(TransientEmailError):
         SmtpEmailSender(_settings()).send(MSG)
 
 
