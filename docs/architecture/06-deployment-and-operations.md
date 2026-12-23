@@ -70,11 +70,16 @@ before release (PRD §4.1).
 | `DATABASE_SYSTEM_URL` | `postgresql+psycopg://renewtrack_system:...` | migrations & planner |
 | `REDIS_URL` | `redis://redis:6379/0` | |
 | `JWT_SECRET` | 64 random bytes | rotate per env |
-| `S3_ENDPOINT_URL`, `S3_PUBLIC_ENDPOINT_URL` (only if browsers reach storage at a different address), `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | | private bucket |
+| `S3_ENDPOINT_URL`, `S3_PUBLIC_ENDPOINT_URL` (only if browsers reach storage at a different address), `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | | private bucket |
 | `EMAIL_BACKEND` | `smtp` / `console` | `console` in local/ci |
 | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | | SPF + DKIM verified domain |
 | `SENTRY_DSN` | | optional locally |
 | `FRONTEND_URL` | `https://staging.renewtrack.app` | for links in emails |
+
+The bucket has to exist, be private, and have:
+
+- a CORS rule that allows `GET` and `PUT` with the `Content-Type` header from `FRONTEND_URL`;
+- a lifecycle rule that deletes `uploads/` after one day (uploads that were never finished).
 
 Full list: [`.env.example`](../../.env.example).
 

@@ -10,7 +10,12 @@ from fastapi.responses import RedirectResponse
 
 from app.api.deps import require_permission
 from app.domain.permissions import Permission
-from app.schemas.workspace import DocumentInitRequest, DocumentInitResponse, DocumentOut
+from app.schemas.workspace import (
+    DocumentInitRequest,
+    DocumentInitResponse,
+    DocumentLinkOut,
+    DocumentOut,
+)
 from app.services.context import RequestContext
 from app.services.documents import DocumentService
 
@@ -56,8 +61,17 @@ def complete_document_upload(ctx: CanWrite, document_id: UUID) -> DocumentOut:
     summary="Download (302 to short-lived URL) (US-14)",
 )
 def download_document(ctx: CanRead, document_id: UUID) -> RedirectResponse:
-    url = DocumentService(ctx).download_url(document_id)
-    return RedirectResponse(url=url, status_code=status.HTTP_302_FOUND)
+    link = DocumentService(ctx).link(document_id)
+    return RedirectResponse(url=link.url, status_code=status.HTTP_302_FOUND)
+
+
+@router.get(
+    "/documents/{document_id}/link",
+    response_model=DocumentLinkOut,
+    summary="Short-lived link to download or view a document (US-14)",
+)
+def document_link(ctx: CanRead, document_id: UUID, inline: bool = False) -> DocumentLinkOut:
+    return DocumentService(ctx).link(document_id, inline=inline)
 
 
 @router.delete(

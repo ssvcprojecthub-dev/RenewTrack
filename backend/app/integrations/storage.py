@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import shutil
 import uuid
 from pathlib import Path
 from typing import Any, Protocol
+from urllib.parse import urlencode
 from uuid import UUID
 
 from app.core.config import get_settings
@@ -26,21 +28,31 @@ def sniff_content_type(head: bytes) -> str | None:
     return None
 
 
+class ObjectMissing(Exception):
+    """There is no file under this key."""
+
+
+def build_upload_key(organization_id: UUID) -> str:
+    """Where a browser puts a file before it is checked. A bucket rule may empty uploads/."""
+    return f"uploads/{organization_id}/{uuid.uuid4().hex}"
+
+
 def build_storage_key(organization_id: UUID, item_id: UUID) -> str:
     """Server-generated, unguessable key. Never derived from user input."""
     return f"org/{organization_id}/items/{item_id}/{uuid.uuid4().hex}"
 
 
 class Storage(Protocol):
-    def presigned_put(self, key: str, content_type: str, max_bytes: int) -> str: ...
-    def presigned_get(self, key: str, filename: str) -> str: ...
+    def presigned_put(self, key: str, content_type: str, size_bytes: int) -> str: ...
+    def presigned_get(self, key: str, content_type: str, disposition: str) -> str: ...
+    def copy(self, source: str, target: str) -> None: ...
     def read_head(self, key: str, n: int = 16) -> bytes: ...
     def size(self, key: str) -> int: ...
     def delete(self, key: str) -> None: ...
 
 
 class LocalStorage:
-    """Dev/test adapter. Files under LOCAL_STORAGE_PATH; URLs point at API proxy routes."""
+    """For tests only: files in a folder. Nothing serves its links; use MinIO to run the app."""
 
     def __init__(self, root: str) -> None:
         self.root = Path(root)
@@ -52,11 +64,18 @@ class LocalStorage:
             raise ValueError("invalid storage key")
         return p
 
-    def presigned_put(self, key: str, content_type: str, max_bytes: int) -> str:
-        return f"/api/v1/_local-storage/{key}"
+    def presigned_put(self, key: str, content_type: str, size_bytes: int) -> str:
+        return f"http://storage.test/{key}"
 
-    def presigned_get(self, key: str, filename: str) -> str:
-        return f"/api/v1/_local-storage/{key}"
+    def presigned_get(self, key: str, content_type: str, disposition: str) -> str:
+        query = urlencode({"type": content_type, "disposition": disposition})
+        return f"http://storage.test/{key}?{query}"
+
+    def copy(self, source: str, target: str) -> None:
+        if not self._p(source).is_file():
+            raise ObjectMissing(source)
+        self._p(target).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(self._p(source), self._p(target))
 
     def write(self, key: str, data: bytes) -> None:
         p = self._p(key)
@@ -77,6 +96,7 @@ class LocalStorage:
 class S3Storage:
     def __init__(self) -> None:
         import boto3
+        from botocore.config import Config
 
         s = get_settings()
         self.bucket = s.S3_BUCKET
@@ -86,6 +106,8 @@ class S3Storage:
             return boto3.client(
                 "s3",
                 endpoint_url=endpoint_url,
+                region_name=s.S3_REGION,
+                config=Config(signature_version="s3v4"),  # older ones do not sign the size
                 aws_access_key_id=s.S3_ACCESS_KEY.get_secret_value() if s.S3_ACCESS_KEY else None,
                 aws_secret_access_key=(
                     s.S3_SECRET_KEY.get_secret_value() if s.S3_SECRET_KEY else None
@@ -98,29 +120,48 @@ class S3Storage:
             client(s.S3_PUBLIC_ENDPOINT_URL) if s.S3_PUBLIC_ENDPOINT_URL else self.client
         )
 
-    def presigned_put(self, key: str, content_type: str, max_bytes: int) -> str:
+    def presigned_put(self, key: str, content_type: str, size_bytes: int) -> str:
+        """Accepts only a file of exactly this type and size."""
         url = self.link_client.generate_presigned_url(
             "put_object",
-            Params={"Bucket": self.bucket, "Key": key, "ContentType": content_type},
+            Params={
+                "Bucket": self.bucket,
+                "Key": key,
+                "ContentType": content_type,
+                "ContentLength": size_bytes,
+            },
             ExpiresIn=300,
         )
         if not isinstance(url, str):
             raise TypeError("S3 returned a non-string presigned URL")
         return url
 
-    def presigned_get(self, key: str, filename: str) -> str:
+    def presigned_get(self, key: str, content_type: str, disposition: str) -> str:
         url = self.link_client.generate_presigned_url(
             "get_object",
             Params={
                 "Bucket": self.bucket,
                 "Key": key,
-                "ResponseContentDisposition": f'attachment; filename="{filename}"',
+                "ResponseContentType": content_type,
+                "ResponseContentDisposition": disposition,
             },
             ExpiresIn=self.ttl,
         )
         if not isinstance(url, str):
             raise TypeError("S3 returned a non-string presigned URL")
         return url
+
+    def copy(self, source: str, target: str) -> None:
+        from botocore.exceptions import ClientError
+
+        try:
+            self.client.copy_object(
+                Bucket=self.bucket, Key=target, CopySource={"Bucket": self.bucket, "Key": source}
+            )
+        except ClientError as e:
+            if e.response.get("Error", {}).get("Code") in {"NoSuchKey", "404"}:
+                raise ObjectMissing(source) from e
+            raise
 
     def read_head(self, key: str, n: int = 16) -> bytes:
         obj = self.client.get_object(Bucket=self.bucket, Key=key, Range=f"bytes=0-{n - 1}")

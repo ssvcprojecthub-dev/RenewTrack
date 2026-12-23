@@ -16,6 +16,7 @@ export function addFixtureDocument(itemId: string, file: File): void {
     size_bytes: file.size,
     status: "active",
     uploaded_by: "dev",
+    uploaded_by_name: "Sample User",
     created_at: new Date().toISOString(),
   };
   uploaded.set(itemId, [doc, ...listFixtureDocuments(itemId)]);

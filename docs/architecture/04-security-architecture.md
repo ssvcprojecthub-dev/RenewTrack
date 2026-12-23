@@ -51,12 +51,13 @@ Scope rules: *own locations* = locations linked to the membership; *own items*
 ## 4. Data protection
 
 - HTTPS only (HSTS 1 year), TLS terminated at the edge proxy.
-- Security headers at the edge: `Content-Security-Policy: default-src 'self'`,
+- Security headers at the edge: `Content-Security-Policy: default-src 'self'`
+  (plus `connect-src` for the document storage),
   `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
   `X-Frame-Options: DENY`.
 - Documents: private bucket, server-side encryption, object keys are
-  `org/<org_id>/items/<item_id>/<uuid>` (not user-controlled), magic-byte check,
-  `Content-Disposition: attachment` on download.
+  `org/<org_id>/items/<item_id>/<uuid>` (not user-controlled), magic-byte check. Links fix
+  the content type that was checked. Files open at the storage's address, never the app's.
 - Secrets: `.env` locally (git-ignored); GitHub Environments secrets in CI/CD;
   host env vars on servers. `gitleaks` runs in CI and pre-commit.
 - No real customer data outside the `pilot` environment. Staging uses

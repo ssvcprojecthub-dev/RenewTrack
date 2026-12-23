@@ -57,6 +57,7 @@ ID_ROUTES: dict[tuple[str, str], dict[str, Any] | None] = {
     ("POST", "/items/{item_id}/documents"): UPLOAD,
     ("POST", "/documents/{document_id}/complete"): None,
     ("GET", "/documents/{document_id}"): None,
+    ("GET", "/documents/{document_id}/link"): None,
     ("DELETE", "/documents/{document_id}"): None,
     ("PATCH", "/notifications/{notification_id}/read"): None,
 }
