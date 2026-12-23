@@ -61,7 +61,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-06: Create a compliance item** (RT-180) | Nanda | Sprint 1 (Wk 3-4) | 8 | 8 / 8 | `██████████` 100% | ✅ Done | 2026-12-23 | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19) |
 | **US-07: Edit or archive an item** (RT-189) | Nanda | Sprint 1 (Wk 3-4) | 3 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 | [#20](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/20) |
 | **US-08: Define renewal cycles** (RT-195) | Nanda | Sprint 1 (Wk 3-4) | 5 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21) |
-| **US-09: Mark an item as renewed** (RT-202) | Nanda | Sprint 2 (Wk 5-6) | 8 | 6 / 7 | `█████████░` 86% | 🔄 In Progress |  | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) |
+| **US-09: Mark an item as renewed** (RT-202) | Nanda | Sprint 2 (Wk 5-6) | 8 | 6 / 7 | `█████████░` 86% | 🔄 In Progress |  | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23) |
 | **US-10: Create items from an industry template** (RT-210) | Nanda | Sprint 2 (Wk 5-6) | 5 | 0 / 7 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-11: Import items from CSV** (RT-218) | Nanda | Sprint 2 (Wk 5-6) | 8 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-12: Tags and custom categories (stretch)** (RT-225) | Nanda | Stretch Backlog | 5 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -120,6 +120,11 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-209 Playwright e2e test automation (dev writes, QA reviews): renewal workflow | Done → **Done** | SamppurnaTH | [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)  |
+| 2026-12-23 | RT-208 API tests (positive, negative, authorization): renewal workflow | Done → **Done** | SamppurnaTH | [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)  |
+| 2026-12-23 | RT-207 Unit tests: renewal workflow | Done → **Done** | SamppurnaTH | [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)  |
+| 2026-12-23 | RT-206 Write audit entry on renewal | Done → **Done** | SamppurnaTH | [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)  |
+| 2026-12-23 | RT-203 POST /items/{id}/renew: create new ItemCycle, keep history, reset status | Done → **Done** | SamppurnaTH | [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)  |
 | 2026-12-23 | RT-209 Playwright e2e test automation (dev writes, QA reviews): renewal workflow | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-208 API tests (positive, negative, authorization): renewal workflow | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-207 Unit tests: renewal workflow | To Do → **Done** | Venu Thota |   |
@@ -140,11 +145,6 @@ _None._
 | 2026-12-23 | RT-198 Cycle selector with next-expiry preview | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-197 Persist cycle type on item and expose in API | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-196 Renewal-cycle date calculator (month-end, leap year, custom days) | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-194 Playwright e2e test automation (dev writes, QA reviews): edit/archive | Done → **Done** | SamppurnaTH | [#20](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/20)  |
-| 2026-12-23 | RT-193 API tests (positive, negative, authorization): edit/archive | Done → **Done** | SamppurnaTH | [#20](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/20)  |
-| 2026-12-23 | RT-192 Unit tests: edit/archive | Done → **Done** | SamppurnaTH | [#20](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/20)  |
-| 2026-12-23 | RT-191 Edit flow and archive confirmation dialog; archived toggle | Done → **Done** | SamppurnaTH | [#20](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/20)  |
-| 2026-12-23 | RT-190 PATCH /items/{id}, POST /items/{id}/archive with audit hooks | Done → **Done** | SamppurnaTH | [#20](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/20)  |
 
 ## 8. Weekly plan vs. actual
 
@@ -402,11 +402,11 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 - 🔄 **US-09: Mark an item as renewed** (RT-202) — Nanda · 8 SP
   - [ ] `RT-204` Cancel pending reminders of the old cycle and schedule for new cycle — Afisha · 6h · W5 · 🔄 In Progress
   - [x] `RT-205` Mark-as-renewed dialog (fewer than 3 clicks from dashboard) and renewal history view — Narayana · 10h · W5 · ✅ Done 2026-12-21 · [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10)
-  - [x] `RT-203` POST /items/{id}/renew: create new ItemCycle, keep history, reset status — Nanda · 10h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-206` Write audit entry on renewal — Nanda · 2h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-207` Unit tests: renewal workflow — Nanda · 4h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-208` API tests (positive, negative, authorization): renewal workflow — Vishnu · 4h · W5 · ✅ Done 2026-12-23
-  - [x] `RT-209` Playwright e2e test automation (dev writes, QA reviews): renewal workflow — Nanda · 4h · W5 · ✅ Done 2026-12-23
+  - [x] `RT-203` POST /items/{id}/renew: create new ItemCycle, keep history, reset status — Nanda · 10h · W5 · ✅ Done 2026-12-23 · [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)
+  - [x] `RT-206` Write audit entry on renewal — Nanda · 2h · W5 · ✅ Done 2026-12-23 · [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)
+  - [x] `RT-207` Unit tests: renewal workflow — Nanda · 4h · W5 · ✅ Done 2026-12-23 · [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)
+  - [x] `RT-208` API tests (positive, negative, authorization): renewal workflow — Vishnu · 4h · W5 · ✅ Done 2026-12-23 · [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)
+  - [x] `RT-209` Playwright e2e test automation (dev writes, QA reviews): renewal workflow — Nanda · 4h · W5 · ✅ Done 2026-12-23 · [#23](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/23)
 - ⬜ **US-10: Create items from an industry template** (RT-210) — Nanda · 5 SP
   - [ ] `RT-213` Template picker and bulk-create review screen with date entry — Narayana · 8h · W5
   - [ ] `RT-216` API tests (positive, negative, authorization): templates — Vishnu · 4h · W5
