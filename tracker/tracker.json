@@ -8059,8 +8059,8 @@
    "status": "Done",
    "started_on": "2026-12-23",
    "completed_on": "2026-12-23",
-   "completed_by": "Venu Thota",
-   "pr": null,
+   "completed_by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26",
    "notes": null
   },
   {
@@ -8087,8 +8087,8 @@
    "status": "Done",
    "started_on": "2026-12-23",
    "completed_on": "2026-12-23",
-   "completed_by": "Venu Thota",
-   "pr": null,
+   "completed_by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26",
    "notes": null
   },
   {
@@ -8115,8 +8115,8 @@
    "status": "Done",
    "started_on": "2026-12-23",
    "completed_on": "2026-12-23",
-   "completed_by": "Venu Thota",
-   "pr": null,
+   "completed_by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26",
    "notes": null
   },
   {
@@ -8143,8 +8143,8 @@
    "status": "Done",
    "started_on": "2026-12-23",
    "completed_on": "2026-12-23",
-   "completed_by": "Venu Thota",
-   "pr": null,
+   "completed_by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26",
    "notes": null
   },
   {
@@ -8171,8 +8171,8 @@
    "status": "Done",
    "started_on": "2026-12-23",
    "completed_on": "2026-12-23",
-   "completed_by": "Venu Thota",
-   "pr": null,
+   "completed_by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26",
    "notes": null
   },
   {
@@ -12579,6 +12579,46 @@
    "from": "To Do",
    "to": "Done",
    "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 295,
+   "from": "Done",
+   "to": "Done",
+   "by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 296,
+   "from": "Done",
+   "to": "Done",
+   "by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 297,
+   "from": "Done",
+   "to": "Done",
+   "by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 298,
+   "from": "Done",
+   "to": "Done",
+   "by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 299,
+   "from": "Done",
+   "to": "Done",
+   "by": "SamppurnaTH",
+   "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26"
   }
  ]
 }

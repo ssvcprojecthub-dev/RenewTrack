@@ -74,7 +74,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-19: Export filtered list to CSV** (RT-273) | Nanda | Sprint 2 (Wk 5-6) | 3 | 0 / 4 | `░░░░░░░░░░` 0% | 🔄 In Progress |  |  |
 | **US-20: Configure reminder schedule** (RT-278) | Afisha | Sprint 2 (Wk 5-6) | 5 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24) |
 | **US-21: Email reminders at each offset** (RT-284) | Afisha | Sprint 2 (Wk 5-6) | 13 | 9 / 9 | `██████████` 100% | ✅ Done | 2026-12-23 | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24) |
-| **US-22: In-app notifications** (RT-294) | Afisha | Sprint 2 (Wk 5-6) | 5 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 |  |
+| **US-22: In-app notifications** (RT-294) | Afisha | Sprint 2 (Wk 5-6) | 5 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 | [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26) |
 | **US-23: Escalation for overdue/ignored items** (RT-300) | Afisha | Sprint 2 (Wk 5-6) | 8 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-24: Weekly summary email (stretch)** (RT-307) | Afisha | Stretch Backlog | 5 | 0 / 3 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-25: Snooze a reminder (stretch)** (RT-311) | Afisha | Stretch Backlog | 3 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -121,6 +121,11 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-299 Playwright e2e test automation (dev writes, QA reviews): notifications | Done → **Done** | SamppurnaTH | [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26)  |
+| 2026-12-23 | RT-298 API tests (positive, negative, authorization): notifications | Done → **Done** | SamppurnaTH | [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26)  |
+| 2026-12-23 | RT-297 Unit tests: notifications | Done → **Done** | SamppurnaTH | [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26)  |
+| 2026-12-23 | RT-296 Notifications panel with unread badge and links | Done → **Done** | SamppurnaTH | [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26)  |
+| 2026-12-23 | RT-295 Notification model; GET /notifications, PATCH /notifications/{id}/read | Done → **Done** | SamppurnaTH | [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26)  |
 | 2026-12-23 | RT-299 Playwright e2e test automation (dev writes, QA reviews): notifications | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-298 API tests (positive, negative, authorization): notifications | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-297 Unit tests: notifications | To Do → **Done** | Venu Thota |   |
@@ -141,11 +146,6 @@ _None._
 | 2026-12-23 | RT-263 Performance check: list < 2 s with 5,000 items | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-262 Items list with filters, search, pagination, empty states | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-261 Add DB indexes and seed 5,000-item dataset for performance check | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-260 GET /items with combinable filters, search, sorting (urgent first) and… | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-293 API tests (positive, negative, authorization): reminder engine | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
-| 2026-12-23 | RT-292 Unit tests: reminder engine | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
-| 2026-12-23 | RT-291 Time-zone/DST reminder timing tests | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
-| 2026-12-23 | RT-290 Reminder duplication tests (restart, retry, concurrent workers) | Done → **Done** | SamppurnaTH | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)  |
 
 ## 8. Weekly plan vs. actual
 
@@ -489,11 +489,11 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
   - [x] `RT-291` Time-zone/DST reminder timing tests — Vishnu · 6h · W5 · ✅ Done 2026-12-23 · [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)
   - [x] `RT-293` API tests (positive, negative, authorization): reminder engine — Vishnu · 4h · W5 · ✅ Done 2026-12-23 · [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24)
 - ✅ **US-22: In-app notifications** (RT-294) — Afisha · 5 SP
-  - [x] `RT-295` Notification model; GET /notifications, PATCH /notifications/{id}/read — Afisha · 6h · W6 · ✅ Done 2026-12-23
-  - [x] `RT-296` Notifications panel with unread badge and links — Afisha · 8h · W6 · ✅ Done 2026-12-23
-  - [x] `RT-297` Unit tests: notifications — Afisha · 4h · W6 · ✅ Done 2026-12-23
-  - [x] `RT-299` Playwright e2e test automation (dev writes, QA reviews): notifications — Afisha · 4h · W6 · ✅ Done 2026-12-23
-  - [x] `RT-298` API tests (positive, negative, authorization): notifications — Vishnu · 4h · W6 · ✅ Done 2026-12-23
+  - [x] `RT-295` Notification model; GET /notifications, PATCH /notifications/{id}/read — Afisha · 6h · W6 · ✅ Done 2026-12-23 · [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26)
+  - [x] `RT-296` Notifications panel with unread badge and links — Afisha · 8h · W6 · ✅ Done 2026-12-23 · [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26)
+  - [x] `RT-297` Unit tests: notifications — Afisha · 4h · W6 · ✅ Done 2026-12-23 · [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26)
+  - [x] `RT-299` Playwright e2e test automation (dev writes, QA reviews): notifications — Afisha · 4h · W6 · ✅ Done 2026-12-23 · [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26)
+  - [x] `RT-298` API tests (positive, negative, authorization): notifications — Vishnu · 4h · W6 · ✅ Done 2026-12-23 · [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26)
 - ⬜ **US-23: Escalation for overdue/ignored items** (RT-300) — Afisha · 8 SP
   - [ ] `RT-301` Escalation rules in engine: manager after overdue, owner after N days — Afisha · 10h · W6
   - [ ] `RT-302` Acknowledgement tracking and escalation email/in-app notification — Afisha · 6h · W6
