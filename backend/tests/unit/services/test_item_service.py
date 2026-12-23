@@ -85,7 +85,7 @@ def test_archiving_sets_the_time_and_cancels_reminders_once():
     seen = service.archive(item.id)
     assert (seen.status, item.archived_at) == ("archived", NOW)
     service.archive(item.id)
-    assert session.execute.call_count == 1  # the reminders
+    assert session.execute.call_count == 2  # the reminders by email and in the app
     assert audited() == [("item.archived", None)]
 
 
@@ -138,7 +138,7 @@ def test_renewing_closes_the_old_cycle_and_opens_a_new_one():
     assert (added["item_id"], added["is_current"]) == (item.id, True)
     assert item.current_cycle_id not in (None, old.id)
     assert seen.expiry_date == item.current_expiry_date == date(2028, 6, 1)
-    assert session.execute.call_count == 1  # the reminders
+    assert session.execute.call_count == 2  # the reminders by email and in the app
     assert audited() == [
         ("item.renewed", {"expiry_date": {"from": "2027-06-01", "to": "2028-06-01"}})
     ]

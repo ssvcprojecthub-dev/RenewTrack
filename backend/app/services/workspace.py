@@ -56,6 +56,7 @@ from app.repositories.workspace import (
     MembershipRepository,
     NotificationRepository,
 )
+from app.schemas.common import PageMeta, PageQuery
 from app.schemas.workspace import (
     AuditLogOut,
     AuditLogQuery,
@@ -811,29 +812,17 @@ class NotificationService:
         self.clock = clock
         self.repo = NotificationRepository(ctx.session, ctx.organization_id)
 
-    def list(self) -> NotificationListOut:
-        rows = self.ctx.session.scalars(
-            self.repo.query()
-            .where(Notification.user_id == self.ctx.actor.user_id)
-            .order_by(Notification.created_at.desc())
-            .limit(100)
-        ).all()
-        unread = self.repo.count(
-            Notification.user_id == self.ctx.actor.user_id,
-            Notification.read_at.is_(None),
+    def list(self, q: PageQuery) -> NotificationListOut:
+        mine = Notification.user_id == self.ctx.actor.user_id
+        rows, total = self.repo.list(
+            self.repo.query().where(mine).order_by(Notification.created_at.desc(), Notification.id),
+            page=q.page,
+            page_size=q.page_size,
         )
         return NotificationListOut(
-            data=[
-                NotificationOut(
-                    id=n.id,
-                    item_id=n.item_id,
-                    message=n.message,
-                    read_at=n.read_at,
-                    created_at=n.created_at,
-                )
-                for n in rows
-            ],
-            unread_count=unread,
+            data=[self._to_out(n) for n in rows],
+            unread_count=self.repo.count(mine, Notification.read_at.is_(None)),
+            meta=PageMeta(page=q.page, page_size=q.page_size, total=total),
         )
 
     def mark_read(self, notification_id: UUID) -> NotificationOut:
@@ -847,13 +836,7 @@ class NotificationService:
             raise NotFound("Notification")
         if n.read_at is None:
             n.read_at = self.clock.now_utc()
-        return NotificationOut(
-            id=n.id,
-            item_id=n.item_id,
-            message=n.message,
-            read_at=n.read_at,
-            created_at=n.created_at,
-        )
+        return self._to_out(n)
 
     def mark_all_read(self) -> int:
         now = self.clock.now_utc()
@@ -870,6 +853,17 @@ class NotificationService:
             ),
         )
         return int(res.rowcount or 0)
+
+    @staticmethod
+    def _to_out(n: Notification) -> NotificationOut:
+        return NotificationOut(
+            id=n.id,
+            item_id=n.item_id,
+            kind=n.kind,
+            message=n.message,
+            read_at=n.read_at,
+            created_at=n.created_at,
+        )
 
 
 # ---------- Audit Log (US-26) ----------

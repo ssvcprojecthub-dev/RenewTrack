@@ -1543,8 +1543,12 @@ export interface components {
     NotificationListOut: {
       /** Data */
       data: components["schemas"]["NotificationOut"][];
-      /** Unread Count */
+      /**
+       * Unread Count
+       * @description Of all pages
+       */
       unread_count: number;
+      meta: components["schemas"]["PageMeta"];
     };
     /** NotificationOut */
     NotificationOut: {
@@ -1555,6 +1559,11 @@ export interface components {
       id: string;
       /** Item Id */
       item_id?: string | null;
+      /**
+       * Kind
+       * @description reminder, or undeliverable: an email that did not arrive
+       */
+      kind: string;
       /** Message */
       message: string;
       /** Read At */
@@ -3553,7 +3562,10 @@ export interface operations {
   };
   list_notifications_api_v1_notifications_get: {
     parameters: {
-      query?: never;
+      query?: {
+        page?: number;
+        page_size?: number;
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -3567,6 +3579,15 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["NotificationListOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

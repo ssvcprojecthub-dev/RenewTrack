@@ -26,6 +26,7 @@ from app.domain.reminders import (
     DueReminder,
     ReminderKind,
     due_reminders,
+    inbox_text,
     is_optional,
     reminder_day,
     scheduled_for_utc,
@@ -58,6 +59,7 @@ from app.services.reminder_rules import schedule_of
 log = structlog.get_logger()
 
 EMAIL = "email"
+IN_APP = "in_app"
 RETRY_BACKOFF_SECONDS = (60, 300, 1500)
 # Longer than the longest wait between tries: a row this old has no task any more.
 LOST_AFTER = timedelta(minutes=30)
@@ -96,20 +98,38 @@ class ReminderPlanner:
         self.organization_id = organization_id
         self.clock = clock
         self.logs = ReminderLogRepository(session, organization_id)
+        self.notifications = NotificationRepository(session, organization_id)
+        self.messages: dict[UUID, str] = {}  # by item
 
     def plan(self) -> list[UUID]:
-        """The reminders that need a worker: new ones, and any whose task got lost."""
+        """The emails that need a worker: new ones, and any whose task got lost.
+
+        Notifications in the app need none: they are there once this is committed.
+        """
         rows = self._without_older(list(self._due()))
         new: list[UUID] = []
         if rows:
-            new = list(
-                self.session.scalars(
-                    insert(ReminderLog)
-                    .values(rows)
-                    .on_conflict_do_nothing(constraint="uq_reminder_logs_idempotency")
-                    .returning(ReminderLog.id)
+            added = self.session.execute(
+                insert(ReminderLog)
+                .values(rows)
+                .on_conflict_do_nothing(constraint="uq_reminder_logs_idempotency")
+                .returning(
+                    ReminderLog.id,
+                    ReminderLog.channel,
+                    ReminderLog.item_id,
+                    ReminderLog.recipient_user_id,
                 )
-            )
+            ).all()
+            for id_, channel, item_id, user_id in added:
+                if channel == EMAIL:
+                    new.append(id_)
+                else:
+                    self.notifications.add(
+                        user_id=user_id,
+                        item_id=item_id,
+                        kind=ReminderKind.REMINDER.value,
+                        message=self.messages[item_id],
+                    )
         lost = self.session.scalars(
             self.logs.query()
             .where(
@@ -142,22 +162,26 @@ class ReminderPlanner:
                 # Two days more, since dates differ between time zones.
                 ComplianceItem.current_expiry_date <= now.date() + timedelta(days=furthest + 2),
             )
-            .add_columns(Location.timezone)
+            .add_columns(Location.name, Location.timezone)
         )
-        for item, tz in items:
+        for item, location, tz in items:
             today = reminder_day(now, tz)
+            expiry = item.current_expiry_date
+            self.messages[item.id] = inbox_text(
+                item.title, location, expiry, (expiry - local_today(self.clock, tz)).days
+            )
             for due in due_reminders(item.current_expiry_date, today, rules.get(item.id, default)):
                 if due.kind is not ReminderKind.REMINDER:
                     continue  # escalations: US-23
                 # Someone must hear about it, also if the responsible person has left.
                 responsible = people.get(item.responsible_user_id)
                 for person in [responsible] if responsible else owners:
-                    if person.opted_out and is_optional(due.kind, due.offset_days):
-                        continue
-                    yield self._row(item, due, person, tz)
+                    yield self._row(item, due, person, tz, IN_APP)
+                    if not (person.opted_out and is_optional(due.kind, due.offset_days)):
+                        yield self._row(item, due, person, tz, EMAIL)
 
     def _row(
-        self, item: ComplianceItem, due: DueReminder, person: Person, tz: str
+        self, item: ComplianceItem, due: DueReminder, person: Person, tz: str, channel: str
     ) -> dict[str, Any]:
         return {
             "organization_id": self.organization_id,
@@ -165,10 +189,11 @@ class ReminderPlanner:
             "cycle_id": item.current_cycle_id,
             "kind": due.kind.value,
             "offset_days": due.offset_days,
-            "channel": EMAIL,
+            "channel": channel,
             "recipient_user_id": person.user_id,
             "scheduled_for": scheduled_for_utc(due.due_on, tz),
-            "status": "pending",
+            "status": "pending" if channel == EMAIL else "sent",
+            "sent_at": None if channel == EMAIL else self.clock.now_utc(),
         }
 
     def _without_older(self, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -281,6 +306,7 @@ class ReminderOutbox:
                 notifications.add(
                     user_id=person.user_id,
                     item_id=item.id,
+                    kind="undeliverable",
                     message=f"A reminder about “{item.title}” could not be delivered to"
                     f" {user.name}. Check their email address.",
                 )

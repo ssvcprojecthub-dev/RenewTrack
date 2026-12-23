@@ -93,6 +93,7 @@ function useRefreshItems(id: string) {
       client.invalidateQueries({ queryKey: ["items"] }),
       client.invalidateQueries({ queryKey: ["item", id] }),
       client.invalidateQueries({ queryKey: ["calendar"] }),
+      client.invalidateQueries({ queryKey: ["notifications"] }), // its reminders are now read
     ]);
 }
 

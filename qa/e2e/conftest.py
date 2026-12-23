@@ -9,7 +9,7 @@ import psycopg
 import pytest
 import redis
 from playwright.sync_api import APIRequestContext, Playwright
-from support import Mailbox, Workspace
+from support import Mailbox, Person, Workspace
 
 
 @pytest.fixture(autouse=True)
@@ -37,6 +37,28 @@ def mailbox(request_context: APIRequestContext) -> Mailbox:
 def workspace(request_context: APIRequestContext, mailbox: Mailbox) -> Workspace:
     """On the free plan: one location, three people."""
     return Workspace(request_context, mailbox)
+
+
+@pytest.fixture
+def notify() -> Callable[[Person, str, str], None]:
+    """Put a reminder about an item in someone's inbox. The worker, which does this, is not
+    running here; its own tests are in backend/tests/api/test_notifications.py."""
+    url = os.environ.get("E2E_DATABASE_URL")
+    if not url:
+        pytest.skip("needs E2E_DATABASE_URL; use `make e2e`")
+
+    def run(person: Person, item: str, message: str) -> None:
+        with psycopg.connect(url) as db:
+            done = db.execute(
+                "INSERT INTO notifications (id, organization_id, user_id, item_id, kind, message)"
+                " SELECT gen_random_uuid(), i.organization_id, u.id, i.id, 'reminder', %s"
+                " FROM compliance_items i JOIN memberships m USING (organization_id)"
+                " JOIN users u ON u.id = m.user_id WHERE i.title = %s AND u.email = %s",
+                [message, item, person.email],
+            )
+            assert done.rowcount == 1
+
+    return run
 
 
 @pytest.fixture

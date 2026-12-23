@@ -34,6 +34,7 @@ from app.models import (
 )
 from app.repositories.items import CycleRepository, ExpiryWindow, ItemRepository
 from app.repositories.locations import LocationRepository
+from app.repositories.workspace import NotificationRepository
 from app.schemas.items import (
     ItemCreate,
     ItemFilterQuery,
@@ -83,6 +84,7 @@ class ItemService:
         self.clock = clock
         self.items = ItemRepository(ctx.session, ctx.organization_id)
         self.cycles = CycleRepository(ctx.session, ctx.organization_id)
+        self.notifications = NotificationRepository(ctx.session, ctx.organization_id)
         self.locations = LocationRepository(ctx.session, ctx.organization_id)
 
     # ---------- queries ----------
@@ -268,6 +270,8 @@ class ItemService:
                 status_code=422,
             )
         changes = audit.diff(before, _audited(item))
+        if "responsible_user_id" in changes:
+            self.notifications.settle(item.id, self.clock.now_utc())
         if changes:
             audit.record(
                 self.ctx.session,
@@ -289,6 +293,7 @@ class ItemService:
             item.archived_at = self.clock.now_utc()
             if item.current_cycle_id:
                 self._cancel_reminders(item.current_cycle_id)
+            self.notifications.settle(item.id, item.archived_at)
             audit.record(
                 self.ctx.session,
                 organization_id=self.ctx.organization_id,
@@ -365,6 +370,7 @@ class ItemService:
             expiry_date=data.new_expiry_date,
             is_current=True,
         )
+        self.notifications.settle(item.id, self.clock.now_utc())
         item.current_cycle_id = new.id
         item.current_expiry_date = data.new_expiry_date
         audit.record(

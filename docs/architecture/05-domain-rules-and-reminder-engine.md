@@ -130,6 +130,17 @@ minutes has lost its task, and the planner queues it again.
 Users may opt out of non-critical email: reminders more than 30 days before
 expiry (and later the weekly summary). `escalation_*` and overdue reminders **cannot** be disabled.
 
+### 4.5 In-app notifications (US-22)
+
+Every reminder is also a notification in the app, for the same person. The planner writes both
+in one transaction: a `reminder_logs` row with `channel='in_app'` and `status='sent'`, whose
+unique key prevents repeats, and the notification itself. So it does not depend on the email,
+nor on the opt-out. The text names the expiry date rather than the days left, since it may be
+read much later.
+
+Renewing or archiving an item, or giving it to someone else, marks its unread reminders as
+read: nobody has to act on them any more. Notices of undeliverable email stay unread.
+
 ## 5. Plan limits (US-28)
 
 | Plan | Locations | Active items | Users |
