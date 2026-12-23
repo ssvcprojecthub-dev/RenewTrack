@@ -100,7 +100,11 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [banner, setBanner] = useState<BannerState | null>(null);
+  const [banner, setBanner] = useState<BannerState | null>(() =>
+    (location.state as { sessionEnded?: boolean } | null)?.sessionEnded
+      ? { tone: "warning", message: "Your session has ended. Sign in again to continue." }
+      : null,
+  );
   const [resetSent, setResetSent] = useState(false);
 
   const emailRef = useRef<HTMLInputElement>(null);

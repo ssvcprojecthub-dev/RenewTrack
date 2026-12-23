@@ -1,4 +1,6 @@
 pytest>=8.3
-pytest-playwright>=0.5
+playwright==1.66.1
+pytest-playwright>=0.7
 axe-playwright-python>=0.1.4
+psycopg[binary]>=3.2
 locust>=2.31

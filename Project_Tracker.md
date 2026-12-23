@@ -9,20 +9,20 @@
 
 | Measure | Done / Total | Progress |
 |---|---|---|
-| MVP work items (tasks + sub-tasks) | 33 / 333 | `██░░░░░░░░░░░░░░░░░░` 10% |
-| MVP effort (hours) | 204h / 1696h | `██░░░░░░░░░░░░░░░░░░` 12% |
-| MVP features (user stories) | 0 / 25 | `░░░░░░░░░░░░░░░░░░░░` 0% |
-| MVP story points | 0 / 144 | `░░░░░░░░░░░░░░░░░░░░` 0% |
-| All items incl. stretch | 33 / 361 | `██░░░░░░░░░░░░░░░░░░` 9% |
+| MVP work items (tasks + sub-tasks) | 37 / 333 | `██░░░░░░░░░░░░░░░░░░` 11% |
+| MVP effort (hours) | 220h / 1696h | `███░░░░░░░░░░░░░░░░░` 13% |
+| MVP features (user stories) | 3 / 25 | `██░░░░░░░░░░░░░░░░░░` 12% |
+| MVP story points | 11 / 144 | `██░░░░░░░░░░░░░░░░░░` 8% |
+| All items incl. stretch | 37 / 361 | `██░░░░░░░░░░░░░░░░░░` 10% |
 
-**Work items by status:** ✅ Done: **33**  ·  👀 In Review: **0**  ·  🔄 In Progress: **2**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **326**
+**Work items by status:** ✅ Done: **37**  ·  👀 In Review: **0**  ·  🔄 In Progress: **2**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **322**
 
 ## 2. Sprint progress
 
 | Sprint | Focus | Items done | Hours done | Story points | Progress | Status |
 |---|---|---|---|---|---|---|
 | **Sprint 0 (Wk 1-2)** | Discovery, planning, design, scaffolding | 0 / 71 | 0h / 302h | 0 / 0 | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
-| **Sprint 1 (Wk 3-4)** | Foundation: auth, orgs, roles, locations, items CRUD, first deploy | 24 / 91 | 131h / 481h | 0 / 45 | `███░░░░░░░░░` 26% | 🔄 In Progress |
+| **Sprint 1 (Wk 3-4)** | Foundation: auth, orgs, roles, locations, items CRUD, first deploy | 28 / 91 | 147h / 481h | 11 / 45 | `████░░░░░░░░` 31% | 🔄 In Progress |
 | **Sprint 2 (Wk 5-6)** | Core features — feature freeze at end of week 6 | 9 / 118 | 73h / 626h | 0 / 99 | `█░░░░░░░░░░░` 8% | 🔄 In Progress |
 | **Sprint 3 (Wk 7)** | Hardening: bugs, performance, security, a11y, load | 0 / 33 | 0h / 208h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | **Sprint 4 (Wk 8)** | Release, QA sign-off, pilot onboarding, handover | 0 / 20 | 0h / 79h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
@@ -36,7 +36,7 @@
 | EP-01 Discovery & Customer Validation | — | 0 / 25 | 0h / 80h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | EP-02 Planning, Design & Architecture | — | 0 / 19 | 0h / 142h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | EP-03 DevOps, CI/CD & Environments | — | 0 / 15 | 0h / 79h | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
-| EP-04 Accounts, Organizations & Roles (PRD Epic 1) | 0 / 5 | 24 / 36 | 131h / 213h | `████████░░░░` 67% | 🔄 In Progress |
+| EP-04 Accounts, Organizations & Roles (PRD Epic 1) | 3 / 5 | 28 / 36 | 147h / 213h | `█████████░░░` 78% | 🔄 In Progress |
 | EP-05 Compliance Items (PRD Epic 2) | 0 / 7 | 1 / 43 | 10h / 253h | `░░░░░░░░░░░░` 2% | 🔄 In Progress |
 | EP-06 Documents (PRD Epic 3) | 0 / 3 | 1 / 18 | 8h / 92h | `█░░░░░░░░░░░` 6% | 🔄 In Progress |
 | EP-07 Dashboard, Search & Calendar (PRD Epic 4) | 0 / 4 | 6 / 23 | 35h / 127h | `███░░░░░░░░░` 26% | 🔄 In Progress |
@@ -53,11 +53,11 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 
 | Feature | Owner | Sprint | SP | Sub-tasks done | Progress | Status | Completed | PR |
 |---|---|---|---|---|---|---|---|---|
-| **US-01: Register an organization** (RT-139) | Surya | Sprint 1 (Wk 3-4) | 5 | 5 / 7 | `███████░░░` 71% | 🔄 In Progress |  | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13) |
+| **US-01: Register an organization** (RT-139) | Surya | Sprint 1 (Wk 3-4) | 5 | 6 / 7 | `█████████░` 86% | 🔄 In Progress |  | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13) |
 | **US-02: Login, logout and password reset** (RT-147) | Surya | Sprint 1 (Wk 3-4) | 5 | 4 / 7 | `██████░░░░` 57% | 🔄 In Progress |  | [#9](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9) |
-| **US-03: Invite team members and assign roles** (RT-155) | Surya | Sprint 1 (Wk 3-4) | 5 | 5 / 6 | `████████░░` 83% | 🔄 In Progress |  | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13) |
-| **US-04: Add and edit locations** (RT-162) | Surya | Sprint 1 (Wk 3-4) | 3 | 5 / 6 | `████████░░` 83% | 🔄 In Progress |  | [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14) |
-| **US-05: Deactivate a team member** (RT-169) | Surya | Sprint 1 (Wk 3-4) | 3 | 5 / 6 | `████████░░` 83% | 🔄 In Progress |  | [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15) |
+| **US-03: Invite team members and assign roles** (RT-155) | Surya | Sprint 1 (Wk 3-4) | 5 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13) |
+| **US-04: Add and edit locations** (RT-162) | Surya | Sprint 1 (Wk 3-4) | 3 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14) |
+| **US-05: Deactivate a team member** (RT-169) | Surya | Sprint 1 (Wk 3-4) | 3 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15) |
 | **US-06: Create a compliance item** (RT-180) | Nanda | Sprint 1 (Wk 3-4) | 8 | 0 / 8 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-07: Edit or archive an item** (RT-189) | Nanda | Sprint 1 (Wk 3-4) | 3 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-08: Define renewal cycles** (RT-195) | Nanda | Sprint 1 (Wk 3-4) | 5 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -93,7 +93,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **Afisha** | 3 / 44 | 0 | 0 | 16h / 232h | `█░░░░░░░░░` 7% | RT-96 Environment setup and onboarding checklist - Afisha |
 | **Nanda** | 0 / 56 | 0 | 0 | 0h / 247h | `░░░░░░░░░░` 0% | RT-95 Environment setup and onboarding checklist - Nanda |
 | **Narayana** | 7 / 40 | 1 | 0 | 51h / 275h | `██░░░░░░░░` 18% | RT-241 Document list and preview/download actions on item detail |
-| **Surya** | 17 / 53 | 0 | 0 | 97h / 275h | `███░░░░░░░` 32% | RT-94 Environment setup and onboarding checklist - Surya |
+| **Surya** | 21 / 53 | 0 | 0 | 113h / 275h | `████░░░░░░` 40% | RT-94 Environment setup and onboarding checklist - Surya |
 | **Vishnu** | 6 / 62 | 0 | 0 | 40h / 335h | `█░░░░░░░░░` 10% | RT-98 Environment setup and onboarding checklist - Vishnu |
 
 _Counts cover MVP sprints only (stretch backlog excluded). “Next up” = first item in the person's sequence whose dependencies are done._
@@ -119,6 +119,14 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-175 Playwright e2e test automation (dev writes, QA reviews): deactivation | In Progress → **Done** | Surya |   |
+| 2026-12-23 | RT-168 Playwright e2e test automation (dev writes, QA reviews): locations | In Progress → **Done** | Surya |   |
+| 2026-12-23 | RT-161 Playwright e2e test automation (dev writes, QA reviews): invitations | In Progress → **Done** | Surya |   |
+| 2026-12-23 | RT-146 Playwright e2e test automation (dev writes, QA reviews): registration | In Progress → **Done** | Surya |   |
+| 2026-12-23 | RT-175 Playwright e2e test automation (dev writes, QA reviews): deactivation | To Do → **In Progress** | Surya |   |
+| 2026-12-23 | RT-168 Playwright e2e test automation (dev writes, QA reviews): locations | To Do → **In Progress** | Surya |   |
+| 2026-12-23 | RT-161 Playwright e2e test automation (dev writes, QA reviews): invitations | To Do → **In Progress** | Surya |   |
+| 2026-12-23 | RT-146 Playwright e2e test automation (dev writes, QA reviews): registration | To Do → **In Progress** | Surya |   |
 | 2026-12-23 | RT-174 API tests (positive, negative, authorization): deactivation | Done → **Done** | SamppurnaTH | [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15)  |
 | 2026-12-23 | RT-173 Unit tests: deactivation | Done → **Done** | SamppurnaTH | [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15)  |
 | 2026-12-23 | RT-172 Deactivate action with confirmation and reassign prompt | Done → **Done** | SamppurnaTH | [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15)  |
@@ -136,14 +144,6 @@ _None._
 | 2026-12-23 | RT-163 Location model, GET/POST /locations, PATCH/DELETE /locations/{id} with IANA… | Done → **Done** | SamppurnaTH | [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14)  |
 | 2026-12-23 | RT-167 API tests (positive, negative, authorization): locations | To Do → **Done** | Surya |   |
 | 2026-12-23 | RT-166 Unit tests: locations | To Do → **Done** | Surya |   |
-| 2026-12-23 | RT-165 Locations page and add/edit form (time zone picker) | To Do → **Done** | Surya |   |
-| 2026-12-23 | RT-164 Assign members to locations via membership | To Do → **Done** | Surya |   |
-| 2026-12-23 | RT-163 Location model, GET/POST /locations, PATCH/DELETE /locations/{id} with IANA… | To Do → **Done** | Surya |   |
-| 2026-12-23 | RT-160 API tests (positive, negative, authorization): invitations | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
-| 2026-12-23 | RT-159 Unit tests: invitations | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
-| 2026-12-23 | RT-158 Team and roles page with invite dialog, pending invites and revoke | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
-| 2026-12-23 | RT-157 Invitation email template and GET /org/members, PATCH /org/members/{id} | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
-| 2026-12-23 | RT-156 POST /org/invites, revoke, accept flow; 7-day expiry; role applied on acceptance | Done → **Done** | SamppurnaTH | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)  |
 
 ## 8. Weekly plan vs. actual
 
@@ -151,8 +151,8 @@ _None._
 |---|---|---|---|---|---|
 | Week 1 | 34 | 0 | 111h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 2 | 37 | 0 | 191h | 0h | `░░░░░░░░░░░░` 0% |
-| Week 3 | 45 | 14 | 273h | 81h | `████░░░░░░░░` 31% |
-| Week 4 | 46 | 10 | 208h | 50h | `███░░░░░░░░░` 22% |
+| Week 3 | 45 | 16 | 273h | 89h | `████░░░░░░░░` 36% |
+| Week 4 | 46 | 12 | 208h | 58h | `███░░░░░░░░░` 26% |
 | Week 5 | 65 | 9 | 387h | 73h | `██░░░░░░░░░░` 14% |
 | Week 6 | 53 | 0 | 239h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 7 | 33 | 0 | 208h | 0h | `░░░░░░░░░░░░` 0% |
@@ -251,7 +251,7 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 </details>
 
 <details open>
-<summary><b>Sprint 1 (Wk 3-4)</b> — 24 / 91 done · 131h / 481h</summary>
+<summary><b>Sprint 1 (Wk 3-4)</b> — 28 / 91 done · 147h / 481h</summary>
 
 #### EP-00 Project Administration & Intern Program
 
@@ -294,7 +294,7 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
   - [ ] `RT-143` Sign-up page and onboarding wizard step 1 (organization) — Narayana · 8h · W3
   - [x] `RT-142` Email verification token flow and verification email — Surya · 8h · W3 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
   - [x] `RT-144` Unit tests: registration — Surya · 4h · W3 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
-  - [ ] `RT-146` Playwright e2e test automation (dev writes, QA reviews): registration — Surya · 4h · W3
+  - [x] `RT-146` Playwright e2e test automation (dev writes, QA reviews): registration — Surya · 4h · W3 · ✅ Done 2026-12-23
 - 🔄 **US-02: Login, logout and password reset** (RT-147) — Surya · 5 SP
   - [ ] `RT-153` API tests (positive, negative, authorization): login/reset — Vishnu · 4h · W3
   - [x] `RT-151` Login, forgot-password and reset-password pages with accessible errors — Narayana · 8h · W3 · ✅ Done 2026-12-21 · [#9](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9)
@@ -303,27 +303,27 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
   - [x] `RT-150` Password reset: single-use token, 30-minute expiry, email — Surya · 6h · W3 · ✅ Done 2026-12-21 · [#9](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9)
   - [ ] `RT-152` Unit tests: login/reset — Surya · 4h · W3
   - [ ] `RT-154` Playwright e2e test automation (dev writes, QA reviews): login/reset — Surya · 4h · W3
-- 🔄 **US-03: Invite team members and assign roles** (RT-155) — Surya · 5 SP
+- ✅ **US-03: Invite team members and assign roles** (RT-155) — Surya · 5 SP
   - [x] `RT-160` API tests (positive, negative, authorization): invitations — Vishnu · 4h · W4 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
   - [x] `RT-156` POST /org/invites, revoke, accept flow; 7-day expiry; role applied on acceptance — Surya · 8h · W4 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
   - [x] `RT-157` Invitation email template and GET /org/members, PATCH /org/members/{id} — Surya · 5h · W4 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
   - [x] `RT-158` Team and roles page with invite dialog, pending invites and revoke — Surya · 8h · W4 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
   - [x] `RT-159` Unit tests: invitations — Surya · 4h · W4 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
-  - [ ] `RT-161` Playwright e2e test automation (dev writes, QA reviews): invitations — Surya · 4h · W4
-- 🔄 **US-04: Add and edit locations** (RT-162) — Surya · 3 SP
+  - [x] `RT-161` Playwright e2e test automation (dev writes, QA reviews): invitations — Surya · 4h · W4 · ✅ Done 2026-12-23
+- ✅ **US-04: Add and edit locations** (RT-162) — Surya · 3 SP
   - [x] `RT-167` API tests (positive, negative, authorization): locations — Vishnu · 4h · W3 · ✅ Done 2026-12-23 · [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14)
   - [x] `RT-165` Locations page and add/edit form (time zone picker) — Narayana · 6h · W3 · ✅ Done 2026-12-23 · [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14)
-  - [ ] `RT-168` Playwright e2e test automation (dev writes, QA reviews): locations — Surya · 4h · W3
+  - [x] `RT-168` Playwright e2e test automation (dev writes, QA reviews): locations — Surya · 4h · W3 · ✅ Done 2026-12-23
   - [x] `RT-163` Location model, GET/POST /locations, PATCH/DELETE /locations/{id} with IANA time zone validation — Surya · 6h · W3 · ✅ Done 2026-12-23 · [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14)
   - [x] `RT-164` Assign members to locations via membership — Surya · 4h · W3 · ✅ Done 2026-12-23 · [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14)
   - [x] `RT-166` Unit tests: locations — Surya · 4h · W3 · ✅ Done 2026-12-23 · [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14)
-- 🔄 **US-05: Deactivate a team member** (RT-169) — Surya · 3 SP
+- ✅ **US-05: Deactivate a team member** (RT-169) — Surya · 3 SP
   - [x] `RT-172` Deactivate action with confirmation and reassign prompt — Narayana · 4h · W4 · ✅ Done 2026-12-23 · [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15)
   - [x] `RT-174` API tests (positive, negative, authorization): deactivation — Vishnu · 4h · W4 · ✅ Done 2026-12-23 · [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15)
   - [x] `RT-170` Deactivate/reactivate member; block login and invalidate sessions — Surya · 5h · W4 · ✅ Done 2026-12-23 · [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15)
   - [x] `RT-171` Bulk reassign items of a deactivated user — Surya · 4h · W4 · ✅ Done 2026-12-23 · [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15)
   - [x] `RT-173` Unit tests: deactivation — Surya · 4h · W4 · ✅ Done 2026-12-23 · [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15)
-  - [ ] `RT-175` Playwright e2e test automation (dev writes, QA reviews): deactivation — Surya · 4h · W4
+  - [x] `RT-175` Playwright e2e test automation (dev writes, QA reviews): deactivation — Surya · 4h · W4 · ✅ Done 2026-12-23
 
 #### EP-05 Compliance Items (PRD Epic 2)
 

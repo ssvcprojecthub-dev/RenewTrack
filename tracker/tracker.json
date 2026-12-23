@@ -3879,10 +3879,10 @@
     143
    ],
    "seq": 12,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Surya",
    "pr": null,
    "notes": null
   },
@@ -4299,10 +4299,10 @@
     158
    ],
    "seq": 28,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Surya",
    "pr": null,
    "notes": null
   },
@@ -4497,10 +4497,10 @@
     165
    ],
    "seq": 18,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Surya",
    "pr": null,
    "notes": null
   },
@@ -4693,10 +4693,10 @@
     172
    ],
    "seq": 32,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Surya",
    "pr": null,
    "notes": null
   },
@@ -11672,6 +11672,62 @@
    "to": "Done",
    "by": "SamppurnaTH",
    "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 146,
+   "from": "To Do",
+   "to": "In Progress",
+   "by": "Surya"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 161,
+   "from": "To Do",
+   "to": "In Progress",
+   "by": "Surya"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 168,
+   "from": "To Do",
+   "to": "In Progress",
+   "by": "Surya"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 175,
+   "from": "To Do",
+   "to": "In Progress",
+   "by": "Surya"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 146,
+   "from": "In Progress",
+   "to": "Done",
+   "by": "Surya"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 161,
+   "from": "In Progress",
+   "to": "Done",
+   "by": "Surya"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 168,
+   "from": "In Progress",
+   "to": "Done",
+   "by": "Surya"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 175,
+   "from": "In Progress",
+   "to": "Done",
+   "by": "Surya"
   }
  ]
 }
