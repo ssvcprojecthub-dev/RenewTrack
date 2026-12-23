@@ -119,6 +119,54 @@ class DocumentService:
         safe_name = doc.original_name.replace('"', "").replace("\r", "").replace("\n", "")
         return get_storage().presigned_get(doc.storage_key, safe_name)
 
+    def upload_direct(self, item_id: UUID, filename: str, data: bytes) -> DocumentOut:
+        item = self._load_item(item_id, Permission.DOCUMENTS_WRITE)
+        settings = get_settings()
+        if len(data) > settings.MAX_UPLOAD_BYTES:
+            raise AppError(
+                ErrorCode.DOCUMENT_TOO_LARGE,
+                "File exceeds the 10 MB limit.",
+                status_code=413,
+            )
+        detected = sniff_content_type(data[:16])
+        if detected is None:
+            raise AppError(
+                ErrorCode.DOCUMENT_TYPE_NOT_ALLOWED,
+                "Only PDF, PNG, and JPEG files are allowed.",
+                status_code=415,
+            )
+        key = build_storage_key(self.ctx.organization_id, item.id)
+        get_storage().put_bytes(key, data, detected)
+        doc = self.docs.add(
+            item_id=item.id,
+            cycle_id=item.current_cycle_id,
+            storage_key=key,
+            original_name=filename[:255] or "document",
+            content_type=detected,
+            size_bytes=len(data),
+            status="active",
+            uploaded_by=self.ctx.actor.user_id,
+        )
+        audit.record(
+            self.ctx.session,
+            organization_id=self.ctx.organization_id,
+            actor_user_id=self.ctx.actor.user_id,
+            action="document.uploaded",
+            entity_type="document",
+            entity_id=doc.id,
+            changes={"name": doc.original_name, "size_bytes": len(data)},
+            ip=self.ctx.ip,
+        )
+        return self._to_out(doc)
+
+    def read_document(self, document_id: UUID) -> tuple[bytes, str, str]:
+        doc = self.docs.get(document_id)
+        if doc is None or doc.deleted_at is not None or doc.status != "active":
+            raise NotFound("Document")
+        self._load_item(doc.item_id, Permission.DOCUMENTS_READ)
+        safe_name = doc.original_name.replace('"', "").replace("\r", "").replace("\n", "")
+        return get_storage().read_bytes(doc.storage_key), doc.content_type, safe_name
+
     def soft_delete(self, document_id: UUID) -> None:
         doc = self.docs.get(document_id)
         if doc is None or doc.deleted_at is not None:

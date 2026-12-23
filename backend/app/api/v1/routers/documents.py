@@ -5,8 +5,8 @@ from __future__ import annotations
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
-from fastapi.responses import RedirectResponse
+from fastapi import APIRouter, Depends, File, UploadFile, status
+from fastapi.responses import RedirectResponse, Response
 
 from app.api.deps import require_permission
 from app.domain.permissions import Permission
@@ -49,6 +49,34 @@ def init_document_upload(
 )
 def complete_document_upload(ctx: CanWrite, document_id: UUID) -> DocumentOut:
     return DocumentService(ctx).complete_upload(document_id)
+
+
+@router.post(
+    "/items/{item_id}/documents/upload",
+    response_model=DocumentOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Upload document directly through API (US-13)",
+)
+async def upload_document_direct(
+    ctx: CanWrite,
+    item_id: UUID,
+    file: UploadFile = File(...),  # noqa: B008
+) -> DocumentOut:
+    data = await file.read()
+    return DocumentService(ctx).upload_direct(item_id, file.filename or "document", data)
+
+
+@router.get(
+    "/documents/{document_id}/download",
+    summary="Download document bytes directly (US-14)",
+)
+def download_document_direct(ctx: CanRead, document_id: UUID) -> Response:
+    data, content_type, filename = DocumentService(ctx).read_document(document_id)
+    return Response(
+        content=data,
+        media_type=content_type,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @router.get(

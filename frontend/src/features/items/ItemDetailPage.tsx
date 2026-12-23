@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 
-import { apiRequest, type ItemCycle, type ItemDetail } from "@/api/workspace";
+import { apiDownload, apiRequest, type ItemCycle, type ItemDetail } from "@/api/workspace";
 import {
   ArchiveIcon,
   ArrowLeftIcon,
@@ -22,12 +22,6 @@ type DocItem = {
   size_bytes: number;
   status: string;
   created_at: string;
-};
-
-type DocInit = {
-  document_id: string;
-  upload_url: string;
-  storage_key: string;
 };
 
 function formatBytes(bytes: number): string {
@@ -106,22 +100,11 @@ export function ItemDetailPage() {
     setNotice(null);
     setUploading(true);
     try {
-      const init = await apiRequest<DocInit>(`/api/v1/items/${itemId}/documents`, {
+      const form = new FormData();
+      form.append("file", file);
+      await apiRequest<DocItem>(`/api/v1/items/${itemId}/documents/upload`, {
         method: "POST",
-        body: JSON.stringify({
-          filename: file.name,
-          content_type: file.type || "application/octet-stream",
-          size_bytes: file.size,
-        }),
-      });
-      const putRes = await fetch(init.upload_url, {
-        method: "PUT",
-        headers: { "Content-Type": file.type || "application/octet-stream" },
-        body: file,
-      });
-      if (!putRes.ok) throw new Error("Upload to storage failed.");
-      await apiRequest<DocItem>(`/api/v1/documents/${init.document_id}/complete`, {
-        method: "POST",
+        body: form,
       });
       setNotice(`Uploaded ${file.name}.`);
       void qc.invalidateQueries({ queryKey: ["item-documents", itemId] });
@@ -291,15 +274,32 @@ export function ItemDetailPage() {
                     {doc.content_type} · {formatBytes(doc.size_bytes)}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (window.confirm(`Delete "${doc.original_name}"?`)) deleteDoc.mutate(doc.id);
-                  }}
-                  className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-red-50 hover:text-status-expired"
-                >
-                  Delete
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void apiDownload(
+                        `/api/v1/documents/${doc.id}/download`,
+                        doc.original_name,
+                      ).catch((err) =>
+                        setError(err instanceof Error ? err.message : "Could not download file."),
+                      )
+                    }
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-brand-700 hover:bg-brand-50"
+                  >
+                    Download
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (window.confirm(`Delete "${doc.original_name}"?`))
+                        deleteDoc.mutate(doc.id);
+                    }}
+                    className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-red-50 hover:text-status-expired"
+                  >
+                    Delete
+                  </button>
+                </div>
               </li>
             ))}
           </ul>

@@ -46,8 +46,10 @@ ID_ROUTES: dict[tuple[str, str], dict[str, Any] | None] = {
     ("GET", "/items/{item_id}/history"): None,
     ("GET", "/items/{item_id}/documents"): None,
     ("POST", "/items/{item_id}/documents"): UPLOAD,
+    ("POST", "/items/{item_id}/documents/upload"): None,
     ("POST", "/documents/{document_id}/complete"): None,
     ("GET", "/documents/{document_id}"): None,
+    ("GET", "/documents/{document_id}/download"): None,
     ("DELETE", "/documents/{document_id}"): None,
     ("PATCH", "/notifications/{notification_id}/read"): None,
 }
@@ -125,7 +127,16 @@ def test_foreign_ids_are_not_found(
 
     def call(id_: object) -> Any:
         url = API + path.replace(match[0], str(id_))
-        return client_for(org_b).request(method, url, json=body, follow_redirects=False)
+        return (
+            client_for(org_b).request(
+                method,
+                url,
+                files={"file": ("a.pdf", b"%PDF-1.4", "application/pdf")},
+                follow_redirects=False,
+            )
+            if path.endswith("/upload")
+            else client_for(org_b).request(method, url, json=body, follow_redirects=False)
+        )
 
     foreign, missing = call(org_a.ids[match[1]]), call(uuid4())
 

@@ -1,0 +1,130 @@
+{
+  "info": {
+    "name": "RenewTrack API (MVP)",
+    "description": "Exploratory & manual QA collection for RenewTrack (/api/v1). Set base_url and token variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "token", "value": "" },
+    { "key": "location_id", "value": "" },
+    { "key": "category_id", "value": "" },
+    { "key": "item_id", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Liveness",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{base_url}}/api/v1/health" }
+        },
+        {
+          "name": "Readiness (DB + Redis)",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{base_url}}/api/v1/health/ready" }
+        }
+      ]
+    },
+    {
+      "name": "Auth (US-01, US-02)",
+      "item": [
+        {
+          "name": "Register Organization + Owner",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"organization_name\": \"QA Clinic\",\n  \"name\": \"QA Owner\",\n  \"email\": \"qa-owner@example.test\",\n  \"password\": \"QaStr0ng-Password!1\",\n  \"timezone\": \"Asia/Kolkata\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"qa-owner@example.test\",\n  \"password\": \"QaStr0ng-Password!1\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": { "auth": { "type": "noauth" }, "method": "POST", "url": "{{base_url}}/api/v1/auth/refresh" }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "url": "{{base_url}}/api/v1/auth/logout" }
+        },
+        {
+          "name": "Request Password Reset",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/auth/password-reset/request",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"qa-owner@example.test\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Workspace (Org, Team, Locations)",
+      "item": [
+        { "name": "Get Current User (/org/me)", "request": { "method": "GET", "url": "{{base_url}}/api/v1/org/me" } },
+        { "name": "List Members", "request": { "method": "GET", "url": "{{base_url}}/api/v1/org/members" } },
+        {
+          "name": "Invite Team Member",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/org/invites",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"teammate@example.test\",\n  \"role\": \"staff\"\n}" }
+          }
+        },
+        { "name": "List Locations", "request": { "method": "GET", "url": "{{base_url}}/api/v1/locations" } },
+        {
+          "name": "Create Location",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/locations",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Main Clinic\",\n  \"address\": \"123 High St\",\n  \"timezone\": \"Asia/Kolkata\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compliance Items & Dashboard",
+      "item": [
+        { "name": "List Items", "request": { "method": "GET", "url": "{{base_url}}/api/v1/items" } },
+        { "name": "List Categories", "request": { "method": "GET", "url": "{{base_url}}/api/v1/items/categories" } },
+        { "name": "Item Detail", "request": { "method": "GET", "url": "{{base_url}}/api/v1/items/{{item_id}}" } },
+        { "name": "Item History", "request": { "method": "GET", "url": "{{base_url}}/api/v1/items/{{item_id}}/history" } },
+        { "name": "Dashboard Summary", "request": { "method": "GET", "url": "{{base_url}}/api/v1/dashboard/summary" } },
+        { "name": "Calendar (Month)", "request": { "method": "GET", "url": "{{base_url}}/api/v1/calendar?month=2027-03" } },
+        { "name": "List Templates", "request": { "method": "GET", "url": "{{base_url}}/api/v1/templates" } }
+      ]
+    },
+    {
+      "name": "Import / Export, Notifications, Settings & Audit",
+      "item": [
+        { "name": "Sample CSV", "request": { "method": "GET", "url": "{{base_url}}/api/v1/items/import/sample" } },
+        { "name": "Export CSV", "request": { "method": "GET", "url": "{{base_url}}/api/v1/items/export" } },
+        { "name": "List Notifications", "request": { "method": "GET", "url": "{{base_url}}/api/v1/notifications" } },
+        { "name": "Get Reminder Settings", "request": { "method": "GET", "url": "{{base_url}}/api/v1/settings/reminders" } },
+        { "name": "List Audit Log", "request": { "method": "GET", "url": "{{base_url}}/api/v1/audit" } }
+      ]
+    }
+  ]
+}

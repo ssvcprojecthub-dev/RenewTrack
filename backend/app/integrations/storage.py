@@ -35,6 +35,8 @@ class Storage(Protocol):
     def presigned_put(self, key: str, content_type: str, max_bytes: int) -> str: ...
     def presigned_get(self, key: str, filename: str) -> str: ...
     def read_head(self, key: str, n: int = 16) -> bytes: ...
+    def read_bytes(self, key: str) -> bytes: ...
+    def put_bytes(self, key: str, data: bytes, content_type: str) -> None: ...
     def size(self, key: str) -> int: ...
     def delete(self, key: str) -> None: ...
 
@@ -66,6 +68,12 @@ class LocalStorage:
     def read_head(self, key: str, n: int = 16) -> bytes:
         with self._p(key).open("rb") as f:
             return f.read(n)
+
+    def read_bytes(self, key: str) -> bytes:
+        return self._p(key).read_bytes()
+
+    def put_bytes(self, key: str, data: bytes, content_type: str) -> None:
+        self.write(key, data)
 
     def size(self, key: str) -> int:
         return self._p(key).stat().st_size
@@ -118,6 +126,21 @@ class S3Storage:
         if not isinstance(head, bytes):
             raise TypeError("S3 returned a non-bytes object body")
         return head
+
+    def read_bytes(self, key: str) -> bytes:
+        obj = self.client.get_object(Bucket=self.bucket, Key=key)
+        data = obj["Body"].read()
+        if not isinstance(data, bytes):
+            raise TypeError("S3 returned a non-bytes object body")
+        return data
+
+    def put_bytes(self, key: str, data: bytes, content_type: str) -> None:
+        self.client.put_object(
+            Bucket=self.bucket,
+            Key=key,
+            Body=data,
+            ContentType=content_type,
+        )
 
     def size(self, key: str) -> int:
         return int(self.client.head_object(Bucket=self.bucket, Key=key)["ContentLength"])
