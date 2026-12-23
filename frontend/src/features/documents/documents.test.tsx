@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { api } from "@/api/client";
@@ -10,7 +10,7 @@ import { validateFile } from "./upload";
 
 vi.mock("@/api/client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/api/client")>()),
-  api: { GET: vi.fn() },
+  api: { GET: vi.fn(), DELETE: vi.fn() },
 }));
 
 const DOC: ItemDocument = {
@@ -46,8 +46,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const open = (canUpload = true) =>
-  renderPage(<DocumentsPanel itemId="item-1" canUpload={canUpload} />, { role: "owner" });
+const open = (allowed = true) =>
+  renderPage(<DocumentsPanel itemId="item-1" canUpload={allowed} canDelete={allowed} />, {
+    role: "owner",
+  });
 const view = () => screen.findByRole("button", { name: "View permit.pdf in a new tab" });
 
 describe("DocumentsPanel", () => {
@@ -57,11 +59,11 @@ describe("DocumentsPanel", () => {
     expect(screen.getByText("2 KB · Added 5 Jan 2027 by Asha")).toBeInTheDocument();
   });
 
-  it("lets people without permission to upload only look", async () => {
-    documents = [];
+  it("lets people who may not change them only look", async () => {
     open(false);
-    expect(await screen.findByText("No documents yet.")).toBeInTheDocument();
+    expect(await view()).toBeInTheDocument();
     expect(screen.queryByText("Add documents")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Delete/ })).not.toBeInTheDocument();
   });
 
   it("shows a document in a new tab that cannot reach this one", async () => {
@@ -102,6 +104,58 @@ describe("DocumentsPanel", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("could not be downloaded");
     expect(storage).toHaveBeenCalledWith(LINK);
     expect(screen.getByRole("button", { name: "Download permit.pdf" })).toBeEnabled();
+  });
+});
+
+describe("deleting a document", () => {
+  const ask = async () => {
+    open();
+    fireEvent.click(await screen.findByRole("button", { name: "Delete permit.pdf" }));
+    return screen.getByRole("dialog", { name: "Delete permit.pdf?" });
+  };
+  const confirm = (dialog: HTMLElement) =>
+    fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+  const onDelete = (result: unknown) =>
+    vi.mocked(api.DELETE).mockResolvedValueOnce(result as never);
+
+  beforeEach(() => vi.mocked(api.DELETE).mockReset());
+
+  it("asks first", async () => {
+    const dialog = await ask();
+    expect(dialog).toHaveTextContent("you cannot undo this");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(api.DELETE).not.toHaveBeenCalled();
+  });
+
+  it("removes it from the list and says so", async () => {
+    const dialog = await ask();
+    onDelete({ response: new Response(null, { status: 204 }) });
+    documents = [];
+    confirm(dialog);
+    expect(await screen.findByText("No documents yet.")).toBeInTheDocument();
+    expect(api.DELETE).toHaveBeenCalledWith("/api/v1/documents/{document_id}", {
+      params: { path: { document_id: "doc-1" } },
+    });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    const said = screen.getByText("permit.pdf was deleted.");
+    await waitFor(() => expect(said).toHaveFocus());
+  });
+
+  it("is fine with someone else having deleted it", async () => {
+    const dialog = await ask();
+    onDelete(refuse(404, "Document not found"));
+    documents = [];
+    confirm(dialog);
+    expect(await screen.findByText("permit.pdf was deleted.")).toBeInTheDocument();
+  });
+
+  it("keeps the document and the question when it fails", async () => {
+    const dialog = await ask();
+    onDelete(refuse(500, "Try again later."));
+    confirm(dialog);
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Try again later.");
+    expect(await view()).toBeInTheDocument();
   });
 });
 

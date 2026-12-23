@@ -21,3 +21,10 @@ export function addFixtureDocument(itemId: string, file: File): void {
   };
   uploaded.set(itemId, [doc, ...listFixtureDocuments(itemId)]);
 }
+
+export function deleteFixtureDocument(doc: ItemDocument): void {
+  uploaded.set(
+    doc.item_id,
+    listFixtureDocuments(doc.item_id).filter((d) => d.id !== doc.id),
+  );
+}

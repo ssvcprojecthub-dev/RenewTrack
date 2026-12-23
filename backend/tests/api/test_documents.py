@@ -1,4 +1,4 @@
-"""Uploading and opening documents (US-13, US-14; RT-235 to RT-237, RT-242 to RT-244).
+"""Uploading and opening documents (US-13 to US-15; RT-235 to RT-237, RT-242 to RT-244).
 
 Files are in a folder here. qa/e2e/test_documents.py checks the links against a real storage.
 """
@@ -230,12 +230,50 @@ def test_links_to_save_and_to_look_at_a_file(org, storage):
     assert r.status_code == 302 and "attachment" in r.headers["location"]
 
 
-def test_a_deleted_document_cannot_be_opened(org, storage):
-    doc = upload(storage, org.h, org.item_id).json()
-    assert client().delete(f"{A}/documents/{doc['id']}", headers=org.h).status_code == 204
+# Deleting (US-15, RT-250)
+
+
+def delete(headers, id_):
+    return client().delete(f"{A}/documents/{id_}", headers=headers)
+
+
+def test_a_deleted_document_is_gone_for_everyone(org, storage):
+    doc, other = (upload(storage, org.h, org.item_id).json() for _ in range(2))
+    assert delete(org.h, doc["id"]).status_code == 204
+    assert listed(org.h, org.item_id) == [other]
     assert link(org.h, doc["id"]).status_code == 404
+    r = client().get(f"{A}/documents/{doc['id']}", headers=org.h, follow_redirects=False)
+    assert r.status_code == 404
     assert finish(org.h, doc["id"]).status_code == 404
-    assert listed(org.h, org.item_id) == []
+    assert len(stored(storage)) == 2  # only hidden: the file is kept
+
+
+def test_a_deletion_is_recorded_once(org, storage):
+    doc = upload(storage, org.h, org.item_id, "old permit.pdf").json()
+    assert delete(org.h, doc["id"]).status_code == 204
+    assert delete(org.h, doc["id"]).status_code == 404
+    deleted = row(doc["id"])
+    assert deleted.deleted_at is not None and str(deleted.deleted_by) == org.me
+    log = client().get(f"{A}/audit", headers=org.h, params={"item_id": org.item_id}).json()
+    (entry,) = [e for e in log["data"] if e["action"] == "document.deleted"]
+    assert entry["changes"] == {"name": "old permit.pdf"}
+
+
+def test_who_may_delete(org, storage):
+    manager, staff, viewer = (person(org, r, org.here) for r in ("manager", "staff", "viewer"))
+    own = org.item(person=staff.id)
+    doc = upload(storage, org.h, org.item_id).json()["id"]
+    for who in (staff, viewer):
+        assert code(delete(who.h, doc)) == (403, "PERMISSION_DENIED")
+    other_location = person(org, "manager", loc(org.h, "East Branch"))
+    for who in (other_location, Org()):
+        assert delete(who.h, doc).status_code == 404
+    assert delete(None, doc).status_code == 401
+    assert delete(org.h, uuid4()).status_code == 404
+    assert len(listed(org.h, org.item_id)) == 1
+    assert delete(manager.h, doc).status_code == 204
+    # Staff may, on their own items, also what someone else added.
+    assert delete(staff.h, upload(storage, org.h, own).json()["id"]).status_code == 204
 
 
 # Who may do what

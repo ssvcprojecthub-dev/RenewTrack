@@ -9,13 +9,13 @@
 
 | Measure | Done / Total | Progress |
 |---|---|---|
-| MVP work items (tasks + sub-tasks) | 110 / 333 | `███████░░░░░░░░░░░░░` 33% |
-| MVP effort (hours) | 638h / 1696h | `████████░░░░░░░░░░░░` 38% |
-| MVP features (user stories) | 15 / 25 | `████████████░░░░░░░░` 60% |
-| MVP story points | 92 / 144 | `█████████████░░░░░░░` 64% |
-| All items incl. stretch | 110 / 361 | `██████░░░░░░░░░░░░░░` 30% |
+| MVP work items (tasks + sub-tasks) | 114 / 333 | `███████░░░░░░░░░░░░░` 34% |
+| MVP effort (hours) | 653h / 1696h | `████████░░░░░░░░░░░░` 39% |
+| MVP features (user stories) | 16 / 25 | `█████████████░░░░░░░` 64% |
+| MVP story points | 94 / 144 | `█████████████░░░░░░░` 65% |
+| All items incl. stretch | 114 / 361 | `██████░░░░░░░░░░░░░░` 32% |
 
-**Work items by status:** ✅ Done: **110**  ·  👀 In Review: **0**  ·  🔄 In Progress: **3**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **248**
+**Work items by status:** ✅ Done: **114**  ·  👀 In Review: **0**  ·  🔄 In Progress: **3**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **244**
 
 ## 2. Sprint progress
 
@@ -23,7 +23,7 @@
 |---|---|---|---|---|---|---|
 | **Sprint 0 (Wk 1-2)** | Discovery, planning, design, scaffolding | 0 / 71 | 0h / 302h | 0 / 0 | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
 | **Sprint 1 (Wk 3-4)** | Foundation: auth, orgs, roles, locations, items CRUD, first deploy | 57 / 91 | 317h / 481h | 40 / 45 | `████████░░░░` 63% | 🔄 In Progress |
-| **Sprint 2 (Wk 5-6)** | Core features — feature freeze at end of week 6 | 53 / 118 | 321h / 626h | 52 / 99 | `█████░░░░░░░` 45% | 🔄 In Progress |
+| **Sprint 2 (Wk 5-6)** | Core features — feature freeze at end of week 6 | 57 / 118 | 336h / 626h | 54 / 99 | `██████░░░░░░` 48% | 🔄 In Progress |
 | **Sprint 3 (Wk 7)** | Hardening: bugs, performance, security, a11y, load | 0 / 33 | 0h / 208h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | **Sprint 4 (Wk 8)** | Release, QA sign-off, pilot onboarding, handover | 0 / 20 | 0h / 79h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | **Stretch Backlog** | Should-have items, outside MVP capacity | 0 / 28 | 0h / 196h | 0 / 34 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
@@ -38,7 +38,7 @@
 | EP-03 DevOps, CI/CD & Environments | — | 0 / 15 | 0h / 79h | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
 | EP-04 Accounts, Organizations & Roles (PRD Epic 1) | 4 / 5 | 31 / 36 | 159h / 213h | `██████████░░` 86% | 🔄 In Progress |
 | EP-05 Compliance Items (PRD Epic 2) | 4 / 7 | 26 / 43 | 155h / 253h | `███████░░░░░` 60% | 🔄 In Progress |
-| EP-06 Documents (PRD Epic 3) | 2 / 3 | 14 / 18 | 77h / 92h | `█████████░░░` 78% | 🔄 In Progress |
+| EP-06 Documents (PRD Epic 3) | 3 / 3 | 18 / 18 | 92h / 92h | `████████████` 100% | ✅ Done |
 | EP-07 Dashboard, Search & Calendar (PRD Epic 4) | 1 / 4 | 13 / 23 | 78h / 127h | `███████░░░░░` 57% | 🔄 In Progress |
 | EP-08 Reminders & Escalation (PRD Epic 5) | 4 / 6 | 25 / 32 | 149h / 183h | `█████████░░░` 78% | 🔄 In Progress |
 | EP-09 Audit, Settings & Plans (PRD Epic 6) | 0 / 4 | 0 / 21 | 0h / 111h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
@@ -67,7 +67,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-12: Tags and custom categories (stretch)** (RT-225) | Nanda | Stretch Backlog | 5 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-13: Upload documents to an item** (RT-230) | Nanda | Sprint 2 (Wk 5-6) | 8 | 8 / 8 | `██████████` 100% | ✅ Done | 2026-12-23 | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28) |
 | **US-14: View and download documents** (RT-239) | Nanda | Sprint 2 (Wk 5-6) | 5 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28) |
-| **US-15: Delete a document** (RT-246) | Nanda | Sprint 2 (Wk 5-6) | 2 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
+| **US-15: Delete a document** (RT-246) | Nanda | Sprint 2 (Wk 5-6) | 2 | 4 / 4 | `██████████` 100% | ✅ Done | 2026-12-23 |  |
 | **US-16: Dashboard with status counts per location** (RT-251) | Afisha | Sprint 2 (Wk 5-6) | 8 | 6 / 7 | `█████████░` 86% | 🔄 In Progress |  | [#6](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/6) [#8](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/8) |
 | **US-17: Search and filter item list** (RT-259) | Afisha | Sprint 1 (Wk 3-4) | 8 | 7 / 7 | `██████████` 100% | ✅ Done | 2026-12-23 | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25) |
 | **US-18: Month calendar view** (RT-267) | Afisha | Sprint 2 (Wk 5-6) | 5 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -91,10 +91,10 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 |---|---|---|---|---|---|---|
 | **Venu Thota** | 0 / 78 | 1 | 0 | 0h / 332h | `░░░░░░░░░░` 0% | RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR |
 | **Afisha** | 26 / 44 | 0 | 0 | 154h / 232h | `██████░░░░` 59% | RT-96 Environment setup and onboarding checklist - Afisha |
-| **Nanda** | 23 / 56 | 1 | 0 | 131h / 247h | `████░░░░░░` 41% | RT-274 GET /items/export streaming CSV honoring filters and permissions |
-| **Narayana** | 14 / 40 | 1 | 0 | 106h / 275h | `████░░░░░░` 35% | RT-275 Export button and import/export page |
+| **Nanda** | 25 / 56 | 1 | 0 | 139h / 247h | `████░░░░░░` 45% | RT-274 GET /items/export streaming CSV honoring filters and permissions |
+| **Narayana** | 15 / 40 | 1 | 0 | 109h / 275h | `████░░░░░░` 38% | RT-275 Export button and import/export page |
 | **Surya** | 23 / 53 | 0 | 0 | 121h / 275h | `████░░░░░░` 43% | RT-94 Environment setup and onboarding checklist - Surya |
-| **Vishnu** | 24 / 62 | 0 | 0 | 126h / 335h | `████░░░░░░` 39% | RT-98 Environment setup and onboarding checklist - Vishnu |
+| **Vishnu** | 25 / 62 | 0 | 0 | 130h / 335h | `████░░░░░░` 40% | RT-98 Environment setup and onboarding checklist - Vishnu |
 
 _Counts cover MVP sprints only (stretch backlog excluded). “Next up” = first item in the person's sequence whose dependencies are done._
 
@@ -120,6 +120,10 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-250 API tests (positive, negative, authorization): document delete | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-249 Unit tests: document delete | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-248 Delete action with confirmation | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-247 DELETE /documents/{id} soft delete (deleted_at) and audit entry | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-245 Playwright e2e test automation (dev writes, QA reviews): document access | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
 | 2026-12-23 | RT-244 API tests (positive, negative, authorization): document access | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
 | 2026-12-23 | RT-243 Unit tests: document access | Done → **Done** | SamppurnaTH | [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)  |
@@ -141,10 +145,6 @@ _None._
 | 2026-12-23 | RT-240 GET /documents/{id}: permission check and short-lived signed URL | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-238 Playwright e2e test automation (dev writes, QA reviews): document upload | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-237 API tests (positive, negative, authorization): document upload | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-236 Unit tests: document upload | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-235 File upload abuse tests (renamed extensions, oversized, polyglot, path… | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-233 S3-compatible private storage adapter with generated keys | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-232 Server-side MIME/magic-byte validation and 10 MB limit | To Do → **Done** | Venu Thota |   |
 
 ## 8. Weekly plan vs. actual
 
@@ -155,7 +155,7 @@ _None._
 | Week 3 | 45 | 27 | 273h | 161h | `███████░░░░░` 60% |
 | Week 4 | 46 | 30 | 208h | 156h | `████████░░░░` 65% |
 | Week 5 | 65 | 42 | 387h | 261h | `████████░░░░` 65% |
-| Week 6 | 53 | 11 | 239h | 60h | `██░░░░░░░░░░` 21% |
+| Week 6 | 53 | 15 | 239h | 75h | `███░░░░░░░░░` 28% |
 | Week 7 | 33 | 0 | 208h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 8 | 20 | 0 | 79h | 0h | `░░░░░░░░░░░░` 0% |
 
@@ -375,7 +375,7 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 </details>
 
 <details open>
-<summary><b>Sprint 2 (Wk 5-6)</b> — 53 / 118 done · 321h / 626h</summary>
+<summary><b>Sprint 2 (Wk 5-6)</b> — 57 / 118 done · 336h / 626h</summary>
 
 #### EP-00 Project Administration & Intern Program
 
@@ -441,11 +441,11 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
   - [x] `RT-240` GET /documents/{id}: permission check and short-lived signed URL — Nanda · 8h · W5 · ✅ Done 2026-12-23 · [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)
   - [x] `RT-243` Unit tests: document access — Nanda · 4h · W5 · ✅ Done 2026-12-23 · [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)
   - [x] `RT-245` Playwright e2e test automation (dev writes, QA reviews): document access — Nanda · 4h · W5 · ✅ Done 2026-12-23 · [#28](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/28)
-- ⬜ **US-15: Delete a document** (RT-246) — Nanda · 2 SP
-  - [ ] `RT-248` Delete action with confirmation — Narayana · 3h · W6
-  - [ ] `RT-250` API tests (positive, negative, authorization): document delete — Vishnu · 4h · W6
-  - [ ] `RT-247` DELETE /documents/{id} soft delete (deleted_at) and audit entry — Nanda · 4h · W6
-  - [ ] `RT-249` Unit tests: document delete — Nanda · 4h · W6
+- ✅ **US-15: Delete a document** (RT-246) — Nanda · 2 SP
+  - [x] `RT-248` Delete action with confirmation — Narayana · 3h · W6 · ✅ Done 2026-12-23
+  - [x] `RT-250` API tests (positive, negative, authorization): document delete — Vishnu · 4h · W6 · ✅ Done 2026-12-23
+  - [x] `RT-247` DELETE /documents/{id} soft delete (deleted_at) and audit entry — Nanda · 4h · W6 · ✅ Done 2026-12-23
+  - [x] `RT-249` Unit tests: document delete — Nanda · 4h · W6 · ✅ Done 2026-12-23
 
 #### EP-07 Dashboard, Search & Calendar (PRD Epic 4)
 

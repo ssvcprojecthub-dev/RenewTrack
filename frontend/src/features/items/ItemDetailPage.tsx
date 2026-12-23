@@ -224,6 +224,7 @@ export function ItemDetailPage() {
                 <DocumentsPanel
                   itemId={data.id}
                   canUpload={canOnItem(role, userId, "documents.write", data)}
+                  canDelete={canOnItem(role, userId, "documents.delete", data)}
                 />
               ),
             },

@@ -1,4 +1,4 @@
-"""US-13 and US-14: documents, with a real S3-compatible storage."""
+"""US-13 to US-15: documents, with a real S3-compatible storage."""
 
 import base64
 import time
@@ -64,6 +64,30 @@ def test_upload_view_and_download(page: Page, workspace: Workspace) -> None:
     page.goto("/items")
     open_documents(page, "Fire permit")
     expect(documents.get_by_role("listitem")).to_have_count(2)
+
+
+def test_delete_a_document(page: Page, workspace: Workspace) -> None:
+    clinic = workspace.location("Main Clinic")
+    workspace.item("Fire permit", clinic, workspace.owner)
+    sign_in(page, workspace.owner)
+    page.goto("/items")
+    open_documents(page, "Fire permit")
+    page.locator("input[type=file]").set_input_files(
+        [file("old.pdf", "application/pdf", PDF), file("new.pdf", "application/pdf", PDF)]
+    )
+    documents = page.get_by_role("list", name="Documents").get_by_role("listitem")
+    expect(documents).to_have_count(2)
+    page.get_by_role("button", name="Delete old.pdf").click()
+    question = page.get_by_role("dialog", name="Delete old.pdf?")
+    question.get_by_role("button", name="Cancel").click()
+    expect(documents).to_have_count(2)
+    page.get_by_role("button", name="Delete old.pdf").click()
+    question.get_by_role("button", name="Delete").click()
+    expect(page.get_by_text("old.pdf was deleted.")).to_be_visible()
+    expect(documents).to_have_count(1)
+    expect(documents).to_contain_text("new.pdf")
+    page.get_by_role("tab", name="Activity").click()
+    expect(page.get_by_role("list", name="Activity")).to_contain_text("deleted a document")
 
 
 def test_what_storage_links_allow(request_context: APIRequestContext, workspace: Workspace) -> None:

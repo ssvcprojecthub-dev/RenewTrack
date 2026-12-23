@@ -220,4 +220,5 @@ indexes above support. The dashboard uses one grouped query.
 
 - Nightly `pg_dump -Fc` to off-box object storage, 14 daily + 8 weekly retained.
 - Restore drill before release (PRD §14.3) — script `infra/scripts/restore_db.sh`.
-- Soft-deleted documents purged from storage after 30 days by a weekly task.
+- Soft-deleted documents purged from storage after 30 days by a weekly task. *Not built
+  yet: until then, files of deleted documents stay in the storage.*
