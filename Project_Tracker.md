@@ -60,7 +60,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-05: Deactivate a team member** (RT-169) | Surya | Sprint 1 (Wk 3-4) | 3 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#15](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/15) [#16](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/16) |
 | **US-06: Create a compliance item** (RT-180) | Nanda | Sprint 1 (Wk 3-4) | 8 | 8 / 8 | `██████████` 100% | ✅ Done | 2026-12-23 | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19) |
 | **US-07: Edit or archive an item** (RT-189) | Nanda | Sprint 1 (Wk 3-4) | 3 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 | [#20](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/20) |
-| **US-08: Define renewal cycles** (RT-195) | Nanda | Sprint 1 (Wk 3-4) | 5 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 |  |
+| **US-08: Define renewal cycles** (RT-195) | Nanda | Sprint 1 (Wk 3-4) | 5 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21) |
 | **US-09: Mark an item as renewed** (RT-202) | Nanda | Sprint 2 (Wk 5-6) | 8 | 1 / 7 | `█░░░░░░░░░` 14% | 🔄 In Progress |  | [#10](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/10) |
 | **US-10: Create items from an industry template** (RT-210) | Nanda | Sprint 2 (Wk 5-6) | 5 | 0 / 7 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-11: Import items from CSV** (RT-218) | Nanda | Sprint 2 (Wk 5-6) | 8 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -119,6 +119,12 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-201 API tests (positive, negative, authorization): cycle calculation | Done → **Done** | SamppurnaTH | [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21)  |
+| 2026-12-23 | RT-200 Unit tests: cycle calculation | Done → **Done** | SamppurnaTH | [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21)  |
+| 2026-12-23 | RT-199 Date edge-case test matrix (Jan 31, Feb 29, DST) for cycle calculation | Done → **Done** | SamppurnaTH | [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21)  |
+| 2026-12-23 | RT-198 Cycle selector with next-expiry preview | Done → **Done** | SamppurnaTH | [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21)  |
+| 2026-12-23 | RT-197 Persist cycle type on item and expose in API | Done → **Done** | SamppurnaTH | [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21)  |
+| 2026-12-23 | RT-196 Renewal-cycle date calculator (month-end, leap year, custom days) | Done → **Done** | SamppurnaTH | [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21)  |
 | 2026-12-23 | RT-201 API tests (positive, negative, authorization): cycle calculation | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-200 Unit tests: cycle calculation | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-199 Date edge-case test matrix (Jan 31, Feb 29, DST) for cycle calculation | To Do → **Done** | Venu Thota |   |
@@ -138,12 +144,6 @@ _None._
 | 2026-12-23 | RT-191 Edit flow and archive confirmation dialog; archived toggle | To Do → **In Progress** | Venu Thota |   |
 | 2026-12-23 | RT-190 PATCH /items/{id}, POST /items/{id}/archive with audit hooks | To Do → **In Progress** | Venu Thota |   |
 | 2026-12-23 | RT-188 Playwright e2e test automation (dev writes, QA reviews): create item/status… | Done → **Done** | SamppurnaTH | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)  |
-| 2026-12-23 | RT-187 API tests (positive, negative, authorization): create item/status logic | Done → **Done** | SamppurnaTH | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)  |
-| 2026-12-23 | RT-186 Unit tests: create item/status logic | Done → **Done** | SamppurnaTH | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)  |
-| 2026-12-23 | RT-185 Item detail page (details, documents, history, activity tabs) | Done → **Done** | SamppurnaTH | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)  |
-| 2026-12-23 | RT-184 Add/Edit item form with validation and error messages | Done → **Done** | SamppurnaTH | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)  |
-| 2026-12-23 | RT-183 Status calculation service (Healthy/90/30/7/Expired/Archived) in location time… | Done → **Done** | SamppurnaTH | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)  |
-| 2026-12-23 | RT-182 POST/GET /items, GET /items/{id} with validation rules and permission checks | Done → **Done** | SamppurnaTH | [#19](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/19)  |
 
 ## 8. Weekly plan vs. actual
 
@@ -343,12 +343,12 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
   - [x] `RT-194` Playwright e2e test automation (dev writes, QA reviews): edit/archive — Nanda · 4h · W4 · ✅ Done 2026-12-23 · [#20](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/20)
   - [x] `RT-193` API tests (positive, negative, authorization): edit/archive — Vishnu · 4h · W4 · ✅ Done 2026-12-23 · [#20](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/20)
 - ✅ **US-08: Define renewal cycles** (RT-195) — Nanda · 5 SP
-  - [x] `RT-198` Cycle selector with next-expiry preview — Narayana · 4h · W4 · ✅ Done 2026-12-23
-  - [x] `RT-196` Renewal-cycle date calculator (month-end, leap year, custom days) — Nanda · 8h · W4 · ✅ Done 2026-12-23
-  - [x] `RT-197` Persist cycle type on item and expose in API — Nanda · 3h · W4 · ✅ Done 2026-12-23
-  - [x] `RT-199` Date edge-case test matrix (Jan 31, Feb 29, DST) for cycle calculation — Vishnu · 6h · W4 · ✅ Done 2026-12-23
-  - [x] `RT-200` Unit tests: cycle calculation — Nanda · 6h · W4 · ✅ Done 2026-12-23
-  - [x] `RT-201` API tests (positive, negative, authorization): cycle calculation — Vishnu · 4h · W4 · ✅ Done 2026-12-23
+  - [x] `RT-198` Cycle selector with next-expiry preview — Narayana · 4h · W4 · ✅ Done 2026-12-23 · [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21)
+  - [x] `RT-196` Renewal-cycle date calculator (month-end, leap year, custom days) — Nanda · 8h · W4 · ✅ Done 2026-12-23 · [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21)
+  - [x] `RT-197` Persist cycle type on item and expose in API — Nanda · 3h · W4 · ✅ Done 2026-12-23 · [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21)
+  - [x] `RT-199` Date edge-case test matrix (Jan 31, Feb 29, DST) for cycle calculation — Vishnu · 6h · W4 · ✅ Done 2026-12-23 · [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21)
+  - [x] `RT-200` Unit tests: cycle calculation — Nanda · 6h · W4 · ✅ Done 2026-12-23 · [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21)
+  - [x] `RT-201` API tests (positive, negative, authorization): cycle calculation — Vishnu · 4h · W4 · ✅ Done 2026-12-23 · [#21](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21)
 
 #### EP-07 Dashboard, Search & Calendar (PRD Epic 4)
 
