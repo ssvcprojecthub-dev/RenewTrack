@@ -9,13 +9,13 @@
 
 | Measure | Done / Total | Progress |
 |---|---|---|
-| MVP work items (tasks + sub-tasks) | 91 / 333 | `█████░░░░░░░░░░░░░░░` 27% |
-| MVP effort (hours) | 535h / 1696h | `██████░░░░░░░░░░░░░░` 32% |
-| MVP features (user stories) | 12 / 25 | `██████████░░░░░░░░░░` 48% |
-| MVP story points | 71 / 144 | `██████████░░░░░░░░░░` 49% |
-| All items incl. stretch | 91 / 361 | `█████░░░░░░░░░░░░░░░` 25% |
+| MVP work items (tasks + sub-tasks) | 97 / 333 | `██████░░░░░░░░░░░░░░` 29% |
+| MVP effort (hours) | 569h / 1696h | `███████░░░░░░░░░░░░░` 34% |
+| MVP features (user stories) | 13 / 25 | `██████████░░░░░░░░░░` 52% |
+| MVP story points | 79 / 144 | `███████████░░░░░░░░░` 55% |
+| All items incl. stretch | 97 / 361 | `█████░░░░░░░░░░░░░░░` 27% |
 
-**Work items by status:** ✅ Done: **91**  ·  👀 In Review: **0**  ·  🔄 In Progress: **4**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **266**
+**Work items by status:** ✅ Done: **97**  ·  👀 In Review: **0**  ·  🔄 In Progress: **4**  ·  ⛔ Blocked: **0**  ·  ⬜ To Do: **260**
 
 ## 2. Sprint progress
 
@@ -23,7 +23,7 @@
 |---|---|---|---|---|---|---|
 | **Sprint 0 (Wk 1-2)** | Discovery, planning, design, scaffolding | 0 / 71 | 0h / 302h | 0 / 0 | `░░░░░░░░░░░░` 0% | 🔄 In Progress |
 | **Sprint 1 (Wk 3-4)** | Foundation: auth, orgs, roles, locations, items CRUD, first deploy | 57 / 91 | 317h / 481h | 40 / 45 | `████████░░░░` 63% | 🔄 In Progress |
-| **Sprint 2 (Wk 5-6)** | Core features — feature freeze at end of week 6 | 34 / 118 | 218h / 626h | 31 / 99 | `███░░░░░░░░░` 29% | 🔄 In Progress |
+| **Sprint 2 (Wk 5-6)** | Core features — feature freeze at end of week 6 | 40 / 118 | 252h / 626h | 39 / 99 | `████░░░░░░░░` 34% | 🔄 In Progress |
 | **Sprint 3 (Wk 7)** | Hardening: bugs, performance, security, a11y, load | 0 / 33 | 0h / 208h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | **Sprint 4 (Wk 8)** | Release, QA sign-off, pilot onboarding, handover | 0 / 20 | 0h / 79h | 0 / 0 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | **Stretch Backlog** | Should-have items, outside MVP capacity | 0 / 28 | 0h / 196h | 0 / 34 | `░░░░░░░░░░░░` 0% | ⬜ To Do |
@@ -40,7 +40,7 @@
 | EP-05 Compliance Items (PRD Epic 2) | 4 / 7 | 26 / 43 | 155h / 253h | `███████░░░░░` 60% | 🔄 In Progress |
 | EP-06 Documents (PRD Epic 3) | 0 / 3 | 1 / 18 | 8h / 92h | `█░░░░░░░░░░░` 6% | 🔄 In Progress |
 | EP-07 Dashboard, Search & Calendar (PRD Epic 4) | 1 / 4 | 13 / 23 | 78h / 127h | `███████░░░░░` 57% | 🔄 In Progress |
-| EP-08 Reminders & Escalation (PRD Epic 5) | 3 / 6 | 19 / 32 | 115h / 183h | `███████░░░░░` 59% | 🔄 In Progress |
+| EP-08 Reminders & Escalation (PRD Epic 5) | 4 / 6 | 25 / 32 | 149h / 183h | `█████████░░░` 78% | 🔄 In Progress |
 | EP-09 Audit, Settings & Plans (PRD Epic 6) | 0 / 4 | 0 / 21 | 0h / 111h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
 | EP-10 QA & Test Automation | — | 1 / 21 | 20h / 173h | `█░░░░░░░░░░░` 5% | 🔄 In Progress |
 | EP-11 Hardening, Security & Documentation (Week 7) | — | 0 / 16 | 0h / 127h | `░░░░░░░░░░░░` 0% | ⬜ To Do |
@@ -75,7 +75,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-20: Configure reminder schedule** (RT-278) | Afisha | Sprint 2 (Wk 5-6) | 5 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24) |
 | **US-21: Email reminders at each offset** (RT-284) | Afisha | Sprint 2 (Wk 5-6) | 13 | 9 / 9 | `██████████` 100% | ✅ Done | 2026-12-23 | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24) |
 | **US-22: In-app notifications** (RT-294) | Afisha | Sprint 2 (Wk 5-6) | 5 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 | [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26) |
-| **US-23: Escalation for overdue/ignored items** (RT-300) | Afisha | Sprint 2 (Wk 5-6) | 8 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
+| **US-23: Escalation for overdue/ignored items** (RT-300) | Afisha | Sprint 2 (Wk 5-6) | 8 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 |  |
 | **US-24: Weekly summary email (stretch)** (RT-307) | Afisha | Stretch Backlog | 5 | 0 / 3 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-25: Snooze a reminder (stretch)** (RT-311) | Afisha | Stretch Backlog | 3 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-26: Audit log** (RT-316) | Surya | Sprint 2 (Wk 5-6) | 8 | 0 / 7 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -90,11 +90,11 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | Person | Items done | In progress / review | Blocked | Hours done | Progress | Next up |
 |---|---|---|---|---|---|---|
 | **Venu Thota** | 0 / 78 | 1 | 0 | 0h / 332h | `░░░░░░░░░░` 0% | RT-126 GitHub Actions CI: lint, format check, unit tests, build on every PR |
-| **Afisha** | 22 / 44 | 0 | 0 | 130h / 232h | `█████░░░░░` 50% | RT-96 Environment setup and onboarding checklist - Afisha |
+| **Afisha** | 26 / 44 | 0 | 0 | 154h / 232h | `██████░░░░` 59% | RT-96 Environment setup and onboarding checklist - Afisha |
 | **Nanda** | 15 / 56 | 1 | 0 | 87h / 247h | `███░░░░░░░` 27% | RT-274 GET /items/export streaming CSV honoring filters and permissions |
 | **Narayana** | 13 / 40 | 2 | 0 | 101h / 275h | `███░░░░░░░` 32% | RT-241 Document list and preview/download actions on item detail |
 | **Surya** | 23 / 53 | 0 | 0 | 121h / 275h | `████░░░░░░` 43% | RT-94 Environment setup and onboarding checklist - Surya |
-| **Vishnu** | 18 / 62 | 0 | 0 | 96h / 335h | `███░░░░░░░` 29% | RT-98 Environment setup and onboarding checklist - Vishnu |
+| **Vishnu** | 20 / 62 | 0 | 0 | 106h / 335h | `███░░░░░░░` 32% | RT-98 Environment setup and onboarding checklist - Vishnu |
 
 _Counts cover MVP sprints only (stretch backlog excluded). “Next up” = first item in the person's sequence whose dependencies are done._
 
@@ -121,6 +121,12 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-306 API tests (positive, negative, authorization): escalation | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-305 Unit tests: escalation | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-304 Escalation path tests (no manager, deactivated owner, renewed mid-escalation) | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-303 Escalation settings (days) in reminder settings UI | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-302 Acknowledgement tracking and escalation email/in-app notification | To Do → **Done** | Venu Thota |   |
+| 2026-12-23 | RT-301 Escalation rules in engine: manager after overdue, owner after N days | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-299 Playwright e2e test automation (dev writes, QA reviews): notifications | Done → **Done** | SamppurnaTH | [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26)  |
 | 2026-12-23 | RT-298 API tests (positive, negative, authorization): notifications | Done → **Done** | SamppurnaTH | [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26)  |
 | 2026-12-23 | RT-297 Unit tests: notifications | Done → **Done** | SamppurnaTH | [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26)  |
@@ -140,12 +146,6 @@ _None._
 | 2026-12-23 | RT-260 GET /items with combinable filters, search, sorting (urgent first) and… | Done → **Done** | SamppurnaTH | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)  |
 | 2026-12-23 | RT-275 Export button and import/export page | To Do → **In Progress** | Venu Thota |   |
 | 2026-12-23 | RT-274 GET /items/export streaming CSV honoring filters and permissions | To Do → **In Progress** | Venu Thota |   |
-| 2026-12-23 | RT-266 Playwright e2e test automation (dev writes, QA reviews): filters/search | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-265 API tests (positive, negative, authorization): filters/search | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-264 Unit tests: filters/search | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-263 Performance check: list < 2 s with 5,000 items | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-262 Items list with filters, search, pagination, empty states | To Do → **Done** | Venu Thota |   |
-| 2026-12-23 | RT-261 Add DB indexes and seed 5,000-item dataset for performance check | To Do → **Done** | Venu Thota |   |
 
 ## 8. Weekly plan vs. actual
 
@@ -156,7 +156,7 @@ _None._
 | Week 3 | 45 | 27 | 273h | 161h | `███████░░░░░` 60% |
 | Week 4 | 46 | 30 | 208h | 156h | `████████░░░░` 65% |
 | Week 5 | 65 | 29 | 387h | 192h | `█████░░░░░░░` 45% |
-| Week 6 | 53 | 5 | 239h | 26h | `█░░░░░░░░░░░` 9% |
+| Week 6 | 53 | 11 | 239h | 60h | `██░░░░░░░░░░` 21% |
 | Week 7 | 33 | 0 | 208h | 0h | `░░░░░░░░░░░░` 0% |
 | Week 8 | 20 | 0 | 79h | 0h | `░░░░░░░░░░░░` 0% |
 
@@ -376,7 +376,7 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
 </details>
 
 <details open>
-<summary><b>Sprint 2 (Wk 5-6)</b> — 34 / 118 done · 218h / 626h</summary>
+<summary><b>Sprint 2 (Wk 5-6)</b> — 40 / 118 done · 252h / 626h</summary>
 
 #### EP-00 Project Administration & Intern Program
 
@@ -494,13 +494,13 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
   - [x] `RT-297` Unit tests: notifications — Afisha · 4h · W6 · ✅ Done 2026-12-23 · [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26)
   - [x] `RT-299` Playwright e2e test automation (dev writes, QA reviews): notifications — Afisha · 4h · W6 · ✅ Done 2026-12-23 · [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26)
   - [x] `RT-298` API tests (positive, negative, authorization): notifications — Vishnu · 4h · W6 · ✅ Done 2026-12-23 · [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26)
-- ⬜ **US-23: Escalation for overdue/ignored items** (RT-300) — Afisha · 8 SP
-  - [ ] `RT-301` Escalation rules in engine: manager after overdue, owner after N days — Afisha · 10h · W6
-  - [ ] `RT-302` Acknowledgement tracking and escalation email/in-app notification — Afisha · 6h · W6
-  - [ ] `RT-303` Escalation settings (days) in reminder settings UI — Afisha · 4h · W6
-  - [ ] `RT-305` Unit tests: escalation — Afisha · 4h · W6
-  - [ ] `RT-304` Escalation path tests (no manager, deactivated owner, renewed mid-escalation) — Vishnu · 6h · W6
-  - [ ] `RT-306` API tests (positive, negative, authorization): escalation — Vishnu · 4h · W6
+- ✅ **US-23: Escalation for overdue/ignored items** (RT-300) — Afisha · 8 SP
+  - [x] `RT-301` Escalation rules in engine: manager after overdue, owner after N days — Afisha · 10h · W6 · ✅ Done 2026-12-23
+  - [x] `RT-302` Acknowledgement tracking and escalation email/in-app notification — Afisha · 6h · W6 · ✅ Done 2026-12-23
+  - [x] `RT-303` Escalation settings (days) in reminder settings UI — Afisha · 4h · W6 · ✅ Done 2026-12-23
+  - [x] `RT-305` Unit tests: escalation — Afisha · 4h · W6 · ✅ Done 2026-12-23
+  - [x] `RT-304` Escalation path tests (no manager, deactivated owner, renewed mid-escalation) — Vishnu · 6h · W6 · ✅ Done 2026-12-23
+  - [x] `RT-306` API tests (positive, negative, authorization): escalation — Vishnu · 4h · W6 · ✅ Done 2026-12-23
 
 #### EP-09 Audit, Settings & Plans (PRD Epic 6)
 

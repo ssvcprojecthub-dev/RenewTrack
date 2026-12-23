@@ -5,6 +5,7 @@ import { devDataset } from "@/features/auth/devSession";
 
 import { fetchDashboardSummary, type SummaryQuery } from "./fetchDashboard";
 import {
+  acknowledgeItem,
   fetchFilterOptions,
   fetchHistory,
   fetchItem,
@@ -102,6 +103,15 @@ export function useRenewItem(id: string) {
   const refresh = useRefreshItems(id);
   return useMutation({
     mutationFn: (body: RenewBody) => renewItem(id, body, dataset),
+    onSuccess: refresh,
+  });
+}
+
+export function useAcknowledge(id: string) {
+  const dataset = useDataset();
+  const refresh = useRefreshItems(id);
+  return useMutation({
+    mutationFn: () => acknowledgeItem(id, dataset),
     onSuccess: refresh,
   });
 }

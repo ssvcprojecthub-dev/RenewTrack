@@ -100,6 +100,8 @@ const fixtureId = (i: number) => `0f9a0000-0000-4000-8000-${String(i + 1).padSta
 const renewed = new Map<string, string>();
 /** Cycles closed by fixture renewals, newest first, by item id. */
 const closedCycles = new Map<string, ItemCycle[]>();
+/** When an overdue fixture item was acknowledged, by item id and expiry date. */
+const acknowledged = new Map<string, string>();
 const archivedChanges = new Map<string, boolean>();
 
 export const FIXTURE_NAMES = {
@@ -194,6 +196,8 @@ export async function getFixtureItem(dataset: DevDataset, id: string): Promise<I
   return {
     ...item,
     suggested_next_expiry: suggestNextExpiry(item.expiry_date, item.cycle_type),
+    acknowledged_at: acknowledged.get(id + item.expiry_date),
+    acknowledged_by_name: acknowledged.has(id + item.expiry_date) ? "Sample User" : null,
   };
 }
 
@@ -252,4 +256,10 @@ export async function archiveFixtureItem(
 ): Promise<void> {
   await getFixtureItem(dataset, id);
   archivedChanges.set(id, archived);
+}
+
+/** POST /items/{id}/acknowledge. */
+export async function acknowledgeFixtureItem(dataset: DevDataset, id: string): Promise<void> {
+  const item = await getFixtureItem(dataset, id);
+  acknowledged.set(id + item.expiry_date, new Date().toISOString());
 }

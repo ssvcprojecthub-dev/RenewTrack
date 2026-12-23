@@ -88,6 +88,10 @@ export function ReminderScheduleForm({
         {input("repeat", "Repeat overdue every (days)", repeat, setRepeat)}
         {input("escalate", "Escalate to owner after (days)", escalate, setEscalate)}
       </div>
+      <p className="text-sm text-slate-600">
+        The location&apos;s manager is told the day after an item expires. The owners are told after
+        the number of days above, counted again from when someone says they are working on it.
+      </p>
       <div className="flex flex-wrap gap-2">
         <button
           type="submit"

@@ -539,6 +539,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/items/{item_id}/acknowledge": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Say that the overdue renewal is being worked on (US-23) */
+    post: operations["acknowledge_item_api_v1_items__item_id__acknowledge_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/items/{item_id}/archive": {
     parameters: {
       query?: never;
@@ -1263,6 +1280,13 @@ export interface components {
       archived: boolean;
       /** Archived At */
       archived_at?: string | null;
+      /**
+       * Acknowledged At
+       * @description When someone said they are working on the overdue renewal
+       */
+      acknowledged_at?: string | null;
+      /** Acknowledged By Name */
+      acknowledged_by_name?: string | null;
     };
     /** ItemOut */
     ItemOut: {
@@ -1561,7 +1585,7 @@ export interface components {
       item_id?: string | null;
       /**
        * Kind
-       * @description reminder, or undeliverable: an email that did not arrive
+       * @description reminder, escalation, or undeliverable: an email that did not arrive
        */
       kind: string;
       /** Message */
@@ -3017,6 +3041,37 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ItemOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  acknowledge_item_api_v1_items__item_id__acknowledge_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ItemDetailOut"];
         };
       };
       /** @description Validation Error */

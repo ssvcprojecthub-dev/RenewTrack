@@ -77,6 +77,7 @@ describe("an item's schedule", () => {
     renderPage(<ItemReminders itemId="i" canEdit />);
     expect(await screen.findByText(/follows the organization's/)).toBeInTheDocument();
     expect(screen.getByText(/30, 7 days before/)).toBeInTheDocument();
+    expect(screen.getByText(/the owners 7 days after it expires/)).toBeInTheDocument();
 
     request.mockResolvedValueOnce({ ...RULE, offsets_days: [10], custom: true });
     fireEvent.click(screen.getByRole("button", { name: "Change for this item" }));

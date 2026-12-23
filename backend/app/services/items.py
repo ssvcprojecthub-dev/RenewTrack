@@ -271,7 +271,7 @@ class ItemService:
             )
         changes = audit.diff(before, _audited(item))
         if "responsible_user_id" in changes:
-            self.notifications.settle(item.id, self.clock.now_utc())
+            self.notifications.settle(item.id, self.clock.now_utc(), kinds=["reminder"])
         if changes:
             audit.record(
                 self.ctx.session,
@@ -332,14 +332,7 @@ class ItemService:
 
     def renew(self, item_id: UUID, data: RenewRequest) -> ItemOut:
         """US-09: close current cycle, open a new one, cancel old reminders — one transaction."""
-        item = self.ctx.session.scalars(
-            self.items.query().where(ComplianceItem.id == item_id).with_for_update()
-        ).one_or_none()
-        if item is None or not self._can_read(item):
-            raise NotFound("Item")
-        if not is_allowed(self.ctx.actor, Permission.ITEMS_RENEW, self._ref(item)):
-            raise PermissionDenied()
-
+        item = self._lock_to_renew(item_id)
         if item.archived_at is not None:
             raise AppError(
                 ErrorCode.VALIDATION_ERROR,
@@ -385,7 +378,38 @@ class ItemService:
         )
         return self._to_out(item)
 
+    def acknowledge(self, item_id: UUID) -> ItemDetailOut:
+        """US-23: someone is working on an overdue renewal. Only the first time counts, so
+        the escalation to the owners cannot be put off again and again."""
+        item = self._lock_to_renew(item_id)
+        if self._to_out(item).status is not ItemStatus.EXPIRED:
+            raise AppError(ErrorCode.VALIDATION_ERROR, "This item is not overdue.", status_code=422)
+        cycle = self.cycles.get(item.current_cycle_id) if item.current_cycle_id else None
+        if cycle and cycle.acknowledged_at is None:
+            cycle.acknowledged_at = self.clock.now_utc()
+            cycle.acknowledged_by = self.ctx.actor.user_id
+            audit.record(
+                self.ctx.session,
+                organization_id=self.ctx.organization_id,
+                actor_user_id=self.ctx.actor.user_id,
+                action="item.acknowledged",
+                entity_type="compliance_item",
+                entity_id=item.id,
+                ip=self.ctx.ip,
+            )
+        return self._to_detail(item)
+
     # ---------- helpers ----------
+    def _lock_to_renew(self, item_id: UUID) -> ComplianceItem:
+        item = self.ctx.session.scalars(
+            self.items.query().where(ComplianceItem.id == item_id).with_for_update()
+        ).one_or_none()
+        if item is None or not self._can_read(item):
+            raise NotFound("Item")
+        if not is_allowed(self.ctx.actor, Permission.ITEMS_RENEW, self._ref(item)):
+            raise PermissionDenied()
+        return item
+
     def _cancel_reminders(self, cycle_id: UUID) -> None:
         self.ctx.session.execute(
             update(ReminderLog)
@@ -454,6 +478,11 @@ class ItemService:
     def _to_detail(self, item: ComplianceItem) -> ItemDetailOut:
         base = self._to_out(item)
         cycle = self.cycles.get(item.current_cycle_id) if item.current_cycle_id else None
+        helper = (
+            self.ctx.session.get(User, cycle.acknowledged_by)
+            if cycle and cycle.acknowledged_by
+            else None
+        )
         return ItemDetailOut(
             id=base.id,
             title=base.title,
@@ -476,4 +505,6 @@ class ItemService:
             tags=base.tags,
             archived=base.archived,
             archived_at=item.archived_at,
+            acknowledged_at=cycle.acknowledged_at if cycle else None,
+            acknowledged_by_name=helper.name if helper else None,
         )
