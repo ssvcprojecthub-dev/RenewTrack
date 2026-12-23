@@ -7,8 +7,18 @@ from collections.abc import Callable, Iterator
 
 import psycopg
 import pytest
+import redis
 from playwright.sync_api import APIRequestContext, Playwright
 from support import Mailbox, Workspace
+
+
+@pytest.fixture(autouse=True)
+def fresh_sign_in_limit() -> None:
+    """All tests share one address, so without this they would use up each other's sign-ins."""
+    if url := os.environ.get("E2E_REDIS_URL"):
+        with redis.from_url(url) as store:
+            for key in store.scan_iter("auth_rl:login:ip:*"):
+                store.delete(key)
 
 
 @pytest.fixture

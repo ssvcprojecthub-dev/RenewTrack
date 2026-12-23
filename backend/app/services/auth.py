@@ -25,7 +25,12 @@ from app.core.security import (
     verify_password,
 )
 from app.db.session import bind_tenant
-from app.integrations.email import OutgoingEmail, TransientEmailError, get_email_sender
+from app.integrations.email import (
+    OutgoingEmail,
+    PermanentEmailError,
+    TransientEmailError,
+    get_email_sender,
+)
 from app.models import Membership, Organization, User
 from app.repositories import auth as auth_repo
 from app.schemas.auth import (
@@ -473,6 +478,7 @@ def request_password_reset(
     session: Session,
     body: PasswordResetRequest,
 ) -> None:
+    """Never says whether the account exists, was throttled, or could not be emailed."""
     settings = get_settings()
     email = str(body.email).strip().lower()
     if not _check_rate_limit(
@@ -488,17 +494,17 @@ def request_password_reset(
 
     raw_token, token_hash = generate_opaque_token()
     try:
-        client = _redis_client()
-        client.set(
-            f"{_RESET_KEY_PREFIX}{token_hash}",
-            str(user.id),
+        # One key per user, so a new link replaces the previous one.
+        _redis_client().set(
+            f"{_RESET_KEY_PREFIX}{user.id}",
+            token_hash,
             ex=settings.PASSWORD_RESET_TTL_MINUTES * 60,
         )
     except RedisError:
         return
 
-    reset_url = f"{settings.FRONTEND_URL.rstrip('/')}/reset-password?token={raw_token}"
-    with contextlib.suppress(TransientEmailError):
+    reset_url = f"{settings.FRONTEND_URL.rstrip('/')}/reset-password?token={user.id}.{raw_token}"
+    with contextlib.suppress(TransientEmailError, PermanentEmailError):
         get_email_sender().send(
             OutgoingEmail(
                 to=user.email,
@@ -542,17 +548,32 @@ def confirm_password_reset(
             )
         )
 
-    token_hash = hash_opaque_token(body.token)
+    raw_id, _, raw = body.token.partition(".")
     try:
-        raw_user_id = _redis_client().getdel(f"{_RESET_KEY_PREFIX}{token_hash}")
-    except RedisError:
+        key = f"{_RESET_KEY_PREFIX}{UUID(raw_id)}"
+        stored = _redis_client().get(key)
+    except (ValueError, RedisError):
+        return AuthOutcome(error=expired)
+    if not stored or not hmac.compare_digest(str(stored), hash_opaque_token(raw)):
         return AuthOutcome(error=expired)
 
-    if not raw_user_id:
-        return AuthOutcome(error=expired)
-
-    user = auth_repo.get_user_by_id(session, UUID(str(raw_user_id)))
+    user = auth_repo.get_user_by_id(session, UUID(raw_id))
     if user is None or user.status == "deactivated":
+        return AuthOutcome(error=expired)
+    if body.new_password.lower() == user.email:
+        return AuthOutcome(
+            error=AppError(
+                ErrorCode.VALIDATION_ERROR,
+                "Password cannot match your email address",
+                status_code=422,
+            )
+        )
+
+    # The link is used up only now; of two requests at once, one deletes the key.
+    try:
+        if not _redis_client().delete(key):
+            return AuthOutcome(error=expired)
+    except RedisError:
         return AuthOutcome(error=expired)
 
     now = clock.now_utc()
