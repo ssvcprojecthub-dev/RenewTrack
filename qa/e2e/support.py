@@ -3,8 +3,7 @@
 Tests drive the browser for what they check, and use the API to get to that point.
 All people and organizations are synthetic and new for each test.
 
-The API allows 30 sign-ins a minute per address, and all tests share one address, so prefer
-people who are signed in already (``Workspace.join``) over signing in again.
+The API allows 30 sign-ins a minute per address. Each test starts with a fresh count.
 """
 
 from __future__ import annotations

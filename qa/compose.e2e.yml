@@ -60,6 +60,7 @@ services:
     environment:
       MAILPIT_URL: http://mailpit:8025
       E2E_DATABASE_URL: postgresql://renewtrack_system:renewtrack@db:5432/renewtrack
+      E2E_REDIS_URL: redis://redis:6379/0
     volumes: ["./qa:/qa"]
     command:
       ["pytest", "e2e", "--base-url", "http://localhost", "--tracing", "retain-on-failure", "--screenshot", "only-on-failure"]

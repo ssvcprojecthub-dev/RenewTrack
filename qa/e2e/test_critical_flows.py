@@ -1,7 +1,7 @@
 """PRD §14.1 critical flows that have no test yet. Implement them as features land.
 
 Done: register_verify_onboard (test_registration.py), invite_accept_role_applied
-(test_invitations.py).
+(test_invitations.py), login_logout_lockout (test_login_and_reset.py, test_sessions.py).
 """
 
 import pytest
@@ -9,7 +9,6 @@ import pytest
 pytestmark = pytest.mark.critical
 
 FLOWS = [
-    "login_logout_lockout",
     "add_item_from_scratch_and_template",
     "upload_and_download_document",
     "mark_renewed_history_dashboard_healthy",
