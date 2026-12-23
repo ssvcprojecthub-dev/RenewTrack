@@ -75,7 +75,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-20: Configure reminder schedule** (RT-278) | Afisha | Sprint 2 (Wk 5-6) | 5 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24) |
 | **US-21: Email reminders at each offset** (RT-284) | Afisha | Sprint 2 (Wk 5-6) | 13 | 9 / 9 | `██████████` 100% | ✅ Done | 2026-12-23 | [#24](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/24) |
 | **US-22: In-app notifications** (RT-294) | Afisha | Sprint 2 (Wk 5-6) | 5 | 5 / 5 | `██████████` 100% | ✅ Done | 2026-12-23 | [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26) |
-| **US-23: Escalation for overdue/ignored items** (RT-300) | Afisha | Sprint 2 (Wk 5-6) | 8 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 |  |
+| **US-23: Escalation for overdue/ignored items** (RT-300) | Afisha | Sprint 2 (Wk 5-6) | 8 | 6 / 6 | `██████████` 100% | ✅ Done | 2026-12-23 | [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27) |
 | **US-24: Weekly summary email (stretch)** (RT-307) | Afisha | Stretch Backlog | 5 | 0 / 3 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-25: Snooze a reminder (stretch)** (RT-311) | Afisha | Stretch Backlog | 3 | 0 / 4 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-26: Audit log** (RT-316) | Surya | Sprint 2 (Wk 5-6) | 8 | 0 / 7 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -121,6 +121,12 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-306 API tests (positive, negative, authorization): escalation | Done → **Done** | SamppurnaTH | [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27)  |
+| 2026-12-23 | RT-305 Unit tests: escalation | Done → **Done** | SamppurnaTH | [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27)  |
+| 2026-12-23 | RT-304 Escalation path tests (no manager, deactivated owner, renewed mid-escalation) | Done → **Done** | SamppurnaTH | [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27)  |
+| 2026-12-23 | RT-303 Escalation settings (days) in reminder settings UI | Done → **Done** | SamppurnaTH | [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27)  |
+| 2026-12-23 | RT-302 Acknowledgement tracking and escalation email/in-app notification | Done → **Done** | SamppurnaTH | [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27)  |
+| 2026-12-23 | RT-301 Escalation rules in engine: manager after overdue, owner after N days | Done → **Done** | SamppurnaTH | [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27)  |
 | 2026-12-23 | RT-306 API tests (positive, negative, authorization): escalation | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-305 Unit tests: escalation | To Do → **Done** | Venu Thota |   |
 | 2026-12-23 | RT-304 Escalation path tests (no manager, deactivated owner, renewed mid-escalation) | To Do → **Done** | Venu Thota |   |
@@ -140,12 +146,6 @@ _None._
 | 2026-12-23 | RT-266 Playwright e2e test automation (dev writes, QA reviews): filters/search | Done → **Done** | SamppurnaTH | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)  |
 | 2026-12-23 | RT-265 API tests (positive, negative, authorization): filters/search | Done → **Done** | SamppurnaTH | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)  |
 | 2026-12-23 | RT-264 Unit tests: filters/search | Done → **Done** | SamppurnaTH | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)  |
-| 2026-12-23 | RT-263 Performance check: list < 2 s with 5,000 items | Done → **Done** | SamppurnaTH | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)  |
-| 2026-12-23 | RT-262 Items list with filters, search, pagination, empty states | Done → **Done** | SamppurnaTH | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)  |
-| 2026-12-23 | RT-261 Add DB indexes and seed 5,000-item dataset for performance check | Done → **Done** | SamppurnaTH | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)  |
-| 2026-12-23 | RT-260 GET /items with combinable filters, search, sorting (urgent first) and… | Done → **Done** | SamppurnaTH | [#25](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/25)  |
-| 2026-12-23 | RT-275 Export button and import/export page | To Do → **In Progress** | Venu Thota |   |
-| 2026-12-23 | RT-274 GET /items/export streaming CSV honoring filters and permissions | To Do → **In Progress** | Venu Thota |   |
 
 ## 8. Weekly plan vs. actual
 
@@ -495,12 +495,12 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
   - [x] `RT-299` Playwright e2e test automation (dev writes, QA reviews): notifications — Afisha · 4h · W6 · ✅ Done 2026-12-23 · [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26)
   - [x] `RT-298` API tests (positive, negative, authorization): notifications — Vishnu · 4h · W6 · ✅ Done 2026-12-23 · [#26](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/26)
 - ✅ **US-23: Escalation for overdue/ignored items** (RT-300) — Afisha · 8 SP
-  - [x] `RT-301` Escalation rules in engine: manager after overdue, owner after N days — Afisha · 10h · W6 · ✅ Done 2026-12-23
-  - [x] `RT-302` Acknowledgement tracking and escalation email/in-app notification — Afisha · 6h · W6 · ✅ Done 2026-12-23
-  - [x] `RT-303` Escalation settings (days) in reminder settings UI — Afisha · 4h · W6 · ✅ Done 2026-12-23
-  - [x] `RT-305` Unit tests: escalation — Afisha · 4h · W6 · ✅ Done 2026-12-23
-  - [x] `RT-304` Escalation path tests (no manager, deactivated owner, renewed mid-escalation) — Vishnu · 6h · W6 · ✅ Done 2026-12-23
-  - [x] `RT-306` API tests (positive, negative, authorization): escalation — Vishnu · 4h · W6 · ✅ Done 2026-12-23
+  - [x] `RT-301` Escalation rules in engine: manager after overdue, owner after N days — Afisha · 10h · W6 · ✅ Done 2026-12-23 · [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27)
+  - [x] `RT-302` Acknowledgement tracking and escalation email/in-app notification — Afisha · 6h · W6 · ✅ Done 2026-12-23 · [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27)
+  - [x] `RT-303` Escalation settings (days) in reminder settings UI — Afisha · 4h · W6 · ✅ Done 2026-12-23 · [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27)
+  - [x] `RT-305` Unit tests: escalation — Afisha · 4h · W6 · ✅ Done 2026-12-23 · [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27)
+  - [x] `RT-304` Escalation path tests (no manager, deactivated owner, renewed mid-escalation) — Vishnu · 6h · W6 · ✅ Done 2026-12-23 · [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27)
+  - [x] `RT-306` API tests (positive, negative, authorization): escalation — Vishnu · 4h · W6 · ✅ Done 2026-12-23 · [#27](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/27)
 
 #### EP-09 Audit, Settings & Plans (PRD Epic 6)
 
