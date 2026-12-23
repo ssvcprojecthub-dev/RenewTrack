@@ -239,7 +239,7 @@ class CalendarOut(BaseModel):
 class DocumentInitRequest(Schema):
     filename: str = Field(min_length=1, max_length=255)
     content_type: str = Field(min_length=1, max_length=100)
-    size_bytes: int = Field(ge=1, le=10 * 1024 * 1024)
+    size_bytes: int = Field(ge=1)  # the service refuses more than MAX_UPLOAD_BYTES
 
 
 class DocumentInitResponse(BaseModel):
@@ -257,7 +257,13 @@ class DocumentOut(BaseModel):
     size_bytes: int
     status: str
     uploaded_by: UUID
+    uploaded_by_name: str | None = None
     created_at: datetime
+
+
+class DocumentLinkOut(BaseModel):
+    url: str
+    expires_in: int  # seconds
 
 
 # ---------- Notifications (US-22) ----------

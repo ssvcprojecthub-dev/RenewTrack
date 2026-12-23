@@ -38,7 +38,9 @@ services:
   minio: # S3-compatible private bucket (ADR-0007)
     # minio/minio was withdrawn from Docker Hub; pgsty/minio is a maintained drop-in fork.
     image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
-    command: server /data --console-address ":9001"
+    # A folder in /data is a bucket, so this creates the bucket of .env.example.
+    entrypoint: ["sh", "-c"]
+    command: ["mkdir -p /data/renewtrack-documents && exec minio server /data --console-address :9001"]
     environment:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: minioadmin

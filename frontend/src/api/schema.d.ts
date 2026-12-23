@@ -679,6 +679,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/documents/{document_id}/link": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Short-lived link to download or view a document (US-14) */
+    get: operations["document_link_api_v1_documents__document_id__link_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/templates": {
     parameters: {
       query?: never;
@@ -1003,6 +1020,13 @@ export interface components {
        */
       expires_in: number;
     };
+    /** DocumentLinkOut */
+    DocumentLinkOut: {
+      /** Url */
+      url: string;
+      /** Expires In */
+      expires_in: number;
+    };
     /** DocumentOut */
     DocumentOut: {
       /**
@@ -1028,6 +1052,8 @@ export interface components {
        * Format: uuid
        */
       uploaded_by: string;
+      /** Uploaded By Name */
+      uploaded_by_name?: string | null;
       /**
        * Created At
        * Format: date-time
@@ -3420,6 +3446,39 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  document_link_api_v1_documents__document_id__link_get: {
+    parameters: {
+      query?: {
+        inline?: boolean;
+      };
+      header?: never;
+      path: {
+        document_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DocumentLinkOut"];
+        };
       };
       /** @description Validation Error */
       422: {

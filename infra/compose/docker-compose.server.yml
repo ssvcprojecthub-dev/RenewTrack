@@ -41,7 +41,10 @@ services:
     image: nginx:1.27-alpine
     restart: unless-stopped
     ports: ["80:80", "443:443"]
-    environment: { DOMAIN: "${DOMAIN:?set DOMAIN}", NGINX_ENVSUBST_FILTER: "DOMAIN" }
+    environment:
+      DOMAIN: "${DOMAIN:?set DOMAIN}"
+      STORAGE_ORIGIN: "${S3_PUBLIC_ENDPOINT_URL:-${S3_ENDPOINT_URL:?set S3_ENDPOINT_URL}}"
+      NGINX_ENVSUBST_FILTER: "^(DOMAIN|STORAGE_ORIGIN)$$"
     volumes:
       - ../nginx/edge.conf.template:/etc/nginx/templates/default.conf.template:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro

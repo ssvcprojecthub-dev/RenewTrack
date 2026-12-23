@@ -169,17 +169,19 @@ rows are set to `cancelled` in the same transaction.
 
 ### 5.3 Document upload (direct-to-storage)
 
-1. `POST /items/{id}/documents:init` → server checks permission + plan, returns a
-   presigned PUT URL (5 min TTL) and a `document_id` in `pending` state.
+1. `POST /items/{id}/documents` → server checks permission, name, type and size, returns
+   a presigned PUT URL (5 min TTL) for exactly that type and size, and a `document_id` in
+   `pending` state. The URL writes to a temporary key under `uploads/`.
 2. Browser uploads the file directly to object storage.
-3. `POST /documents/{id}:complete` → server HEADs the object, reads the first
-   bytes to **validate magic number** (PDF/JPEG/PNG) and size ≤ 10 MB, then marks
-   it `active` and writes an audit entry. Invalid objects are deleted.
-4. Downloads use `GET /documents/{id}` → permission check → 302 to a presigned
-   GET URL with 60 s TTL.
+3. `POST /documents/{id}/complete` → server copies the object to its final key, which no
+   URL can write to, and checks that copy: first bytes (**magic number**, the same type as
+   declared) and size ≤ 10 MB. Then it is `active` and gets an audit entry. Invalid objects
+   are deleted.
+4. `GET /documents/{id}/link` → permission check → a presigned GET URL with 60 s TTL, to
+   save the file or (`?inline=true`) to view it in a new tab at the storage's address.
+   `GET /documents/{id}` redirects to the same URL for downloads.
 
-For the first sprint (and local dev) a `LocalStorage` adapter streams through
-the API; MinIO gives S3 parity in docker-compose.
+MinIO is the storage in docker-compose. `LocalStorage` (a folder) is for tests only.
 
 ## 6. Deployment topology
 

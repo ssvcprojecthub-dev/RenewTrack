@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     S3_ENDPOINT_URL: str | None = None
     # Address browsers use for presigned links, when it differs from the API's own.
     S3_PUBLIC_ENDPOINT_URL: str | None = None
+    S3_REGION: str = "us-east-1"
     S3_BUCKET: str = "renewtrack-documents"
     S3_ACCESS_KEY: SecretStr | None = None
     S3_SECRET_KEY: SecretStr | None = None

@@ -7,7 +7,10 @@ x-backend: &backend
   build: { target: runtime }
   # Never the developer's own .env: that could point at a real mail server.
   env_file: !override [.env.example]
-  environment: { FRONTEND_URL: "http://localhost" }
+  environment:
+    FRONTEND_URL: "http://localhost"
+    S3_PUBLIC_ENDPOINT_URL: http://minio:9000
+    PRESIGNED_GET_TTL_SECONDS: 5 # a test waits for a link to expire
   volumes: !reset []
 
 services:
@@ -22,6 +25,9 @@ services:
   mailpit:
     ports: !reset []
 
+  minio:
+    ports: !reset []
+
   migrate: *backend
 
   api:
@@ -31,6 +37,7 @@ services:
     depends_on:
       migrate: { condition: service_completed_successfully }
       mailpit: { condition: service_started }
+      minio: { condition: service_started }
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/v1/health')\""]
       interval: 2s
