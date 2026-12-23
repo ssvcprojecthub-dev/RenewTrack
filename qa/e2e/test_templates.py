@@ -32,6 +32,7 @@ def test_add_items_from_a_template(page: Page, workspace: Workspace) -> None:
     # The template now knows what is there.
     page.goto("/onboarding")
     page.get_by_role("link", name="Choose items for School").click()
+    expect(heading(page, "School / Coaching center")).to_be_visible()
     expect(row(page, "Fire safety certificate")).to_contain_text("already has this item")
     open_page(page, "Dashboard")
     expect(page.get_by_text("Equipment calibration").first).to_be_visible()
