@@ -56,7 +56,7 @@ A feature is **Done** automatically when all of its sub-tasks (backend, frontend
 | **US-01: Register an organization** (RT-139) | Surya | Sprint 1 (Wk 3-4) | 5 | 5 / 7 | `███████░░░` 71% | 🔄 In Progress |  | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13) |
 | **US-02: Login, logout and password reset** (RT-147) | Surya | Sprint 1 (Wk 3-4) | 5 | 4 / 7 | `██████░░░░` 57% | 🔄 In Progress |  | [#9](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/9) |
 | **US-03: Invite team members and assign roles** (RT-155) | Surya | Sprint 1 (Wk 3-4) | 5 | 5 / 6 | `████████░░` 83% | 🔄 In Progress |  | [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13) |
-| **US-04: Add and edit locations** (RT-162) | Surya | Sprint 1 (Wk 3-4) | 3 | 5 / 6 | `████████░░` 83% | 🔄 In Progress |  |  |
+| **US-04: Add and edit locations** (RT-162) | Surya | Sprint 1 (Wk 3-4) | 3 | 5 / 6 | `████████░░` 83% | 🔄 In Progress |  | [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14) |
 | **US-05: Deactivate a team member** (RT-169) | Surya | Sprint 1 (Wk 3-4) | 3 | 0 / 6 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-06: Create a compliance item** (RT-180) | Nanda | Sprint 1 (Wk 3-4) | 8 | 0 / 8 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
 | **US-07: Edit or archive an item** (RT-189) | Nanda | Sprint 1 (Wk 3-4) | 3 | 0 / 5 | `░░░░░░░░░░` 0% | ⬜ To Do |  |  |
@@ -119,6 +119,11 @@ _None._
 
 | Date | Item | Change | By | PR / note |
 |---|---|---|---|---|
+| 2026-12-23 | RT-167 API tests (positive, negative, authorization): locations | Done → **Done** | SamppurnaTH | [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14)  |
+| 2026-12-23 | RT-166 Unit tests: locations | Done → **Done** | SamppurnaTH | [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14)  |
+| 2026-12-23 | RT-165 Locations page and add/edit form (time zone picker) | Done → **Done** | SamppurnaTH | [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14)  |
+| 2026-12-23 | RT-164 Assign members to locations via membership | Done → **Done** | SamppurnaTH | [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14)  |
+| 2026-12-23 | RT-163 Location model, GET/POST /locations, PATCH/DELETE /locations/{id} with IANA… | Done → **Done** | SamppurnaTH | [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14)  |
 | 2026-12-23 | RT-167 API tests (positive, negative, authorization): locations | To Do → **Done** | Surya |   |
 | 2026-12-23 | RT-166 Unit tests: locations | To Do → **Done** | Surya |   |
 | 2026-12-23 | RT-165 Locations page and add/edit form (time zone picker) | To Do → **Done** | Surya |   |
@@ -139,11 +144,6 @@ _None._
 | 2026-12-23 | RT-142 Email verification token flow and verification email | In Progress → **Done** | Surya |   |
 | 2026-12-23 | RT-141 POST /auth/register with password policy and argon2/bcrypt hashing | In Progress → **Done** | Surya |   |
 | 2026-12-23 | RT-140 Create Organization/User/Membership models and Alembic migration | In Progress → **Done** | Surya |   |
-| 2026-12-23 | RT-145 API tests (positive, negative, authorization): registration | To Do → **In Progress** | Surya |   |
-| 2026-12-23 | RT-144 Unit tests: registration | To Do → **In Progress** | Surya |   |
-| 2026-12-23 | RT-142 Email verification token flow and verification email | To Do → **In Progress** | Surya |   |
-| 2026-12-23 | RT-141 POST /auth/register with password policy and argon2/bcrypt hashing | To Do → **In Progress** | Surya |   |
-| 2026-12-23 | RT-140 Create Organization/User/Membership models and Alembic migration | To Do → **In Progress** | Surya |   |
 
 ## 8. Weekly plan vs. actual
 
@@ -311,12 +311,12 @@ Grouped by sprint → epic → feature. Legend: ✅ Done 👀 In Review 🔄 In 
   - [x] `RT-159` Unit tests: invitations — Surya · 4h · W4 · ✅ Done 2026-12-23 · [#13](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/13)
   - [ ] `RT-161` Playwright e2e test automation (dev writes, QA reviews): invitations — Surya · 4h · W4
 - 🔄 **US-04: Add and edit locations** (RT-162) — Surya · 3 SP
-  - [x] `RT-167` API tests (positive, negative, authorization): locations — Vishnu · 4h · W3 · ✅ Done 2026-12-23
-  - [x] `RT-165` Locations page and add/edit form (time zone picker) — Narayana · 6h · W3 · ✅ Done 2026-12-23
+  - [x] `RT-167` API tests (positive, negative, authorization): locations — Vishnu · 4h · W3 · ✅ Done 2026-12-23 · [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14)
+  - [x] `RT-165` Locations page and add/edit form (time zone picker) — Narayana · 6h · W3 · ✅ Done 2026-12-23 · [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14)
   - [ ] `RT-168` Playwright e2e test automation (dev writes, QA reviews): locations — Surya · 4h · W3
-  - [x] `RT-163` Location model, GET/POST /locations, PATCH/DELETE /locations/{id} with IANA time zone validation — Surya · 6h · W3 · ✅ Done 2026-12-23
-  - [x] `RT-164` Assign members to locations via membership — Surya · 4h · W3 · ✅ Done 2026-12-23
-  - [x] `RT-166` Unit tests: locations — Surya · 4h · W3 · ✅ Done 2026-12-23
+  - [x] `RT-163` Location model, GET/POST /locations, PATCH/DELETE /locations/{id} with IANA time zone validation — Surya · 6h · W3 · ✅ Done 2026-12-23 · [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14)
+  - [x] `RT-164` Assign members to locations via membership — Surya · 4h · W3 · ✅ Done 2026-12-23 · [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14)
+  - [x] `RT-166` Unit tests: locations — Surya · 4h · W3 · ✅ Done 2026-12-23 · [#14](https://github.com/ssvcprojecthub-dev/RenewTrack/pull/14)
 - ⬜ **US-05: Deactivate a team member** (RT-169) — Surya · 3 SP
   - [ ] `RT-172` Deactivate action with confirmation and reassign prompt — Narayana · 4h · W4
   - [ ] `RT-174` API tests (positive, negative, authorization): deactivation — Vishnu · 4h · W4
