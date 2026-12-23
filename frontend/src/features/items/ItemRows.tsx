@@ -26,7 +26,7 @@ export function ItemRows({ items }: { items: readonly Item[] }) {
       </div>
       <ul className="divide-y divide-slate-100">
         {items.map((item) => {
-          const expired = item.days_until_expiry < 0;
+          const expired = item.status === "expired"; // archived items need no action
           return (
             <li key={item.id}>
               <Link

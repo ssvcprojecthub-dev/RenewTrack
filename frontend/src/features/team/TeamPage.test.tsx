@@ -42,13 +42,6 @@ let memberItems: { location_id: string; location_name: string; items: number }[]
 let locations: { id: string; name: string }[];
 
 beforeEach(() => {
-  // jsdom has no modal dialogs.
-  HTMLDialogElement.prototype.showModal = function () {
-    this.open = true;
-  };
-  HTMLDialogElement.prototype.close = function () {
-    this.open = false;
-  };
   memberItems = [
     { location_id: "loc-1", location_name: "Main", items: 2 },
     { location_id: "loc-2", location_name: "Annex", items: 1 },

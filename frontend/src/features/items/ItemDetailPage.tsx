@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 
 import { ApiRequestError } from "@/api/errors";
@@ -23,21 +23,38 @@ import { CYCLE_LABEL } from "@/lib/recurrence";
 import { DocumentsPanel } from "@/features/documents/DocumentsPanel";
 import { describeDaysLeft, formatDate } from "@/lib/dates";
 
+import { ArchiveDialog } from "./ArchiveDialog";
 import { ItemActivity } from "./ItemActivity";
 import { useItem, useItemHistory, useItemNames, useSetArchived } from "./api";
 import type { ItemDetail } from "./types";
 
 /** What just happened to the item, to confirm it on this page. */
-export type RenewedState = { created?: boolean; renewedTo?: string; failedUploads?: string[] };
+export type RenewedState = {
+  created?: boolean;
+  updated?: boolean;
+  renewedTo?: string;
+  failedUploads?: string[];
+};
 
-// US-06, US-09, US-13, US-14: item detail. Renew is two clicks from the dashboard (row → Renew).
+// US-06, US-07, US-09, US-13, US-14: item detail. Renew is two clicks from the dashboard (row → Renew).
 export function ItemDetailPage() {
   const { itemId = "" } = useParams();
   const location = useLocation();
-  const { created, renewedTo, failedUploads = [] } = (location.state as RenewedState | null) ?? {};
-  const notice = renewedTo
-    ? `Renewed. The new expiry date is ${formatDate(renewedTo)}.`
-    : created && "Item added. You can upload its documents below.";
+  const {
+    created,
+    updated,
+    renewedTo,
+    failedUploads = [],
+  } = (location.state as RenewedState | null) ?? {};
+  const [archiving, setArchiving] = useState(false);
+  const [archiveNotice, setArchiveNotice] = useState<string | null>(null);
+  const notice =
+    archiveNotice ??
+    (renewedTo
+      ? `Renewed. The new expiry date is ${formatDate(renewedTo)}.`
+      : created
+        ? "Item added. You can upload its documents below."
+        : updated && "Your changes were saved.");
   const { role } = useAuth();
   const userId = useMe().data?.user_id;
   const item = useItem(itemId);
@@ -72,6 +89,10 @@ export function ItemDetailPage() {
   const data = item.data;
   const canRenew = canOnItem(role, userId, "items.renew", data) && !data.archived;
   const canEdit = canOnItem(role, userId, "items.write", data);
+  const unarchive = () =>
+    archive.mutate(false, {
+      onSuccess: () => setArchiveNotice("Item unarchived. It is tracked again."),
+    });
   const subtitle = [data.issuing_authority, data.reference_number].filter(Boolean).join(" · ");
 
   return (
@@ -111,9 +132,9 @@ export function ItemDetailPage() {
           Not uploaded: {failedUploads.join(", ")}. Add them again under Documents.
         </p>
       )}
-      {archive.isError && (
+      {archive.isError && !archiving && (
         <div className="mt-3">
-          <QueryError error={archive.error} onRetry={() => archive.mutate(!data.archived)} />
+          <QueryError error={archive.error} onRetry={unarchive} />
         </div>
       )}
 
@@ -149,7 +170,11 @@ export function ItemDetailPage() {
           {canEdit && (
             <button
               type="button"
-              onClick={() => archive.mutate(!data.archived)}
+              onClick={() => {
+                archive.reset();
+                if (data.archived) unarchive();
+                else setArchiving(true);
+              }}
               disabled={archive.isPending}
               className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-semibold hover:bg-slate-50 disabled:opacity-60"
             >
@@ -159,6 +184,23 @@ export function ItemDetailPage() {
           )}
         </div>
       </div>
+
+      {archiving && (
+        <ArchiveDialog
+          title={data.title}
+          error={archive.error?.message}
+          busy={archive.isPending}
+          onClose={() => setArchiving(false)}
+          onConfirm={() =>
+            archive.mutate(true, {
+              onSuccess: () => {
+                setArchiving(false);
+                setArchiveNotice("Item archived. Find it again with “Show archived items”.");
+              },
+            })
+          }
+        />
+      )}
 
       <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
         <Tabs

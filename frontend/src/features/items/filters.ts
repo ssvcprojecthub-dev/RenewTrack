@@ -3,7 +3,7 @@ import type { ItemListQuery, ItemStatus } from "./types";
 /** The item-list filters that live in the URL, so dashboard cards can link to a filtered list. */
 export type ItemFilters = Pick<
   ItemListQuery,
-  "status" | "location_id" | "responsible_user_id" | "q" | "expiry_to"
+  "status" | "location_id" | "responsible_user_id" | "q" | "expiry_to" | "include_archived"
 >;
 
 const STATUSES: readonly ItemStatus[] = [
@@ -32,6 +32,7 @@ export function parseItemFilters(params: URLSearchParams): ItemFilters {
   if (q) filters.q = q;
   const expiryTo = params.get("expiry_to");
   if (expiryTo && /^\d{4}-\d{2}-\d{2}$/.test(expiryTo)) filters.expiry_to = expiryTo;
+  if (params.get("include_archived") === "true") filters.include_archived = true;
   return filters;
 }
 
@@ -45,6 +46,7 @@ export function itemsListHref(filters: ItemFilters = {}): string {
   }
   if (filters.q) params.set("q", filters.q);
   if (filters.expiry_to) params.set("expiry_to", filters.expiry_to);
+  if (filters.include_archived) params.set("include_archived", "true");
   const qs = params.toString();
   return qs ? `/items?${qs}` : "/items";
 }

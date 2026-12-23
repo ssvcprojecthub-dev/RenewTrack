@@ -217,7 +217,7 @@ function ItemForm({ item, me, locations, categories, members }: FormProps) {
     onSuccess: (saved) => {
       void qc.invalidateQueries({ queryKey: ["items"] });
       void qc.invalidateQueries({ queryKey: ["calendar"] });
-      const state: RenewedState | null = isEdit ? null : { created: true };
+      const state: RenewedState = isEdit ? { updated: true } : { created: true };
       navigate(`/items/${saved.id}`, { replace: true, state });
     },
   });

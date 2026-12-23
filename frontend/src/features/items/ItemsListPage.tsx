@@ -23,7 +23,9 @@ export function ItemsListPage() {
   const searchId = useId();
   const filters = parseItemFilters(params);
   const items = useItems({ ...filters, page_size: 100 });
-  const filtered = Object.keys(filters).length > 0;
+  // "Show archived" adds items, so it is not a filter that could hide something.
+  const { include_archived: showArchived = false, ...narrowing } = filters;
+  const filtered = Object.keys(narrowing).length > 0;
 
   const without = (key: keyof ItemFilters) => {
     const next = { ...filters };
@@ -79,6 +81,21 @@ export function ItemsListPage() {
               className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm placeholder:text-slate-500 focus:border-brand-600"
             />
           </form>
+          {!filters.status && (
+            <label className="inline-flex items-center gap-2 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                checked={showArchived}
+                onChange={(e) =>
+                  navigate(
+                    itemsListHref({ ...filters, include_archived: e.target.checked || undefined }),
+                  )
+                }
+                className="h-4 w-4 rounded border-slate-300"
+              />
+              Show archived items
+            </label>
+          )}
 
           {filtered && (
             <ul aria-label="Active filters" className="flex flex-wrap items-center gap-2 text-sm">
@@ -109,7 +126,7 @@ export function ItemsListPage() {
               )}
               <li>
                 <Link
-                  to={itemsListHref()}
+                  to={itemsListHref({ include_archived: filters.include_archived })}
                   className="font-semibold text-brand-600 hover:text-brand-700"
                 >
                   Clear filters

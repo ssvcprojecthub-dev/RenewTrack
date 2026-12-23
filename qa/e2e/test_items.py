@@ -93,3 +93,41 @@ def test_staff_add_their_own_items_and_viewers_none(
     viewer.get_by_role("link", name="First aid training").first.click()
     expect(heading(viewer, "First aid training")).to_be_visible()
     expect(viewer.get_by_role("link", name="Edit")).to_have_count(0)
+
+
+def test_edit_and_archive_an_item(page: Page, workspace: Workspace) -> None:
+    """US-07 (RT-194)."""
+    clinic = workspace.location("Main Clinic")
+    workspace.item("Lift permit", clinic, workspace.owner)
+    sign_in(page, workspace.owner)
+    open_page(page, "Items")
+    page.get_by_role("link", name="Lift permit").first.click()
+
+    page.get_by_role("link", name="Edit").click()
+    page.get_by_label("Notes (optional)").fill("Ask Ravi for the key")
+    page.get_by_role("button", name="Save changes").click()
+    expect(page.get_by_role("status")).to_contain_text("Your changes were saved")
+    expect(page.get_by_role("main")).to_contain_text("Ask Ravi for the key")
+
+    page.get_by_role("button", name="Archive").click()
+    dialog = page.get_by_role("dialog", name="Archive Lift permit?")
+    dialog.get_by_role("button", name="Cancel").click()
+    expect(dialog).to_have_count(0)
+    page.get_by_role("button", name="Archive").click()
+    dialog.get_by_role("button", name="Archive").click()
+    expect(page.get_by_role("status")).to_contain_text("Item archived")
+    expect(page.get_by_role("link", name="Renew", exact=True)).to_have_count(0)
+
+    open_page(page, "Items")
+    expect(page.get_by_text("No items yet.")).to_be_visible()
+    page.get_by_role("checkbox", name="Show archived items").check()
+    expect(page.get_by_role("link", name="Lift permit").first).to_be_visible()
+    open_page(page, "Dashboard")
+    page.get_by_role("link", name="Archived").first.click()
+    expect(page.get_by_role("heading", level=1)).to_contain_text("Archived (1)")
+    page.get_by_role("link", name="Lift permit").first.click()
+
+    page.get_by_role("button", name="Unarchive").click()
+    expect(page.get_by_role("status")).to_contain_text("Item unarchived")
+    open_page(page, "Items")
+    expect(page.get_by_role("link", name="Lift permit").first).to_be_visible()

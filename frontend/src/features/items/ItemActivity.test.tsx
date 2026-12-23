@@ -26,6 +26,8 @@ const LOG = [
     title: { from: "Permit", to: "Fire permit" },
     responsible_user_id: { from: "u1", to: "u2" },
     cycle_type: { from: "none", to: "yearly" },
+    reference_number: { from: null, to: "F-1" },
+    notes: { from: "a long story", to: null },
   }),
   entry(1, "item.created", { title: "Permit", expiry_date: "2027-03-31" }, null),
 ];
@@ -54,6 +56,9 @@ it("says in words who changed what, newest first", async () => {
   expect(text[2]).toContain("Title: “Permit” → “Fire permit”");
   expect(text[2]).toContain("Responsible person: Asha → Ravi");
   expect(text[2]).toContain("Renewal cycle: One-off (no fixed cycle) → Annual (12 months)");
+  expect(text[2]).toContain("Reference number: — → F-1");
+  expect(text[2]).toContain("Notes changed");
+  expect(text[2]).not.toContain("a long story");
   expect(text[3]).toContain("Someone added this item");
   expect(screen.getByText("Showing the latest 4 of 60 changes.")).toBeInTheDocument();
 });

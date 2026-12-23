@@ -65,4 +65,26 @@ describe("ItemsListPage", () => {
       null,
     );
   });
+
+  it("shows archived items only when asked, and keeps that in the URL", async () => {
+    renderPage(<ItemsListPage />, { path: "/items?q=fire" });
+    const toggle = await screen.findByRole("checkbox", { name: "Show archived items" });
+    expect(toggle).not.toBeChecked();
+    fireEvent.click(toggle);
+    expect(await screen.findByRole("checkbox", { name: "Show archived items" })).toBeChecked();
+    expect(fetchItemsMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ q: "fire", include_archived: true }),
+      null,
+    );
+    expect(screen.getByRole("link", { name: "Clear filters" })).toHaveAttribute(
+      "href",
+      "/items?include_archived=true",
+    );
+  });
+
+  it("needs no toggle when a status is chosen", async () => {
+    renderPage(<ItemsListPage />, { path: "/items?status=archived" });
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Archived");
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  });
 });
