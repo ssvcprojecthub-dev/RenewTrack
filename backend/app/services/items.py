@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import builtins
-from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
@@ -16,7 +15,15 @@ from app.domain.permissions import Permission, ResourceRef, Scope, is_allowed, s
 from app.domain.plans import LIMITS, Plan, check_capacity
 from app.domain.recurrence import CycleType, next_expiry
 from app.domain.status import ItemStatus, StatusThresholds, compute_status, days_until_expiry
-from app.models import Category, ComplianceItem, ItemCycle, Location, Organization, ReminderLog
+from app.models import (
+    Category,
+    ComplianceItem,
+    ItemCycle,
+    Location,
+    Organization,
+    ReminderLog,
+    User,
+)
 from app.repositories.items import CycleRepository, ItemRepository
 from app.repositories.locations import LocationRepository
 from app.schemas.items import ItemCreate, ItemListQuery, ItemOut, ItemUpdate, RenewRequest
@@ -46,6 +53,13 @@ def _audited(item: ComplianceItem) -> dict[str, Any]:
         field: str(value) if isinstance(value, UUID | Decimal) else value
         for field, value in values.items()
     }
+
+
+def _dates(cycle: ItemCycle | None) -> dict[str, str | None]:
+    if cycle is None:
+        return {"issue_date": None, "expiry_date": None}
+    issued = cycle.issue_date.isoformat() if cycle.issue_date else None
+    return {"issue_date": issued, "expiry_date": cycle.expiry_date.isoformat()}
 
 
 class ItemService:
@@ -112,8 +126,14 @@ class ItemService:
         rows = self.ctx.session.scalars(
             self.cycles.query()
             .where(ItemCycle.item_id == item.id)
-            .order_by(ItemCycle.expiry_date.desc(), ItemCycle.created_at.desc())
+            # Not by expiry date: a corrected date may be earlier than the one it replaces.
+            .order_by(ItemCycle.is_current.desc(), ItemCycle.renewed_at.desc())
         ).all()
+        renewers = {c.renewed_by for c in rows if c.renewed_by}
+        names = {
+            u.id: u.name
+            for u in self.ctx.session.scalars(select(User).where(User.id.in_(renewers)))
+        }
         return [
             ItemCycleOut(
                 id=c.id,
@@ -122,6 +142,7 @@ class ItemService:
                 is_current=c.is_current,
                 renewed_at=c.renewed_at,
                 renewed_by=c.renewed_by,
+                renewed_by_name=names.get(c.renewed_by) if c.renewed_by else None,
                 created_at=c.created_at,
             )
             for c in rows
@@ -281,7 +302,10 @@ class ItemService:
                 "Archived items can't be renewed. Unarchive it first.",
                 status_code=422,
             )
-        if data.new_expiry_date <= item.current_expiry_date:
+        # The same date is always refused, so sending a renewal twice cannot renew twice.
+        if data.new_expiry_date == item.current_expiry_date or (
+            data.new_expiry_date < item.current_expiry_date and not data.confirm_earlier_date
+        ):
             raise AppError(
                 ErrorCode.VALIDATION_ERROR,
                 "The new expiry date must be after the current expiry date.",
@@ -289,10 +313,9 @@ class ItemService:
             )
 
         old = self.cycles.get(item.current_cycle_id) if item.current_cycle_id else None
-        now = datetime.now(UTC)
         if old:
             old.is_current = False
-            old.renewed_at = now
+            old.renewed_at = self.clock.now_utc()
             old.renewed_by = self.ctx.actor.user_id
             self._cancel_reminders(old.id)
             self.ctx.session.flush()
@@ -312,12 +335,7 @@ class ItemService:
             action="item.renewed",
             entity_type="compliance_item",
             entity_id=item.id,
-            changes={
-                "expiry_date": {
-                    "from": old.expiry_date.isoformat() if old else None,
-                    "to": data.new_expiry_date.isoformat(),
-                }
-            },
+            changes=audit.diff(_dates(old), _dates(new)),
             ip=self.ctx.ip,
         )
         return self._to_out(item)

@@ -76,6 +76,8 @@ class RenewRequest(Schema):
 
     new_expiry_date: date
     issue_date: date | None = None
+    # The recorded date was wrong and the certificate says an earlier one.
+    confirm_earlier_date: bool = False
 
     @model_validator(mode="after")
     def _validate(self) -> RenewRequest:

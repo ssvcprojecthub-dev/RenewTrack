@@ -364,7 +364,8 @@ function History({ itemId }: { itemId: string }) {
             </p>
             <p className="text-sm text-slate-500">
               {cycle.issue_date ? `Issued ${formatDate(cycle.issue_date)}` : "No issue date"}
-              {cycle.renewed_at && ` · Renewed ${formatDate(cycle.renewed_at.slice(0, 10))}`}
+              {cycle.renewed_at && ` · Renewed ${formatDate(cycle.renewed_at)}`}
+              {cycle.renewed_by_name && ` by ${cycle.renewed_by_name}`}
             </p>
           </div>
           <span

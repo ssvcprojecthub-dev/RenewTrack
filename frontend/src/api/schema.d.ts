@@ -1159,6 +1159,8 @@ export interface components {
       renewed_at?: string | null;
       /** Renewed By */
       renewed_by?: string | null;
+      /** Renewed By Name */
+      renewed_by_name?: string | null;
       /**
        * Created At
        * Format: date-time
@@ -1637,6 +1639,11 @@ export interface components {
       new_expiry_date: string;
       /** Issue Date */
       issue_date?: string | null;
+      /**
+       * Confirm Earlier Date
+       * @default false
+       */
+      confirm_earlier_date: boolean;
     };
     /** StatusCountsOut */
     StatusCountsOut: {

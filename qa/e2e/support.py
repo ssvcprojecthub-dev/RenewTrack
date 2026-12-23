@@ -107,7 +107,9 @@ class Workspace:
         )
         return Person(name, email, session["access_token"])
 
-    def item(self, title: str, location_id: str, responsible: Person) -> None:
+    def item(
+        self, title: str, location_id: str, responsible: Person, expiry: str = "2099-01-01"
+    ) -> None:
         category = self.call("POST", "/items/categories", by=self.owner, name="Permits")
         self.call(
             "POST",
@@ -117,7 +119,7 @@ class Workspace:
             location_id=location_id,
             category_id=category["id"],
             responsible_user_id=self.call("GET", "/org/me", by=responsible)["user_id"],
-            expiry_date="2099-01-01",
+            expiry_date=expiry,
             cycle_type="yearly",
         )
 

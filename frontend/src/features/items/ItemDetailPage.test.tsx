@@ -96,7 +96,8 @@ describe("ItemDetailPage", () => {
         id: "c1",
         expiry_date: "2026-03-31",
         is_current: false,
-        renewed_at: "2026-04-01T00:00:00Z",
+        renewed_at: "2026-04-01T12:00:00Z",
+        renewed_by_name: "Ravi",
         created_at: "2025-04-01T00:00:00Z",
       },
     ]);
@@ -108,7 +109,9 @@ describe("ItemDetailPage", () => {
     expect(history).toHaveAttribute("aria-selected", "true");
     expect(history).toHaveFocus();
     const list = await screen.findByRole("list", { name: "Renewal history" });
-    expect(list).toHaveTextContent(/31 Mar 2027.*Current cycle.*31 Mar 2026.*Renewed 1 Apr 2026/);
+    expect(list).toHaveTextContent(
+      /31 Mar 2027.*Current cycle.*31 Mar 2026.*Renewed 1 Apr 2026 by Ravi/,
+    );
   });
 
   it("shows the names behind the item's IDs", async () => {
