@@ -98,6 +98,31 @@ describe("RenewItemPage", () => {
     expect(screen.getByRole("heading", { name: "Step 1 of 3: Details" })).toBeInTheDocument();
   });
 
+  it("accepts an earlier date only when the recorded one was wrong", async () => {
+    renewItemMock.mockResolvedValue({ ...ITEM, expiry_date: "2027-03-13" });
+    open();
+    const date = await screen.findByLabelText(/New expiry date/);
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    fireEvent.change(date, { target: { value: "2027-03-12" } });
+    next();
+    expect(date).toHaveAttribute("aria-invalid", "true");
+    fireEvent.click(screen.getByRole("checkbox", { name: /12 Mar 2027.*31 Mar 2027, was wrong/ }));
+    expect(date).not.toHaveAttribute("aria-invalid");
+
+    fireEvent.change(date, { target: { value: "2027-03-13" } }); // another date, asked again
+    expect(screen.getByRole("checkbox")).not.toBeChecked();
+    fireEvent.click(screen.getByRole("checkbox"));
+    next();
+    next();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm renewal" }));
+    expect(await screen.findByText("Item detail page")).toBeInTheDocument();
+    expect(renewItemMock).toHaveBeenCalledWith(
+      "item-1",
+      { new_expiry_date: "2027-03-13", issue_date: null, confirm_earlier_date: true },
+      null,
+    );
+  });
+
   it("rejects an issue date on or after the new expiry", async () => {
     open();
     await screen.findByLabelText(/New expiry date/);
@@ -127,7 +152,7 @@ describe("RenewItemPage", () => {
     expect(await screen.findByText("Item detail page")).toBeInTheDocument();
     expect(renewItemMock).toHaveBeenCalledWith(
       "item-1",
-      { new_expiry_date: "2028-03-31", issue_date: "2027-03-20" },
+      { new_expiry_date: "2028-03-31", issue_date: "2027-03-20", confirm_earlier_date: false },
       null,
     );
   });

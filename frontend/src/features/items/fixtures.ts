@@ -190,7 +190,10 @@ export async function renewFixtureItem(
   await delay(400);
   const item = dataset === "empty" ? undefined : buildItems().find((i) => i.id === id);
   if (!item) throw notFound();
-  if (body.new_expiry_date <= item.expiry_date) {
+  if (
+    body.new_expiry_date === item.expiry_date ||
+    (body.new_expiry_date < item.expiry_date && !body.confirm_earlier_date)
+  ) {
     throw new ApiRequestError(
       "The new expiry date must be after the current expiry date.",
       422,

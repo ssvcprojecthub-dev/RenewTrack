@@ -5486,10 +5486,10 @@
     195
    ],
    "seq": 24,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Venu Thota",
    "pr": null,
    "notes": null
   },
@@ -5514,8 +5514,8 @@
     203
    ],
    "seq": 13,
-   "status": "To Do",
-   "started_on": null,
+   "status": "In Progress",
+   "started_on": "2026-12-23",
    "completed_on": null,
    "completed_by": null,
    "pr": null,
@@ -5570,10 +5570,10 @@
     203
    ],
    "seq": 25,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Venu Thota",
    "pr": null,
    "notes": null
   },
@@ -5598,10 +5598,10 @@
     206
    ],
    "seq": 26,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Venu Thota",
    "pr": null,
    "notes": null
   },
@@ -5626,10 +5626,10 @@
     206
    ],
    "seq": 26,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Venu Thota",
    "pr": null,
    "notes": null
   },
@@ -5654,10 +5654,10 @@
     205
    ],
    "seq": 27,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Venu Thota",
    "pr": null,
    "notes": null
   },
@@ -12104,6 +12104,62 @@
    "to": "Done",
    "by": "SamppurnaTH",
    "pr": "https://github.com/ssvcprojecthub-dev/RenewTrack/pull/21"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 203,
+   "from": "To Do",
+   "to": "In Progress",
+   "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 206,
+   "from": "To Do",
+   "to": "In Progress",
+   "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 204,
+   "from": "To Do",
+   "to": "In Progress",
+   "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 203,
+   "from": "In Progress",
+   "to": "Done",
+   "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 206,
+   "from": "In Progress",
+   "to": "Done",
+   "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 207,
+   "from": "To Do",
+   "to": "Done",
+   "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 208,
+   "from": "To Do",
+   "to": "Done",
+   "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 209,
+   "from": "To Do",
+   "to": "Done",
+   "by": "Venu Thota"
   }
  ]
 }

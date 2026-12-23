@@ -180,6 +180,7 @@ class ItemCycleOut(BaseModel):
     is_current: bool
     renewed_at: datetime | None = None
     renewed_by: UUID | None = None
+    renewed_by_name: str | None = None
     created_at: datetime
 
 

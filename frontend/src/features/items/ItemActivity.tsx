@@ -28,6 +28,7 @@ const FIELD: Record<string, string> = {
   cost: "Cost",
   tags: "Tags",
   expiry_date: "Expiry date",
+  issue_date: "Issue date",
 };
 
 /** Who did what to this item and its documents, newest first. For people who may read the audit log. */
@@ -117,7 +118,7 @@ function show(field: string, value: unknown, names: Map<string, string>): string
   if (value === null || value === undefined) return "—";
   if (Array.isArray(value)) return value.join(", ") || "—";
   const text = String(value);
-  if (field === "expiry_date") return formatDate(text);
+  if (field.endsWith("_date")) return formatDate(text);
   if (field === "cycle_type") return (CYCLE_LABEL as Record<string, string>)[text] ?? text;
   if (field === "title") return `“${text}”`;
   if (field.endsWith("_id")) return names.get(text) ?? "unknown";

@@ -61,13 +61,14 @@ Single DB transaction in `ItemService.renew()`:
 
 1. Lock item row (`SELECT ... FOR UPDATE`).
 2. Validate permission and `new_expiry_date > current_cycle.expiry_date`
-   (allow override with explicit flag for corrected dates).
+   (`confirm_earlier_date` allows an earlier one, if the recorded date was wrong; the same
+   date is always refused, so a renewal sent twice counts once).
 3. Mark current cycle `is_current = false, renewed_at, renewed_by`.
 4. Insert new cycle `is_current = true`; update item `current_cycle_id`,
    `current_expiry_date`.
 5. `UPDATE reminder_logs SET status='cancelled' WHERE cycle_id = old AND status='pending'`.
-6. Attach uploaded document (if any) to the new cycle.
-7. Write audit entry `item.renewed` with old/new expiry.
+6. Documents are uploaded after the renewal, and so belong to the new cycle.
+7. Write audit entry `item.renewed` with old/new expiry and issue date.
 
 Archived items cannot be renewed. Archiving an item cancels its pending reminders, as in step 5.
 
