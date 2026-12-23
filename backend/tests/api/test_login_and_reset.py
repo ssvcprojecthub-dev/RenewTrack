@@ -258,3 +258,56 @@ def test_a_weak_password_is_refused_and_the_link_still_works(password, email, ou
 def test_one_address_gets_at_most_five_links_in_five_minutes(email, outbox):
     assert {forgot(email).status_code for _ in range(7)} == {204}
     assert len(outbox.sent) == 5
+
+
+def test_authenticated_password_change_updates_database_and_rotates_sessions(email):
+    current = signed_in(email)
+    other = signed_in(email)
+    access_token = login(email, c=current).json()["access_token"]
+
+    bad = current.post(
+        f"{A}/auth/password/change",
+        headers={"Authorization": f"Bearer {access_token}"},
+        json={"current_password": "Wrong-Password-1!", "new_password": NEW_PW},
+    )
+    assert failure(bad) == (422, "AUTH_INVALID_CREDENTIALS")
+
+    same = current.post(
+        f"{A}/auth/password/change",
+        headers={"Authorization": f"Bearer {access_token}"},
+        json={"current_password": PW, "new_password": PW},
+    )
+    assert failure(same) == (422, "VALIDATION_ERROR")
+
+    changed = current.post(
+        f"{A}/auth/password/change",
+        headers={"Authorization": f"Bearer {access_token}"},
+        json={"current_password": PW, "new_password": NEW_PW},
+    )
+    assert changed.status_code == 200, changed.text
+    assert "rt_refresh" in changed.cookies
+    assert refresh(other) == 401
+    assert refresh(current) == 200
+    assert failure(login(email, PW)) == (401, "AUTH_INVALID_CREDENTIALS")
+    assert login(email, NEW_PW).status_code == 200
+
+
+def test_a_changed_password_cancels_reset_links_and_limits_guesses(email, outbox):
+    c = client()
+    headers = {"Authorization": f"Bearer {login(email, c=c).json()['access_token']}"}
+
+    def change(current, new):
+        return c.post(
+            f"{A}/auth/password/change",
+            headers=headers,
+            json={"current_password": current, "new_password": new},
+        )
+
+    forgot(email)
+    assert change(PW, NEW_PW).status_code == 200
+    assert failure(reset(outbox.token(), PW)) == (400, "AUTH_TOKEN_EXPIRED")
+
+    for _ in range(5):
+        assert failure(change(PW, "Third-Passw0rd")) == (422, "AUTH_INVALID_CREDENTIALS")
+    assert failure(change(NEW_PW, "Third-Passw0rd")) == (429, "RATE_LIMITED")
+    assert login(email, NEW_PW).status_code == 200  # signing in is not affected

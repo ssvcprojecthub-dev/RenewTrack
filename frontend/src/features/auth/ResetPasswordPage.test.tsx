@@ -39,11 +39,39 @@ describe("ResetPasswordPage", () => {
   it.each([
     ["/reset-password", "New-Passw0rd", "Please request a new reset link"],
     ["/reset-password?token=tok-1", "Sh0rt!", "at least 10 characters"],
+    ["/reset-password?token=tok-1", "onlylowercase", "at least 3 of"],
   ])("explains what is missing without asking the server (%s)", (path, password, message) => {
     open(path);
     choose(password);
     expect(screen.getByRole("alert")).toHaveTextContent(message);
     expect(request).not.toHaveBeenCalled();
+  });
+
+  it("links to request a new reset link when token is missing or expired", async () => {
+    const first = open("/reset-password");
+    choose("New-Passw0rd");
+    expect(screen.getByRole("link", { name: "Request a new reset link" })).toHaveAttribute(
+      "href",
+      "/login?view=forgot",
+    );
+    first.unmount();
+
+    request.mockRejectedValueOnce(
+      new ApiRequestError(
+        "This password reset link is invalid or has expired.",
+        400,
+        "AUTH_TOKEN_EXPIRED",
+        "req-exp",
+      ),
+    );
+    open();
+    choose("New-Passw0rd");
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("req-exp");
+    expect(screen.getByRole("link", { name: "Request a new reset link" })).toHaveAttribute(
+      "href",
+      "/login?view=forgot",
+    );
   });
 
   it("shows why the server refused, and lets the user try again", async () => {

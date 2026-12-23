@@ -87,3 +87,33 @@ def test_sign_in_returns_to_the_page_that_was_asked_for(page: Page, workspace: W
     page.goto("/locations")
     fill_sign_in(page, workspace.owner.email)
     expect(heading(page, "Locations")).to_be_visible()
+
+
+def test_changing_the_password_while_signed_in(
+    page: Page, new_context: Callable[..., BrowserContext], workspace: Workspace
+) -> None:
+    owner = workspace.owner
+    sign_in(page, owner)
+    elsewhere = new_context().new_page()
+    sign_in(elsewhere, owner)
+
+    refreshes = []
+    page.on("request", lambda r: refreshes.append(r) if "/auth/refresh" in r.url else None)
+    page.get_by_role("link", name="Account and password settings").click()
+    page.get_by_role("textbox", name="Current password").fill("Wrong-password-1")
+    page.get_by_role("textbox", name="New password", exact=True).fill(NEW_PASSWORD)
+    page.get_by_role("textbox", name="Confirm new password").fill(NEW_PASSWORD)
+    page.get_by_role("button", name="Update password").click()
+    expect(page.get_by_role("alert")).to_contain_text("Current password is incorrect")
+    assert not refreshes  # a typo is not an expired session
+
+    page.get_by_role("textbox", name="Current password").fill(PASSWORD)
+    page.get_by_role("button", name="Update password").click()
+    expect(page.get_by_role("status")).to_contain_text("Your password has been updated")
+
+    page.reload()
+    expect(menu(page)).to_be_visible()
+    elsewhere.reload()
+    expect(elsewhere.get_by_label("Work email")).to_be_visible()
+    fill_sign_in(elsewhere, owner.email, NEW_PASSWORD)
+    expect(menu(elsewhere)).to_be_visible()

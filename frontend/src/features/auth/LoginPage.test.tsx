@@ -162,4 +162,35 @@ describe("LoginPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Back to sign in" }));
     expect(screen.getByRole("heading", { level: 1, name: "Welcome back" })).toBeInTheDocument();
   });
+
+  it("opens forgot-password view via query param and offers inline reset when locked", async () => {
+    renderLogin("/login?view=forgot&email=locked@acme.com");
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Reset your password" }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Work email")).toHaveValue("locked@acme.com");
+
+    fireEvent.click(screen.getByRole("button", { name: "Back to sign in" }));
+    loginUserMock.mockRejectedValueOnce(
+      new ApiRequestError("Locked", 423, "AUTH_ACCOUNT_LOCKED", "req-lock"),
+    );
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "wrong-pass" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/temporarily locked/i);
+    fireEvent.click(screen.getByRole("button", { name: "Reset password now" }));
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Reset your password" }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Work email")).toHaveValue("locked@acme.com");
+  });
+
+  it("shows password reset confirmation banner when returning from reset page", () => {
+    renderLogin({ pathname: "/login", state: { passwordReset: true } });
+    expect(screen.getByRole("status")).toHaveTextContent("Your password has been updated");
+    expect(screen.getByRole("link", { name: "Create account" })).toHaveAttribute(
+      "href",
+      "/register",
+    );
+  });
 });

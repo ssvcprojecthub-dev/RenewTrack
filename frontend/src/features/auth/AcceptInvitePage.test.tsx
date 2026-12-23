@@ -40,7 +40,7 @@ describe("AcceptInvitePage", () => {
     fireEvent.change(screen.getByLabelText("Your name"), { target: { value: " Mia " } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "weak" } });
     fireEvent.click(screen.getByRole("button", { name: "Join" }));
-    expect(screen.getByRole("alert")).toHaveTextContent("at least 10 characters");
+    expect(screen.getByRole("alert")).toHaveTextContent("10 to 128 characters");
     expect(acceptInvite).not.toHaveBeenCalled();
 
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: GOOD } });

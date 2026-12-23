@@ -7,6 +7,7 @@ from pydantic import ValidationError
 
 from app.schemas.auth import (
     LoginRequest,
+    PasswordChangeRequest,
     PasswordResetConfirm,
     PasswordResetRequest,
     RegisterRequest,
@@ -72,6 +73,19 @@ def test_password_reset_bodies() -> None:
     assert PasswordResetConfirm(token="t", new_password="Str0ng-enough").token == "t"
     with pytest.raises(ValidationError):
         PasswordResetConfirm(token="t", new_password="short")
+
+
+def test_password_change_body_requires_strength_and_forbids_extras() -> None:
+    req = PasswordChangeRequest(current_password="Old-Passw0rd", new_password="Str0ng-enough")
+    assert req.new_password == "Str0ng-enough"
+    with pytest.raises(ValidationError, match="at least 3 of"):
+        PasswordChangeRequest(current_password="Old-Passw0rd", new_password="onlylowercase")
+    with pytest.raises(ValidationError):
+        PasswordChangeRequest(current_password="", new_password="Str0ng-enough")
+    with pytest.raises(ValidationError):
+        PasswordChangeRequest(
+            current_password="Old-Passw0rd", new_password="Str0ng-enough", extra="x"
+        )
 
 
 def test_token_response_defaults_to_bearer() -> None:

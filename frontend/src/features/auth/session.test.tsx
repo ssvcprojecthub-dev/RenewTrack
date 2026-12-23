@@ -6,6 +6,7 @@ import { getAccessToken, setAccessToken } from "@/api/client";
 import { apiRequest } from "@/api/workspace";
 import { renderPage } from "@/test/render";
 
+import { changePassword } from "./api";
 import { useAuth } from "./AuthProvider";
 import { LoginPage } from "./LoginPage";
 import { RequireAuth } from "./RequireAuth";
@@ -85,6 +86,44 @@ describe("when an access token expires", () => {
     setAccessToken(OLD);
     refresh = () => json(503);
     await expect(apiRequest("/a")).rejects.toMatchObject({ status: 503 });
+  });
+});
+
+describe("changing the password", () => {
+  const payload = { current_password: "a", new_password: "b" };
+  /** Like navigator.locks: one at a time, in order. */
+  let last: Promise<unknown>;
+  const request = vi.fn((_name: string, run: () => Promise<unknown>) => {
+    const mine = last.then(run);
+    last = mine.catch(() => undefined);
+    return mine;
+  });
+  beforeEach(() => {
+    last = Promise.resolve();
+    request.mockClear();
+    Object.defineProperty(navigator, "locks", { value: { request }, configurable: true });
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, "locks");
+  });
+
+  it("waits while another tab replaces the session cookie", async () => {
+    setAccessToken(NEW);
+    let finish = () => {};
+    void request("renewtrack-session", () => new Promise<void>((done) => (finish = done)));
+    const change = changePassword(payload).catch(() => undefined);
+    await new Promise((done) => setTimeout(done, 10));
+    expect(callsTo("/password/change")).toHaveLength(0);
+    finish();
+    await change;
+    expect(callsTo("/password/change")).toHaveLength(1);
+  });
+
+  it("still works when the access token has expired", async () => {
+    setAccessToken(OLD);
+    await changePassword(payload).catch(() => undefined); // the stand-in server sends no session
+    expect(callsTo("/auth/refresh")).toHaveLength(1);
+    expect(callsTo("/password/change")).toHaveLength(2);
   });
 });
 

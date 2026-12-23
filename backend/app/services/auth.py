@@ -38,6 +38,7 @@ from app.schemas.auth import (
     EmailVerifyRequest,
     EmailVerifyResend,
     LoginRequest,
+    PasswordChangeRequest,
     PasswordResetConfirm,
     PasswordResetRequest,
     RegisterRequest,
@@ -56,6 +57,7 @@ _RESET_RATE_LIMIT_PER_EMAIL = 5
 _RESET_RATE_LIMIT_WINDOW_SECONDS = 300
 _VERIFY_RATE_LIMIT_PER_EMAIL = 5
 _VERIFY_RATE_LIMIT_WINDOW_SECONDS = 300
+_CHANGE_KEY_PREFIX = "pwd_change:"
 
 
 @dataclass(frozen=True, slots=True)
@@ -524,6 +526,7 @@ def confirm_password_reset(
     session: Session,
     body: PasswordResetConfirm,
     *,
+    ip: str | None = None,
     clock: Clock = system_clock,
 ) -> AuthOutcome:
     expired = AppError(
@@ -581,4 +584,123 @@ def confirm_password_reset(
     user.failed_login_count = 0
     user.locked_until = None
     auth_repo.revoke_all_user_refresh_tokens(session, user_id=user.id, revoked_at=now)
+    membership = auth_repo.find_active_membership_for_user(user.id)
+    if membership is not None:
+        bind_tenant(session, membership.organization_id)
+        audit.record(
+            session,
+            organization_id=membership.organization_id,
+            actor_user_id=user.id,
+            action="auth.password_reset",
+            entity_type="user",
+            entity_id=user.id,
+            ip=ip,
+        )
     return AuthOutcome()
+
+
+def _change_unavailable() -> AppError:
+    return AppError(
+        ErrorCode.INTERNAL_ERROR,
+        "Your password could not be changed. Try again in a few minutes.",
+        status_code=503,
+    )
+
+
+def change_password(
+    session: Session,
+    *,
+    user_id: UUID,
+    organization_id: UUID,
+    membership_id: UUID,
+    body: PasswordChangeRequest,
+    ip: str | None = None,
+    clock: Clock = system_clock,
+) -> AuthOutcome:
+    """Verify current password against DB, update password hash, revoke old sessions, and audit."""
+    user = auth_repo.get_user_by_id(session, user_id)
+    membership = auth_repo.get_membership_by_id(membership_id)
+    if (
+        user is None
+        or user.status != "active"
+        or membership is None
+        or membership.status != "active"
+        or membership.organization_id != organization_id
+    ):
+        return AuthOutcome(
+            error=AppError(ErrorCode.AUTH_REQUIRED, "Account is not active", status_code=401)
+        )
+
+    # Someone else may be at this user's screen, so guessing is limited as it is at sign-in.
+    # Counted before the check, so many requests at once don't get extra guesses.
+    settings = get_settings()
+    tries_key = f"{_CHANGE_KEY_PREFIX}{user.id}"
+    try:
+        client = _redis_client()
+        tries = int(client.incr(tries_key))
+        if tries == 1:
+            client.expire(tries_key, settings.LOGIN_LOCKOUT_MINUTES * 60)
+    except RedisError:
+        return AuthOutcome(error=_change_unavailable())
+    if tries > settings.LOGIN_MAX_FAILURES:
+        return AuthOutcome(
+            error=AppError(
+                ErrorCode.RATE_LIMITED,
+                "Too many wrong passwords. "
+                f"Wait {settings.LOGIN_LOCKOUT_MINUTES} minutes and try again.",
+                status_code=429,
+            )
+        )
+    if not verify_password(body.current_password, user.password_hash):
+        # Not 401: the web app would take that for an expired access token and send it again.
+        return AuthOutcome(
+            error=AppError(
+                ErrorCode.AUTH_INVALID_CREDENTIALS,
+                "Current password is incorrect",
+                status_code=422,
+            )
+        )
+
+    if body.new_password == body.current_password:
+        return AuthOutcome(
+            error=AppError(
+                ErrorCode.VALIDATION_ERROR,
+                "New password must differ from your current password",
+                status_code=422,
+            )
+        )
+
+    if body.new_password.lower() == user.email:
+        return AuthOutcome(
+            error=AppError(
+                ErrorCode.VALIDATION_ERROR,
+                "Password cannot match your email address",
+                status_code=422,
+            )
+        )
+
+    # A reset link that was emailed earlier must not undo this change.
+    try:
+        client.delete(f"{_RESET_KEY_PREFIX}{user.id}")
+        client.delete(tries_key)
+    except RedisError:
+        return AuthOutcome(error=_change_unavailable())
+
+    now = clock.now_utc()
+    user.password_hash = hash_password(body.new_password)
+    user.failed_login_count = 0
+    user.locked_until = None
+    auth_repo.revoke_all_user_refresh_tokens(session, user_id=user.id, revoked_at=now)
+    bind_tenant(session, organization_id)
+    audit.record(
+        session,
+        organization_id=organization_id,
+        actor_user_id=user.id,
+        action="auth.password_changed",
+        entity_type="user",
+        entity_id=user.id,
+        ip=ip,
+    )
+    session.flush()
+    token_response, raw_refresh = issue_session(session, user=user, membership=membership, now=now)
+    return AuthOutcome(token_response=token_response, refresh_token=raw_refresh)
