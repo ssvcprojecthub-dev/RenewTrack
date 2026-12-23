@@ -1,6 +1,8 @@
-import { useId, type FormEvent } from "react";
+import clsx from "clsx";
+import { useId, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
+import { apiDownload } from "@/api/workspace";
 import { CloseIcon, PlusIcon, SearchIcon } from "@/components/icons";
 import { QueryError } from "@/components/QueryError";
 import { STATUS_META } from "@/components/StatusBadge";
@@ -9,12 +11,22 @@ import { can } from "@/features/auth/permissions";
 import { useMe } from "@/features/auth/useMe";
 import { formatDate } from "@/lib/dates";
 
-import { useItems } from "./api";
-import { itemsListHref, parseItemFilters, type ItemFilters } from "./filters";
+import { useDataset, useFilterOptions, useItems } from "./api";
+import type { Option } from "./fetchItems";
+import {
+  itemsListHref,
+  itemsQueryString,
+  parseItemFilters,
+  SORTS,
+  STATUSES,
+  type ItemFilters,
+} from "./filters";
 import { ItemRows } from "./ItemRows";
+import { Pagination } from "./Pagination";
+
+const PAGE_SIZE = 25;
 
 // US-17, US-19. Reads its filters from the URL so dashboard cards can link here (RT-255).
-// TODO(US-17): location/category filters, sorting, paging and export (US-19).
 export function ItemsListPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -22,25 +34,45 @@ export function ItemsListPage() {
   const me = useMe().data;
   const searchId = useId();
   const filters = parseItemFilters(params);
-  const items = useItems({ ...filters, page_size: 100 });
+  const items = useItems({ ...filters, page_size: PAGE_SIZE }, { keepPrevious: true });
+  const options = useFilterOptions().data;
+  const dataset = useDataset();
+  const [exportError, setExportError] = useState<string | null>(null);
   // "Show archived" adds items, so it is not a filter that could hide something.
-  const { include_archived: showArchived = false, ...narrowing } = filters;
-  const filtered = Object.keys(narrowing).length > 0;
+  const { include_archived: showArchived = false, sort } = filters;
+  const filtered =
+    itemsQueryString({
+      ...filters,
+      include_archived: undefined,
+      sort: undefined,
+      page: undefined,
+    }) !== "";
 
-  const without = (key: keyof ItemFilters) => {
-    const next = { ...filters };
-    delete next[key];
-    return itemsListHref(next);
-  };
+  // Other filters give another list, so start at its first page.
+  const change = (changes: ItemFilters) =>
+    navigate(itemsListHref({ ...filters, page: undefined, ...changes }));
+  const without = (key: keyof ItemFilters) =>
+    itemsListHref({ ...filters, page: undefined, [key]: undefined });
+  const nameOf = (list: Option[] | undefined, id: string | null | undefined) =>
+    list?.find((o) => o.id === id)?.name;
+
+  function onExport() {
+    setExportError(null);
+    const query = itemsQueryString({ ...filters, page: undefined });
+    apiDownload(`/api/v1/items/export${query}`, "renewtrack-items.csv").catch((err: unknown) =>
+      setExportError(err instanceof Error ? err.message : "The export failed. Try again."),
+    );
+  }
 
   function onSearch(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const q = String(new FormData(e.currentTarget).get("q") ?? "").trim();
-    navigate(itemsListHref({ ...filters, q: q || undefined }));
+    change({ q: q || undefined });
   }
 
   const title = filters.status ? STATUS_META[filters.status].label : "All items";
-  const total = items.data?.meta.total;
+  // Not the number that belonged to the filters before.
+  const total = items.isPlaceholderData ? undefined : items.data?.meta.total;
 
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-7xl">
@@ -53,16 +85,34 @@ export function ItemsListPage() {
           </h1>
           <p className="mt-1 text-slate-600">Your licences, permits, policies and contracts.</p>
         </div>
-        {can(role, "items.write") && (
-          <Link
-            to="/items/new"
-            className="hidden items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 font-semibold text-white shadow-sm hover:bg-brand-700 md:inline-flex"
-          >
-            <PlusIcon className="h-5 w-5" />
-            Add Item
-          </Link>
-        )}
+        <div className="flex items-center gap-2">
+          {dataset === null && can(role, "data.import_export") && (
+            <button
+              type="button"
+              onClick={onExport}
+              disabled={!total}
+              title="Download the items in this list as a spreadsheet (CSV)"
+              className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-60"
+            >
+              Export
+            </button>
+          )}
+          {can(role, "items.write") && (
+            <Link
+              to="/items/new"
+              className="hidden items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 font-semibold text-white shadow-sm hover:bg-brand-700 md:inline-flex"
+            >
+              <PlusIcon className="h-5 w-5" />
+              Add Item
+            </Link>
+          )}
+        </div>
       </div>
+      {exportError && (
+        <p role="alert" className="mt-3 text-sm font-medium text-status-expired">
+          {exportError}
+        </p>
+      )}
 
       <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="space-y-3 p-4 sm:px-5">
@@ -77,20 +127,53 @@ export function ItemsListPage() {
               name="q"
               type="search"
               defaultValue={filters.q ?? ""}
-              placeholder="Search items…"
+              maxLength={100}
+              placeholder="Search by title, reference or authority"
               className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm placeholder:text-slate-500 focus:border-brand-600"
             />
           </form>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+            <Select
+              label="Status"
+              value={filters.status}
+              any="Any status"
+              options={STATUSES.map((s) => ({ id: s, name: STATUS_META[s].label }))}
+              onChange={(v) => change({ status: STATUSES.find((s) => s === v) })}
+            />
+            <Select
+              label="Location"
+              value={filters.location_id}
+              any="All locations"
+              options={options?.locations}
+              onChange={(v) => change({ location_id: v })}
+            />
+            <Select
+              label="Category"
+              value={filters.category_id}
+              any="All categories"
+              options={options?.categories}
+              onChange={(v) => change({ category_id: v })}
+            />
+            <Select
+              label="Responsible person"
+              value={filters.responsible_user_id}
+              any="Anyone"
+              options={options?.people}
+              onChange={(v) => change({ responsible_user_id: v })}
+            />
+            <Select
+              label="Sort by"
+              value={sort ?? SORTS[0]!.value}
+              options={SORTS.map((s) => ({ id: s.value, name: s.label }))}
+              onChange={(v) => change({ sort: SORTS.find((s) => s.value === v)?.value })}
+            />
+          </div>
           {!filters.status && (
             <label className="inline-flex items-center gap-2 text-sm text-slate-700">
               <input
                 type="checkbox"
                 checked={showArchived}
-                onChange={(e) =>
-                  navigate(
-                    itemsListHref({ ...filters, include_archived: e.target.checked || undefined }),
-                  )
-                }
+                onChange={(e) => change({ include_archived: e.target.checked || undefined })}
                 className="h-4 w-4 rounded border-slate-300"
               />
               Show archived items
@@ -116,17 +199,28 @@ export function ItemsListPage() {
               {filters.responsible_user_id && (
                 <FilterChip
                   label={
-                    filters.responsible_user_id === me?.user_id ? "Assigned to you" : "One person"
+                    filters.responsible_user_id === me?.user_id
+                      ? "Assigned to you"
+                      : `Responsible: ${nameOf(options?.people, filters.responsible_user_id) ?? "one person"}`
                   }
                   href={without("responsible_user_id")}
                 />
               )}
               {filters.location_id && (
-                <FilterChip label="One location" href={without("location_id")} />
+                <FilterChip
+                  label={`Location: ${nameOf(options?.locations, filters.location_id) ?? "one location"}`}
+                  href={without("location_id")}
+                />
+              )}
+              {filters.category_id && (
+                <FilterChip
+                  label={`Category: ${nameOf(options?.categories, filters.category_id) ?? "one category"}`}
+                  href={without("category_id")}
+                />
               )}
               <li>
                 <Link
-                  to={itemsListHref({ include_archived: filters.include_archived })}
+                  to={itemsListHref({ include_archived: filters.include_archived, sort })}
                   className="font-semibold text-brand-600 hover:text-brand-700"
                 >
                   Clear filters
@@ -144,15 +238,73 @@ export function ItemsListPage() {
           <div className="p-5">
             <QueryError error={items.error} onRetry={() => void items.refetch()} />
           </div>
-        ) : items.data.data.length === 0 ? (
+        ) : items.data.meta.total === 0 ? (
           <p className="px-5 py-8 text-center text-slate-600">
             {filtered ? "No items match these filters." : "No items yet."}
           </p>
         ) : (
-          <ItemRows items={items.data.data} />
+          <div
+            aria-busy={items.isPlaceholderData}
+            className={clsx("transition-opacity", items.isPlaceholderData && "opacity-60")}
+          >
+            {items.data.data.length === 0 ? (
+              <p className="px-5 py-8 text-center text-slate-600">
+                This page is empty: the list is shorter now.{" "}
+                <Link
+                  to={itemsListHref({ ...filters, page: undefined })}
+                  className="font-semibold text-brand-600 hover:text-brand-700"
+                >
+                  Go to the first page
+                </Link>
+              </p>
+            ) : (
+              <>
+                <ItemRows items={items.data.data} />
+                <Pagination
+                  page={items.data.meta.page}
+                  pageSize={items.data.meta.page_size}
+                  total={items.data.meta.total}
+                  href={(page) => itemsListHref({ ...filters, page })}
+                />
+              </>
+            )}
+          </div>
         )}
       </div>
     </section>
+  );
+}
+
+function Select({
+  label,
+  value,
+  any,
+  options = [],
+  onChange,
+}: {
+  label: string;
+  value: string | null | undefined;
+  /** The choice that means no filter. */
+  any?: string;
+  options?: readonly Option[];
+  onChange: (value: string | undefined) => void;
+}) {
+  return (
+    <label className="block min-w-0 text-xs font-medium text-slate-600">
+      {label}
+      <select
+        value={options.find((o) => o.id === value)?.id ?? ""}
+        onChange={(e) => onChange(e.target.value || undefined)}
+        className="mt-1 block w-full truncate rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm font-normal text-slate-900 focus:border-brand-600"
+      >
+        {any && <option value="">{any}</option>}
+        {options.map((o) => (
+          <option key={o.id} value={o.id}>
+            {o.name}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 

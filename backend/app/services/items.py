@@ -3,18 +3,26 @@
 from __future__ import annotations
 
 import builtins
+from collections import defaultdict
+from datetime import date
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import or_, select, update
+from sqlalchemy import Select, or_, select, update
 
 from app.core.clock import Clock, local_today, system_clock
 from app.core.errors import AppError, ErrorCode, NotFound, PermissionDenied
 from app.domain.permissions import Permission, ResourceRef, Scope, is_allowed, scope_for
 from app.domain.plans import LIMITS, Plan, check_capacity
 from app.domain.recurrence import CycleType, next_expiry
-from app.domain.status import ItemStatus, StatusThresholds, compute_status, days_until_expiry
+from app.domain.status import (
+    ItemStatus,
+    compute_status,
+    days_until_expiry,
+    expiry_range,
+    parse_status_thresholds,
+)
 from app.models import (
     Category,
     ComplianceItem,
@@ -24,9 +32,16 @@ from app.models import (
     ReminderLog,
     User,
 )
-from app.repositories.items import CycleRepository, ItemRepository
+from app.repositories.items import CycleRepository, ExpiryWindow, ItemRepository
 from app.repositories.locations import LocationRepository
-from app.schemas.items import ItemCreate, ItemListQuery, ItemOut, ItemUpdate, RenewRequest
+from app.schemas.items import (
+    ItemCreate,
+    ItemFilterQuery,
+    ItemListQuery,
+    ItemOut,
+    ItemUpdate,
+    RenewRequest,
+)
 from app.schemas.workspace import CategoryCreate, CategoryOut, ItemCycleOut, ItemDetailOut
 from app.services import audit
 from app.services.context import RequestContext
@@ -72,10 +87,26 @@ class ItemService:
 
     # ---------- queries ----------
     def list(self, q: ItemListQuery) -> tuple[list[ItemOut], int]:
-        scope = scope_for(self.ctx.actor.role, Permission.ITEMS_READ)
+        rows, total = self.items.list(self.matching(q), page=q.page, page_size=q.page_size)
+        # One query for all of them, not one for each row.
+        places = {
+            loc.id: loc
+            for loc in self.ctx.session.scalars(
+                self.locations.query().where(Location.id.in_({r.location_id for r in rows}))
+            )
+        }
+        org = self._organization()
+        return [self._to_out(r, org, places.get(r.location_id)) for r in rows], total
+
+    def matching(
+        self, q: ItemFilterQuery, permission: Permission = Permission.ITEMS_READ
+    ) -> Select[ComplianceItem]:
+        """The items that match these filters, where the user has this permission (US-17)."""
+        scope = scope_for(self.ctx.actor.role, permission)
         if scope is None:
             raise PermissionDenied()
-        stmt = self.items.filtered(
+        by_date = q.status is not None and q.status is not ItemStatus.ARCHIVED
+        return self.items.filtered(
             location_ids=self.ctx.actor.location_ids,
             restrict_to_locations=scope is not Scope.ALL,
             location_id=q.location_id,
@@ -83,18 +114,26 @@ class ItemService:
             responsible_user_id=q.responsible_user_id,
             expiry_from=q.expiry_from,
             expiry_to=q.expiry_to,
+            expiry_windows=self._windows(q.status) if q.status and by_date else None,
             q=q.q,
-            include_archived=q.include_archived,
+            include_archived=q.include_archived and not by_date,
             only_archived=q.status is ItemStatus.ARCHIVED,
+            sort=q.sort,
         )
-        rows, total = self.items.list(stmt, page=q.page, page_size=q.page_size)
-        out = [self._to_out(r) for r in rows]
-        # NOTE: status filtering is done in SQL in the full implementation
-        # (derived from current_expiry_date vs local date); kept simple here.
-        if q.status and q.status is not ItemStatus.ARCHIVED:
-            out = [o for o in out if o.status == q.status]
-            return out, len(out)
-        return out, total
+
+    def _windows(self, status: ItemStatus) -> builtins.list[ExpiryWindow]:
+        """The expiry dates with this status. "Today" depends on each location's time zone."""
+        thresholds = parse_status_thresholds(self._organization().status_thresholds)
+        places: dict[date, set[UUID]] = defaultdict(set)
+        for loc in self.ctx.session.scalars(self.locations.query()):
+            places[local_today(self.clock, loc.timezone)].add(loc.id)
+        return [
+            ExpiryWindow(
+                *expiry_range(status, today, thresholds),
+                location_ids=frozenset(ids) if len(places) > 1 else None,
+            )
+            for today, ids in places.items()
+        ]
 
     def get(self, item_id: UUID) -> ItemDetailOut:
         item = self._load_readable(item_id)
@@ -367,18 +406,23 @@ class ItemService:
             raise NotFound("Item")
         return item
 
-    def _to_out(self, item: ComplianceItem) -> ItemOut:
-        loc = self.ctx.session.get(Location, item.location_id)
+    def _organization(self) -> Organization:
         org = self.ctx.session.get(Organization, self.ctx.organization_id)
         if org is None:
             raise NotFound("Organization")
+        return org
+
+    def _to_out(
+        self,
+        item: ComplianceItem,
+        org: Organization | None = None,
+        loc: Location | None = None,
+    ) -> ItemOut:
+        org = org or self._organization()
+        loc = loc or self.ctx.session.get(Location, item.location_id)
         tz = loc.timezone if loc else org.default_timezone
         today = local_today(self.clock, tz)
-        thresholds = (
-            StatusThresholds(**org.status_thresholds)
-            if org.status_thresholds
-            else StatusThresholds()
-        )
+        thresholds = parse_status_thresholds(org.status_thresholds)
         status = compute_status(
             item.current_expiry_date,
             today,

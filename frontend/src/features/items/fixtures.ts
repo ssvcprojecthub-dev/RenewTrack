@@ -111,6 +111,16 @@ export const FIXTURE_NAMES = {
   >,
 };
 
+export function fixtureFilterOptions() {
+  const options = (names: Record<string, string>) =>
+    Object.entries(names).map(([id, name]) => ({ id, name }));
+  return {
+    locations: options(FIXTURE_NAMES.locations),
+    categories: [{ id: CATEGORY, name: FIXTURE_NAMES.category }],
+    people: options(FIXTURE_NAMES.people),
+  };
+}
+
 function buildItems(): Item[] {
   const today = startOfDay(new Date());
   return SAMPLE.map((s, i) => {
@@ -146,7 +156,9 @@ export async function listFixtureItems(
   await delay();
   const page = query.page ?? 1;
   const pageSize = query.page_size ?? 25;
-  const needle = query.q?.toLowerCase();
+  const words = (query.q ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+  const text = (item: Item) =>
+    [item.title, item.reference_number, item.issuing_authority].join("\n").toLowerCase();
   const all = dataset === "empty" ? [] : buildItems();
   const matches = all.filter(
     (item) =>
@@ -156,10 +168,14 @@ export async function listFixtureItems(
       (!query.location_id || item.location_id === query.location_id) &&
       (!query.category_id || item.category_id === query.category_id) &&
       (!query.responsible_user_id || item.responsible_user_id === query.responsible_user_id) &&
-      (!needle || item.title.toLowerCase().includes(needle)) &&
+      words.every((word) => text(item).includes(word)) &&
       (!query.expiry_from || item.expiry_date >= query.expiry_from) &&
       (!query.expiry_to || item.expiry_date <= query.expiry_to),
   );
+  const sort = query.sort ?? "expiry_date";
+  const key = (item: Item) => (sort.endsWith("title") ? item.title : item.expiry_date);
+  matches.sort((a, b) => key(a).localeCompare(key(b)) * (sort.startsWith("-") ? -1 : 1));
+  if (!sort.endsWith("title")) matches.sort((a, b) => Number(a.archived) - Number(b.archived));
   return {
     data: matches.slice((page - 1) * pageSize, page * pageSize),
     meta: { page, page_size: pageSize, total: matches.length },

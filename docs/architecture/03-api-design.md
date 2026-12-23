@@ -38,6 +38,7 @@ show up in PRs). This document defines the conventions.
 | | `POST /auth/invites/preview` · `POST /auth/invites/accept` (token in the body, so it stays out of access logs) | public (token, 7 days, single-use) | US-03 |
 | Locations | `GET/POST /locations` · `PATCH/DELETE /locations/{id}` | `locations.manage` | US-04 |
 | Items | `GET/POST /items` · `GET/PATCH /items/{id}` | `items.read` / `items.write` | US-06, US-07, US-17 |
+| | `GET /items` filters, which combine: `status`, `location_id`, `category_id`, `responsible_user_id`, `expiry_from`, `expiry_to`, `include_archived`, `q` (every word, in title, reference or authority). `sort`: `expiry_date` (default), `title`, or either with `-`. `GET /items/export` takes the same | `items.read` / `data.import_export` | US-17, US-19 |
 | | `POST /items/{id}/renew` | `items.renew` | US-09 |
 | | `POST /items/{id}/archive` · `/unarchive` | `items.write` | US-07 |
 | | `GET /items/{id}/history` | `items.read` | US-09 |

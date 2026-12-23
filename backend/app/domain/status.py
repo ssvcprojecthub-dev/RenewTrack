@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from enum import StrEnum
 
 
@@ -67,6 +67,30 @@ def compute_status(
     if days <= thresholds.expiring_90:
         return ItemStatus.EXPIRING_90
     return ItemStatus.HEALTHY
+
+
+def expiry_range(
+    status: ItemStatus, today_local: date, thresholds: StatusThresholds = DEFAULT_THRESHOLDS
+) -> tuple[date | None, date | None]:
+    """First and last expiry date (inclusive) with this status: ``compute_status`` in reverse."""
+
+    def day(n: int) -> date:
+        return today_local + timedelta(days=n)
+
+    t = thresholds
+    match status:
+        case ItemStatus.EXPIRED:
+            return None, day(-1)
+        case ItemStatus.EXPIRING_7:
+            return day(0), day(t.expiring_7)
+        case ItemStatus.EXPIRING_30:
+            return day(t.expiring_7 + 1), day(t.expiring_30)
+        case ItemStatus.EXPIRING_90:
+            return day(t.expiring_30 + 1), day(t.expiring_90)
+        case ItemStatus.HEALTHY:
+            return day(t.expiring_90 + 1), None
+        case ItemStatus.ARCHIVED:
+            raise ValueError("Archived does not depend on the expiry date")
 
 
 @dataclass(frozen=True, slots=True)

@@ -17,10 +17,11 @@ from app.models import Category, Location, Organization
 from app.repositories.items import CycleRepository, ItemRepository
 from app.repositories.locations import LocationRepository
 from app.repositories.workspace import ImportJobRepository
-from app.schemas.items import MAX_CUSTOM_DAYS
+from app.schemas.items import MAX_CUSTOM_DAYS, ItemFilterQuery
 from app.schemas.workspace import ImportJobOut
 from app.services import audit
 from app.services.context import RequestContext
+from app.services.items import ItemService
 
 MAX_IMPORT_ROWS = 500
 MAX_IMPORT_BYTES = 2 * 1024 * 1024
@@ -75,16 +76,9 @@ class DataIOService:
         )
         return buf.getvalue()
 
-    def export_csv(self) -> str:
-        scope = scope_for(self.ctx.actor.role, Permission.DATA_IMPORT_EXPORT)
-        if scope is None:
-            raise PermissionDenied()
+    def export_csv(self, q: ItemFilterQuery | None = None) -> str:
         rows = self.ctx.session.scalars(
-            self.items.filtered(
-                location_ids=self.ctx.actor.location_ids,
-                restrict_to_locations=scope is not Scope.ALL,
-                include_archived=False,
-            )
+            ItemService(self.ctx).matching(q or ItemFilterQuery(), Permission.DATA_IMPORT_EXPORT)
         ).all()
         loc_map = {loc.id: loc.name for loc in self.ctx.session.scalars(self.locations.query())}
         cat_rows = self.ctx.session.scalars(

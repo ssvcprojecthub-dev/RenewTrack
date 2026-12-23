@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi import APIRouter, Depends, File, Query, UploadFile
 from fastapi.responses import Response
 
 from app.api.deps import require_permission
 from app.domain.permissions import Permission
+from app.schemas.items import ItemFilterQuery
 from app.schemas.workspace import ImportJobOut
 from app.services.context import RequestContext
 from app.services.data_io import DataIOService
@@ -36,9 +37,9 @@ async def import_csv(ctx: CanImportExport, file: UploadFile = File(...)) -> Impo
     return DataIOService(ctx).import_csv(raw, file.filename or "import.csv")
 
 
-@router.get("/export", summary="Export items to CSV (US-19)")
-def export_csv(ctx: CanImportExport) -> Response:
-    csv_text = DataIOService(ctx).export_csv()
+@router.get("/export", summary="Export items to CSV, with the filters of the list (US-19)")
+def export_csv(ctx: CanImportExport, q: Annotated[ItemFilterQuery, Query()]) -> Response:
+    csv_text = DataIOService(ctx).export_csv(q)
     return Response(
         content=csv_text,
         media_type="text/csv",
