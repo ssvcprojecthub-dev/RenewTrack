@@ -1,3 +1,5 @@
 # Findings that are not secrets: commit:file:rule:line. Anything else is still reported.
 # The made-up password of the throwaway accounts that the browser tests create.
 0a4e9977b9cf5a1567d50f3ce1002f78c40aff4d:qa/e2e/support.py:generic-api-key:20
+# A made-up wrong password, in the test that a wrong current password is refused.
+0491ed2a8aa689bcda53bd7fd13d1cafaa16276c:backend/tests/unit/services/test_auth_service.py:generic-api-key:289
