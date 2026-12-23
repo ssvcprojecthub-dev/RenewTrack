@@ -1,10 +1,46 @@
-"""Shared Playwright fixtures. Test users are created per run with synthetic data only."""
+"""Shared Playwright fixtures. Test users are created per test with synthetic data only."""
 
-import uuid
+from __future__ import annotations
 
+import os
+from collections.abc import Callable, Iterator
+
+import psycopg
 import pytest
+from playwright.sync_api import APIRequestContext, Playwright
+from support import Mailbox, Workspace
 
 
 @pytest.fixture
-def unique_email() -> str:
-    return f"qa+{uuid.uuid4().hex[:10]}@example.test"
+def request_context(playwright: Playwright, base_url: str) -> Iterator[APIRequestContext]:
+    context = playwright.request.new_context(base_url=base_url)
+    yield context
+    context.dispose()
+
+
+@pytest.fixture
+def mailbox(request_context: APIRequestContext) -> Mailbox:
+    return Mailbox(request_context, os.environ.get("MAILPIT_URL", "http://localhost:8025"))
+
+
+@pytest.fixture
+def workspace(request_context: APIRequestContext, mailbox: Mailbox) -> Workspace:
+    """On the free plan: one location, three people."""
+    return Workspace(request_context, mailbox)
+
+
+@pytest.fixture
+def upgrade() -> Callable[[Workspace], None]:
+    """Move an organization to the Pro plan. There is no way to pay yet, so in the database."""
+    url = os.environ.get("E2E_DATABASE_URL")
+    if not url:
+        pytest.skip("needs E2E_DATABASE_URL; use `make e2e`")
+
+    def run(workspace: Workspace) -> None:
+        with psycopg.connect(url) as db:
+            done = db.execute(
+                "UPDATE organizations SET plan = 'pro' WHERE name = %s", [workspace.name]
+            )
+            assert done.rowcount == 1
+
+    return run

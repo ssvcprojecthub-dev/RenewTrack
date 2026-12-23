@@ -22,8 +22,10 @@ lint:
 fmt:
 	docker compose run --rm api ruff format .
 	cd frontend && npm run format
-e2e:           ## Playwright critical flows against local stack
-	cd qa && pytest e2e --base-url http://localhost:5173
+E2E = docker compose -f docker-compose.yml -f qa/compose.e2e.yml
+e2e:           ## Browser tests against the production images, in a throwaway stack
+	$(E2E) build api migrate web tests
+	$(E2E) run --rm tests; status=$$?; $(E2E) down -v; exit $$status
 load:          ## Locust: 50 users (PRD §9.1)
 	cd qa && locust -f load/locustfile.py --headless -u 50 -r 5 -t 5m --host http://localhost:8000
 openapi:       ## Export the API contract to docs/api

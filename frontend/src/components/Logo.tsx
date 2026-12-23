@@ -96,7 +96,7 @@ export function Logo({
           <span
             className={clsx(
               "mt-1 block whitespace-nowrap text-[0.65rem] tracking-[0.04em]",
-              white ? "text-slate-300" : "text-slate-500",
+              white ? "text-slate-300" : "text-slate-600",
             )}
           >
             Renewal &amp; Compliance Tracker

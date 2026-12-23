@@ -1,0 +1,3 @@
+# Findings that are not secrets: commit:file:rule:line. Anything else is still reported.
+# The made-up password of the throwaway accounts that the browser tests create.
+0a4e9977b9cf5a1567d50f3ce1002f78c40aff4d:qa/e2e/support.py:generic-api-key:20

@@ -1,0 +1,65 @@
+# Throwaway stack for the browser tests, added on top of docker-compose.yml (see `make e2e`).
+# It has its own project name, so its own empty database, and it publishes no ports: it can
+# run next to the development stack without touching it. It runs the production images.
+name: renewtrack-e2e
+
+x-backend: &backend
+  build: { target: runtime }
+  # Never the developer's own .env: that could point at a real mail server.
+  env_file: !override [.env.example]
+  environment: { FRONTEND_URL: "http://localhost" }
+  volumes: !reset []
+
+services:
+  db:
+    ports: !reset []
+    healthcheck: { interval: 2s }
+
+  redis:
+    ports: !reset []
+    healthcheck: { interval: 2s }
+
+  mailpit:
+    ports: !reset []
+
+  migrate: *backend
+
+  api:
+    <<: *backend
+    command: !reset null
+    ports: !reset []
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      mailpit: { condition: service_started }
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/v1/health')\""]
+      interval: 2s
+      retries: 30
+
+  # Not started, but Compose checks that every env_file exists.
+  worker: { env_file: !override [.env.example] }
+  beat: { env_file: !override [.env.example] }
+
+  web:
+    image: !reset null
+    build: ./frontend
+    working_dir: !reset null
+    command: !reset null
+    environment: !reset {}
+    ports: !reset []
+    volumes: !override
+      - ./qa/nginx.e2e.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api: { condition: service_healthy }
+
+  tests:
+    build: ./qa
+    # Shares the web container's network, so the app is at http://localhost, as in its emails.
+    network_mode: service:web
+    depends_on: [web]
+    environment:
+      MAILPIT_URL: http://mailpit:8025
+      E2E_DATABASE_URL: postgresql://renewtrack_system:renewtrack@db:5432/renewtrack
+    volumes: ["./qa:/qa"]
+    command:
+      ["pytest", "e2e", "--base-url", "http://localhost", "--tracing", "retain-on-failure", "--screenshot", "only-on-failure"]

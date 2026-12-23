@@ -11,7 +11,7 @@ Mapped to PRD §14 and the delivery metrics in §4.1.
 | API — every endpoint, +/- cases, authz | QA intern | pytest + httpx | `backend/tests/api/` | ≥ 90% endpoints covered |
 | Tenant isolation | QA + Tech Lead | pytest, parametrised over all routes | `backend/tests/isolation/` | must pass to merge |
 | Frontend unit/component | Developers | Vitest + Testing Library | `frontend/src/**/*.test.tsx` | — |
-| E2E critical flows | QA intern | Playwright (Python) | `qa/e2e/` | 100% of critical flows |
+| E2E critical flows | Developers write, QA intern reviews | Playwright (Python), `make e2e` | `qa/e2e/` | 100% of critical flows; must pass in CI |
 | Load | QA intern | Locust | `qa/load/` | 50 users, p95 < 500 ms |
 | Security | QA + Tech Lead | ZAP baseline, bandit, pip-audit | CI + `qa/security/` | 0 High |
 | Accessibility | QA intern | axe-core via Playwright | `qa/e2e/test_accessibility.py` | WCAG 2.1 AA basics on key flows |

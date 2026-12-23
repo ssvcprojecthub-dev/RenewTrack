@@ -1,7 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { setAccessToken } from "@/api/client";
+import { ApiRequestError } from "@/api/errors";
 
 export type Role = "owner" | "admin" | "manager" | "staff" | "viewer";
 export type AuthState = {
@@ -9,6 +10,8 @@ export type AuthState = {
   role: Role | null;
   /** The user chose to sign out, so the next sign-in starts at the dashboard. */
   signedOut?: boolean;
+  /** The server no longer accepts the session: it expired, or the user was deactivated. */
+  sessionEnded?: boolean;
 };
 type AuthCtx = AuthState & {
   signIn: (token: string, role: Role) => void;
@@ -32,6 +35,31 @@ export function AuthProvider({
     setAccessToken(initialState.token);
     return initialState;
   });
+  const { token } = state;
+  useEffect(() => {
+    if (!token) return;
+    const endIfRefused = (error: unknown) => {
+      if (!(error instanceof ApiRequestError) || error.status !== 401) return;
+      queryClient.clear();
+      setAccessToken(null);
+      setState({ token: null, role: null, sessionEnded: true });
+    };
+    const stopQueries = queryClient.getQueryCache().subscribe((event) => {
+      if (event.type === "updated" && event.action.type === "error") {
+        endIfRefused(event.action.error);
+      }
+    });
+    const stopMutations = queryClient.getMutationCache().subscribe((event) => {
+      if (event.type === "updated" && event.action.type === "error") {
+        endIfRefused(event.action.error);
+      }
+    });
+    return () => {
+      stopQueries();
+      stopMutations();
+    };
+  }, [token, queryClient]);
+
   const value = useMemo<AuthCtx>(
     () => ({
       ...state,
