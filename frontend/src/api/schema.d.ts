@@ -1199,6 +1199,8 @@ export interface components {
       cycle_type: components["schemas"]["CycleType"];
       /** Cycle Custom Days */
       cycle_custom_days?: number | null;
+      /** Suggested Next Expiry */
+      suggested_next_expiry?: string | null;
       status: components["schemas"]["ItemStatus"];
       /** Days Until Expiry */
       days_until_expiry: number;

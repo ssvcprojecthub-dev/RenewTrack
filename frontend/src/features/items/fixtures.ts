@@ -6,8 +6,10 @@ import { addDays, differenceInCalendarDays, format, parseISO, startOfDay } from 
 
 import { ApiRequestError } from "@/api/errors";
 import type { DevDataset } from "@/features/auth/devSession";
+import { suggestNextExpiry } from "@/lib/recurrence";
 
 import type {
+  ItemDetail,
   CycleType,
   Item,
   ItemListQuery,
@@ -169,11 +171,14 @@ function notFound(): ApiRequestError {
 }
 
 /** GET /items/{id}. */
-export async function getFixtureItem(dataset: DevDataset, id: string): Promise<Item> {
+export async function getFixtureItem(dataset: DevDataset, id: string): Promise<ItemDetail> {
   await delay();
   const item = dataset === "empty" ? undefined : buildItems().find((i) => i.id === id);
   if (!item) throw notFound();
-  return item;
+  return {
+    ...item,
+    suggested_next_expiry: suggestNextExpiry(item.expiry_date, item.cycle_type),
+  };
 }
 
 /** POST /items/{id}/renew: same validation as the API (05-domain-rules §3, RenewRequest). */

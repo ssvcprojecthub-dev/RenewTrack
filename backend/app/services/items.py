@@ -14,7 +14,7 @@ from app.core.clock import Clock, local_today, system_clock
 from app.core.errors import AppError, ErrorCode, NotFound, PermissionDenied
 from app.domain.permissions import Permission, ResourceRef, Scope, is_allowed, scope_for
 from app.domain.plans import LIMITS, Plan, check_capacity
-from app.domain.recurrence import CycleType
+from app.domain.recurrence import CycleType, next_expiry
 from app.domain.status import ItemStatus, StatusThresholds, compute_status, days_until_expiry
 from app.models import Category, ComplianceItem, ItemCycle, Location, Organization, ReminderLog
 from app.repositories.items import CycleRepository, ItemRepository
@@ -396,6 +396,9 @@ class ItemService:
             issue_date=cycle.issue_date if cycle else None,
             cycle_type=base.cycle_type,
             cycle_custom_days=item.cycle_custom_days,
+            suggested_next_expiry=next_expiry(
+                base.expiry_date, base.cycle_type, item.cycle_custom_days
+            ),
             status=base.status,
             days_until_expiry=base.days_until_expiry,
             issuing_authority=base.issuing_authority,

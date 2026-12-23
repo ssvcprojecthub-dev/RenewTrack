@@ -258,6 +258,12 @@ function Overview({ item, canRenew }: { item: ItemDetail; canRenew: boolean }) {
         ? `Every ${item.cycle_custom_days} days`
         : CYCLE_LABEL[item.cycle_type],
     ],
+    [
+      "Next expiry",
+      item.suggested_next_expiry
+        ? `${formatDate(item.suggested_next_expiry)} (suggested when you renew)`
+        : "You enter it when you renew",
+    ],
     ["Issue date", item.issue_date ? formatDate(item.issue_date) : "—"],
     ["Location", names?.location ?? "—"],
     ["Category", names?.category ?? "—"],

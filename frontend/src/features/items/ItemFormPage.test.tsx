@@ -159,6 +159,23 @@ describe("adding an item", () => {
     });
   });
 
+  it("previews the next expiry date as the cycle changes", async () => {
+    await open();
+    expect(screen.queryByText(/When you renew/)).not.toBeInTheDocument(); // no date yet
+    type("Expiry date", "2027-01-31");
+    expect(screen.getByText(/31 Jan 2028 is suggested/)).toBeInTheDocument();
+    type("Renewal cycle", "monthly");
+    expect(screen.getByText(/28 Feb 2027 is suggested/)).toBeInTheDocument();
+    type("Renewal cycle", "custom");
+    expect(screen.queryByText(/is suggested/)).not.toBeInTheDocument();
+    type("Days between renewals", "45");
+    expect(screen.getByText(/17 Mar 2027 is suggested/)).toBeInTheDocument();
+    type("Days between renewals", "4.5");
+    expect(screen.queryByText(/is suggested/)).not.toBeInTheDocument();
+    type("Renewal cycle", "none");
+    expect(screen.getByText(/You enter the new expiry date/)).toBeInTheDocument();
+  });
+
   it("offers only cycles that the API knows", async () => {
     await open();
     const options = within(screen.getByLabelText("Renewal cycle")).getAllByRole("option");
@@ -222,6 +239,7 @@ describe("editing an item", () => {
     expect(screen.getByLabelText("Responsible person")).toHaveValue("gone");
     expect(people()).toEqual(["olivia", "maya", "gone"]);
     expect(screen.queryByLabelText("Expiry date")).not.toBeInTheDocument(); // changed by renewing
+    expect(screen.getByText(/15 May 2027 is suggested/)).toBeInTheDocument();
     type("Days between renewals", "60");
     submit();
     await screen.findByRole("heading", { name: "Item page" });

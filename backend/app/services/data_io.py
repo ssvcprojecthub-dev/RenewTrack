@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 from datetime import date
 
 from sqlalchemy import or_, select
@@ -16,6 +17,7 @@ from app.models import Category, Location, Organization
 from app.repositories.items import CycleRepository, ItemRepository
 from app.repositories.locations import LocationRepository
 from app.repositories.workspace import ImportJobRepository
+from app.schemas.items import MAX_CUSTOM_DAYS
 from app.schemas.workspace import ImportJobOut
 from app.services import audit
 from app.services.context import RequestContext
@@ -29,6 +31,7 @@ CSV_HEADERS = [
     "expiry_date",
     "issue_date",
     "cycle_type",
+    "cycle_custom_days",
     "issuing_authority",
     "reference_number",
     "notes",
@@ -64,6 +67,7 @@ class DataIOService:
                 "2027-03-31",
                 "2026-04-01",
                 "yearly",
+                "",
                 "City Fire Department",
                 "FSC/2026/0042",
                 "Annual inspection required",
@@ -105,6 +109,7 @@ class DataIOService:
                     item.current_expiry_date.isoformat(),
                     "",
                     item.cycle_type,
+                    item.cycle_custom_days or "",
                     _csv_safe(item.issuing_authority),
                     _csv_safe(item.reference_number),
                     _csv_safe(item.notes),
@@ -172,6 +177,15 @@ class DataIOService:
                     errors.append("issue_date: expected YYYY-MM-DD")
             if cycle_raw not in {c.value for c in CycleType}:
                 errors.append(f"cycle_type: unknown value '{cycle_raw}'")
+            custom_days: int | None = None
+            if cycle_raw == CycleType.CUSTOM:
+                days_raw = (row.get("cycle_custom_days") or "").strip()
+                custom_days = int(days_raw) if re.fullmatch(r"[0-9]{1,4}", days_raw) else 0
+                if not 1 <= custom_days <= MAX_CUSTOM_DAYS:
+                    errors.append(
+                        "cycle_custom_days: a custom cycle needs a whole number of days"
+                        f" from 1 to {MAX_CUSTOM_DAYS}"
+                    )
 
             loc = loc_by_name.get(loc_name.lower())
             if not loc_name and len(loc_by_name) == 1:
@@ -208,6 +222,7 @@ class DataIOService:
                 responsible_user_id=self.ctx.actor.user_id,
                 title=title,
                 cycle_type=cycle_raw,
+                cycle_custom_days=custom_days,
                 current_expiry_date=expiry_date,
                 issuing_authority=(row.get("issuing_authority") or "").strip() or None,
                 reference_number=(row.get("reference_number") or "").strip() or None,

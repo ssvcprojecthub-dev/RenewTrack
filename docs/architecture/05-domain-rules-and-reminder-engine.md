@@ -33,7 +33,7 @@ Implementation: [`app/domain/status.py`](../../backend/app/domain/status.py)
 | `monthly` | `E + 1 month` |
 | `quarterly` | `E + 3 months` |
 | `yearly` | `E + 12 months` |
-| `custom` | `E + N days` |
+| `custom` | `E + N days`, N from 1 to 3650, required (also a database check) |
 
 **Month-end rule ("sticky end of month")**: adding months clamps to the last
 day of the target month, and if `E` was the last day of its month the result is
@@ -49,7 +49,11 @@ the last day of the target month.
 Computed next expiry is a **suggestion**; the user always confirms the actual
 date printed on the new certificate (US-09).
 
-Implementation: [`app/domain/recurrence.py`](../../backend/app/domain/recurrence.py)
+The API returns it as `suggested_next_expiry` on `GET /items/{id}`. The forms calculate it as
+the user types with a copy of the same rules; both run the same test cases.
+
+Implementation: [`app/domain/recurrence.py`](../../backend/app/domain/recurrence.py),
+[`lib/recurrence.ts`](../../frontend/src/lib/recurrence.ts)
 
 ## 3. Renewal workflow (US-09)
 

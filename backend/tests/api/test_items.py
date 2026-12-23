@@ -266,6 +266,7 @@ def test_activity_of_one_item_includes_its_documents(org):
             " WHERE id = :i",
             "custom_days",
         ),
+        ("UPDATE compliance_items SET cycle_type = 'custom' WHERE id = :i", "custom_days"),
         ("UPDATE compliance_items SET location_id = :foreign WHERE id = :i", "same_org"),
         (
             "INSERT INTO item_cycles (id, organization_id, item_id, expiry_date, is_current)"
