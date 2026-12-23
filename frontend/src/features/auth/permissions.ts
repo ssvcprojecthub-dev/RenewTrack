@@ -52,6 +52,16 @@ export function canOnItem(
   return role !== "staff" || permission === "items.read" || item.responsible_user_id === userId;
 }
 
+/** Could this member look after items at this location? (`can_look_after` in the API) */
+export function canLookAfter(
+  member: { role: string; status: string; location_ids: string[] },
+  locationId: string,
+): boolean {
+  if (member.status !== "active" || member.role === "viewer") return false;
+  const everywhere = member.role === "owner" || member.role === "admin";
+  return everywhere || member.location_ids.includes(locationId);
+}
+
 /** Permission each page needs. Drives both the sidebar and the route guards. */
 export const PAGE_NEEDS = {
   "/dashboard": "items.read",

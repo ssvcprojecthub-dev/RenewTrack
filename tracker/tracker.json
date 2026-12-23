@@ -4870,10 +4870,10 @@
     177
    ],
    "seq": 10,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Venu Thota",
    "pr": null,
    "notes": null
   },
@@ -4898,10 +4898,10 @@
     181
    ],
    "seq": 11,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Venu Thota",
    "pr": null,
    "notes": null
   },
@@ -4926,10 +4926,10 @@
     181
    ],
    "seq": 12,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Venu Thota",
    "pr": null,
    "notes": null
   },
@@ -4954,10 +4954,10 @@
     181
    ],
    "seq": 13,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Venu Thota",
    "pr": null,
    "notes": null
   },
@@ -4982,10 +4982,10 @@
     181
    ],
    "seq": 14,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Venu Thota",
    "pr": null,
    "notes": null
   },
@@ -5010,10 +5010,10 @@
     183
    ],
    "seq": 13,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Venu Thota",
    "pr": null,
    "notes": null
   },
@@ -5038,10 +5038,10 @@
     183
    ],
    "seq": 11,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Venu Thota",
    "pr": null,
    "notes": null
   },
@@ -5066,10 +5066,10 @@
     185
    ],
    "seq": 14,
-   "status": "To Do",
-   "started_on": null,
-   "completed_on": null,
-   "completed_by": null,
+   "status": "Done",
+   "started_on": "2026-12-23",
+   "completed_on": "2026-12-23",
+   "completed_by": "Venu Thota",
    "pr": null,
    "notes": null
   },
@@ -11778,6 +11778,83 @@
   {
    "date": "2026-12-23",
    "id": 154,
+   "from": "To Do",
+   "to": "Done",
+   "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 182,
+   "from": "To Do",
+   "to": "In Progress",
+   "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 184,
+   "from": "To Do",
+   "to": "In Progress",
+   "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 185,
+   "from": "To Do",
+   "to": "In Progress",
+   "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 181,
+   "from": "To Do",
+   "to": "Done",
+   "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 182,
+   "from": "In Progress",
+   "to": "Done",
+   "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 183,
+   "from": "To Do",
+   "to": "Done",
+   "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 184,
+   "from": "In Progress",
+   "to": "Done",
+   "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 185,
+   "from": "In Progress",
+   "to": "Done",
+   "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 186,
+   "from": "To Do",
+   "to": "Done",
+   "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 187,
+   "from": "To Do",
+   "to": "Done",
+   "by": "Venu Thota"
+  },
+  {
+   "date": "2026-12-23",
+   "id": 188,
    "from": "To Do",
    "to": "Done",
    "by": "Venu Thota"

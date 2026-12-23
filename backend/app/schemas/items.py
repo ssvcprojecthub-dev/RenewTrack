@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import date
 from decimal import Decimal
+from typing import Annotated
 from uuid import UUID
 
 from pydantic import BaseModel, Field, model_validator
@@ -10,23 +11,35 @@ from app.domain.recurrence import CycleType
 from app.domain.status import ItemStatus
 from app.schemas.common import PageQuery, Schema
 
+# The same limits for creating and editing; the database columns are no longer than this.
+Title = Annotated[str, Field(min_length=2, max_length=200)]
+CustomDays = Annotated[int, Field(ge=1, le=3650)]
+Authority = Annotated[str, Field(max_length=200)]
+Reference = Annotated[str, Field(max_length=100)]
+Cost = Annotated[Decimal, Field(ge=0, max_digits=12, decimal_places=2)]
+Notes = Annotated[str, Field(max_length=5000)]
+Tags = Annotated[
+    list[Annotated[str, Field(min_length=1, max_length=50)]],
+    Field(max_length=20),
+]
+
 
 class ItemCreate(Schema):
     """US-06. Required: title, category, location, expiry date, responsible person."""
 
-    title: str = Field(min_length=2, max_length=200)
+    title: Title
     category_id: UUID
     location_id: UUID
     responsible_user_id: UUID
     expiry_date: date
     issue_date: date | None = None
     cycle_type: CycleType = CycleType.NONE
-    cycle_custom_days: int | None = Field(default=None, ge=1, le=3650)
-    issuing_authority: str | None = Field(default=None, max_length=200)
-    reference_number: str | None = Field(default=None, max_length=100)
-    cost: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
-    notes: str | None = Field(default=None, max_length=5000)
-    tags: list[str] = Field(default_factory=list, max_length=20)
+    cycle_custom_days: CustomDays | None = None
+    issuing_authority: Authority | None = None
+    reference_number: Reference | None = None
+    cost: Cost | None = None
+    notes: Notes | None = None
+    tags: Tags = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _validate(self) -> ItemCreate:
@@ -38,16 +51,16 @@ class ItemCreate(Schema):
 
 
 class ItemUpdate(Schema):
-    title: str | None = Field(default=None, min_length=2, max_length=200)
+    title: Title | None = None
     category_id: UUID | None = None
     responsible_user_id: UUID | None = None
     cycle_type: CycleType | None = None
-    cycle_custom_days: int | None = Field(default=None, ge=1, le=3650)
-    issuing_authority: str | None = None
-    reference_number: str | None = None
-    cost: Decimal | None = None
-    notes: str | None = None
-    tags: list[str] | None = None
+    cycle_custom_days: CustomDays | None = None
+    issuing_authority: Authority | None = None
+    reference_number: Reference | None = None
+    cost: Cost | None = None
+    notes: Notes | None = None
+    tags: Tags | None = None
 
     @model_validator(mode="after")
     def _validate(self) -> ItemUpdate:

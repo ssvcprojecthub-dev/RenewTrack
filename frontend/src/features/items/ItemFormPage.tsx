@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useId, useState, type FormEvent } from "react";
+import clsx from "clsx";
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import {
@@ -9,49 +10,59 @@ import {
   type LocationItem,
   type Member,
 } from "@/api/workspace";
-import { ArrowLeftIcon } from "@/components/icons";
+import { AlertIcon, ArrowLeftIcon } from "@/components/icons";
+import { QueryError } from "@/components/QueryError";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { can, canOnItem } from "@/features/auth/permissions";
+import type { Me } from "@/features/auth/fetchMe";
+import { can, canLookAfter, canOnItem } from "@/features/auth/permissions";
 import { NoAccess } from "@/features/auth/RequirePermission";
 import { useMe } from "@/features/auth/useMe";
+import { CYCLE_LABEL } from "@/lib/recurrence";
 
-const CYCLES = ["none", "monthly", "quarterly", "half_yearly", "yearly", "custom"] as const;
+import type { RenewedState } from "./ItemDetailPage";
+import type { CycleType } from "./types";
+
+const CYCLES = Object.keys(CYCLE_LABEL) as CycleType[];
+
+type Values = {
+  title: string;
+  location: string;
+  responsible: string;
+  category: string;
+  issued: string;
+  expiry: string;
+  cycle: CycleType;
+  days: string;
+  authority: string;
+  reference: string;
+  notes: string;
+};
+type Field = keyof Values;
+type Errors = Partial<Record<Field, string>>;
+
+/** The API checks the same things; these messages say what to do about it. */
+export function validate(v: Values, isEdit: boolean): Errors {
+  const errors: Errors = {};
+  const days = Number(v.days);
+  if (v.title.trim().length < 2) errors.title = "Enter a title of at least 2 characters.";
+  if (!v.location) errors.location = "Choose a location.";
+  if (!v.responsible) errors.responsible = "Choose who is responsible.";
+  if (!v.category) errors.category = "Choose a category, or add a new one.";
+  if (!isEdit && !v.expiry) errors.expiry = "Enter the expiry date.";
+  if (!isEdit && v.issued && v.expiry && v.issued >= v.expiry) {
+    errors.issued = "The issue date must be before the expiry date.";
+  }
+  if (v.cycle === "custom" && !(Number.isInteger(days) && days >= 1 && days <= 3650)) {
+    errors.days = "Enter a whole number of days from 1 to 3650.";
+  }
+  return errors;
+}
 
 // US-06, US-07
 export function ItemFormPage() {
   const { itemId } = useParams();
-  const isEdit = Boolean(itemId);
   const { role } = useAuth();
-  const me = useMe().data;
-  const navigate = useNavigate();
-  const qc = useQueryClient();
-
-  const [title, setTitle] = useState("");
-  const [locationId, setLocationId] = useState("");
-  const [categoryId, setCategoryId] = useState("");
-  const [newCategory, setNewCategory] = useState("");
-  const [responsibleId, setResponsibleId] = useState("");
-  const [expiryDate, setExpiryDate] = useState("");
-  const [issueDate, setIssueDate] = useState("");
-  const [cycleType, setCycleType] = useState<(typeof CYCLES)[number]>("yearly");
-  const [customDays, setCustomDays] = useState("");
-  const [authority, setAuthority] = useState("");
-  const [refNumber, setRefNumber] = useState("");
-  const [notes, setNotes] = useState("");
-  const [error, setError] = useState<string | null>(null);
-
-  const titleId = useId();
-  const locId = useId();
-  const catId = useId();
-  const ownerId = useId();
-  const expId = useId();
-  const issId = useId();
-  const cycId = useId();
-  const custId = useId();
-  const authId = useId();
-  const refId = useId();
-  const notesId = useId();
-
+  const me = useMe();
   const locations = useQuery({
     queryKey: ["locations"],
     queryFn: () => apiRequest<LocationItem[]>("/api/v1/locations"),
@@ -67,114 +78,199 @@ export function ItemFormPage() {
   const existing = useQuery({
     queryKey: ["item", itemId],
     queryFn: () => apiRequest<ItemDetail>(`/api/v1/items/${itemId}`),
-    enabled: isEdit,
+    enabled: Boolean(itemId),
+    gcTime: 0, // always start from what is saved now, not from an earlier visit
   });
 
-  useEffect(() => {
-    if (existing.data) {
-      setTitle(existing.data.title);
-      setLocationId(existing.data.location_id);
-      setCategoryId(existing.data.category_id);
-      setResponsibleId(existing.data.responsible_user_id);
-      setExpiryDate(existing.data.expiry_date);
-      setIssueDate(existing.data.issue_date ?? "");
-      setCycleType(existing.data.cycle_type as (typeof CYCLES)[number]);
-      setCustomDays(existing.data.cycle_custom_days ? String(existing.data.cycle_custom_days) : "");
-      setAuthority(existing.data.issuing_authority ?? "");
-      setRefNumber(existing.data.reference_number ?? "");
-      setNotes(existing.data.notes ?? "");
-    }
-  }, [existing.data]);
+  if (!can(role, "items.write")) return <NoAccess />;
+  const needed = [me, locations, categories, members, ...(itemId ? [existing] : [])];
+  const failed = needed.find((q) => q.isError && !q.data);
+  if (failed) return <QueryError error={failed.error} onRetry={() => void failed.refetch()} />;
+  if (
+    !me.data ||
+    !locations.data ||
+    !categories.data ||
+    !members.data ||
+    (itemId && !existing.data)
+  ) {
+    return (
+      <p aria-busy="true" className="text-slate-600">
+        Loading…
+      </p>
+    );
+  }
+  if (existing.data && !canOnItem(role, me.data.user_id, "items.write", existing.data)) {
+    return <NoAccess />;
+  }
+  return (
+    <ItemForm
+      key={itemId ?? "new"}
+      item={itemId ? existing.data : undefined}
+      me={me.data}
+      locations={locations.data}
+      categories={categories.data}
+      members={members.data}
+    />
+  );
+}
 
-  useEffect(() => {
-    if (!isEdit && !locationId && locations.data?.length) setLocationId(locations.data[0].id);
-    if (!isEdit && !categoryId && categories.data?.length) setCategoryId(categories.data[0].id);
-    if (!isEdit && !responsibleId && me) setResponsibleId(me.user_id);
-  }, [isEdit, locationId, categoryId, responsibleId, locations.data, categories.data, me]);
+type FormProps = {
+  item?: ItemDetail;
+  me: Me;
+  locations: LocationItem[];
+  categories: Category[];
+  members: Member[];
+};
 
-  const createCategory = useMutation({
-    mutationFn: (name: string) =>
+function ItemForm({ item, me, locations, categories, members }: FormProps) {
+  const isEdit = Boolean(item);
+  const { role } = useAuth();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const id = useId();
+  const form = useRef<HTMLFormElement>(null);
+
+  /** Who may be chosen. Staff can only add items for themselves; the API enforces all of this. */
+  const peopleAt = (locationId: string) =>
+    members.filter(
+      (m) =>
+        m.user_id === item?.responsible_user_id ||
+        (canLookAfter(m, locationId) && (role !== "staff" || m.user_id === me.user_id)),
+    );
+  const [values, setValues] = useState<Values>(() => {
+    const location = item?.location_id ?? (locations.length === 1 ? locations[0].id : "");
+    const mine = location && peopleAt(location).some((m) => m.user_id === me.user_id);
+    return {
+      title: item?.title ?? "",
+      location,
+      responsible: item?.responsible_user_id ?? (mine ? me.user_id : ""),
+      category: item?.category_id ?? "",
+      issued: item?.issue_date ?? "",
+      expiry: item?.expiry_date ?? "",
+      cycle: (item?.cycle_type as CycleType | undefined) ?? "yearly",
+      days: item?.cycle_custom_days ? String(item.cycle_custom_days) : "",
+      authority: item?.issuing_authority ?? "",
+      reference: item?.reference_number ?? "",
+      notes: item?.notes ?? "",
+    };
+  });
+  const [errors, setErrors] = useState<Errors>({});
+  const [newCategory, setNewCategory] = useState("");
+  const people = values.location ? peopleAt(values.location) : [];
+
+  function set(change: Partial<Values>) {
+    setValues((v) => ({ ...v, ...change }));
+    setErrors((e) => {
+      const rest = { ...e };
+      for (const field of Object.keys(change) as Field[]) delete rest[field];
+      return rest;
+    });
+  }
+
+  function chooseLocation(location: string) {
+    const suitable = peopleAt(location).map((m) => m.user_id);
+    const keep = [values.responsible, me.user_id].find((u) => suitable.includes(u));
+    set({ location, ...(keep || values.responsible ? { responsible: keep ?? "" } : {}) });
+  }
+
+  const addCategory = useMutation({
+    mutationFn: async (name: string) =>
+      categories.find((c) => c.name.toLowerCase() === name.toLowerCase()) ??
       apiRequest<Category>("/api/v1/items/categories", {
         method: "POST",
         body: JSON.stringify({ name }),
       }),
-    onSuccess: (cat) => {
-      setCategoryId(cat.id);
+    onSuccess: async (category) => {
+      await qc.invalidateQueries({ queryKey: ["categories"] });
+      set({ category: category.id });
       setNewCategory("");
-      void qc.invalidateQueries({ queryKey: ["categories"] });
     },
   });
 
   const save = useMutation({
-    mutationFn: async () => {
-      if (isEdit) {
-        return apiRequest<ItemDetail>(`/api/v1/items/${itemId}`, {
-          method: "PATCH",
-          body: JSON.stringify({
-            title: title.trim(),
-            category_id: categoryId,
-            responsible_user_id: responsibleId,
-            cycle_type: cycleType,
-            cycle_custom_days: cycleType === "custom" ? Number(customDays) : null,
-            issuing_authority: authority.trim() || null,
-            reference_number: refNumber.trim() || null,
-            notes: notes.trim() || null,
-          }),
-        });
-      }
-      return apiRequest<ItemDetail>("/api/v1/items", {
-        method: "POST",
-        body: JSON.stringify({
-          title: title.trim(),
-          location_id: locationId,
-          category_id: categoryId,
-          responsible_user_id: responsibleId,
-          expiry_date: expiryDate,
-          issue_date: issueDate || null,
-          cycle_type: cycleType,
-          cycle_custom_days: cycleType === "custom" ? Number(customDays) : null,
-          issuing_authority: authority.trim() || null,
-          reference_number: refNumber.trim() || null,
-          notes: notes.trim() || null,
-        }),
-      });
+    mutationFn: () => {
+      const body = {
+        title: values.title.trim(),
+        category_id: values.category,
+        responsible_user_id: values.responsible,
+        cycle_type: values.cycle,
+        cycle_custom_days: values.cycle === "custom" ? Number(values.days) : null,
+        issuing_authority: values.authority.trim() || null,
+        reference_number: values.reference.trim() || null,
+        notes: values.notes.trim() || null,
+      };
+      return item
+        ? apiRequest<ItemDetail>(`/api/v1/items/${item.id}`, {
+            method: "PATCH",
+            body: JSON.stringify(body),
+          })
+        : apiRequest<ItemDetail>("/api/v1/items", {
+            method: "POST",
+            body: JSON.stringify({
+              ...body,
+              location_id: values.location,
+              expiry_date: values.expiry,
+              issue_date: values.issued || null,
+            }),
+          });
     },
-    onSuccess: (item) => {
+    onSuccess: (saved) => {
       void qc.invalidateQueries({ queryKey: ["items"] });
-      void qc.invalidateQueries({ queryKey: ["item", item.id] });
-      navigate(`/items/${item.id}`, { replace: true });
+      void qc.invalidateQueries({ queryKey: ["calendar"] });
+      const state: RenewedState | null = isEdit ? null : { created: true };
+      navigate(`/items/${saved.id}`, { replace: true, state });
     },
-    onError: (err) => setError(err instanceof Error ? err.message : "Could not save item."),
   });
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    setError(null);
-    if (title.trim().length < 2) return setError("Enter a title (at least 2 characters).");
-    if (!locationId) return setError("Select or create a location first.");
-    if (!categoryId) return setError("Select or create a category first.");
-    if (!responsibleId) return setError("Select a responsible person.");
-    if (!isEdit && !expiryDate) return setError("Choose an expiry date.");
-    save.mutate();
+    save.reset();
+    const found = validate(values, isEdit);
+    setErrors(found);
+    // In the order of the page, not of the checks.
+    const first = [...(form.current?.elements ?? [])].find(
+      (el) => el instanceof HTMLElement && found[el.getAttribute("name") as Field],
+    );
+    if (first instanceof HTMLElement) first.focus();
+    else save.mutate();
   }
 
-  if (isEdit) {
-    if (!can(role, "items.write")) return <NoAccess />;
-    if (existing.data && me && !canOnItem(role, me.user_id, "items.write", existing.data)) {
-      return <NoAccess />;
-    }
-  }
-  // Staff can only be responsible themselves; the API rejects anyone else.
-  const people = (members.data ?? []).filter(
-    (m) =>
-      m.user_id === responsibleId ||
-      (m.status === "active" && (role !== "staff" || m.user_id === me?.user_id)),
+  /** What every input needs to be tied to its label and its error. */
+  const field = (name: Field) => ({
+    id: `${id}-${name}`,
+    name,
+    value: values[name],
+    "aria-invalid": errors[name] ? true : undefined,
+    "aria-describedby": errors[name] ? `${id}-${name}-error` : undefined,
+    onChange: (e: { target: { value: string } }) => set({ [name]: e.target.value }),
+    className: clsx(
+      "mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm focus:border-brand-600 disabled:bg-slate-50",
+      errors[name] ? "border-status-expired" : "border-slate-300",
+    ),
+  });
+  const labelled = (name: Field, label: string, input: ReactNode) => (
+    <div>
+      <label htmlFor={`${id}-${name}`} className="block text-sm font-medium text-slate-700">
+        {label}
+      </label>
+      {input}
+      {errors[name] && (
+        <p
+          id={`${id}-${name}-error`}
+          className="mt-1.5 flex items-center gap-1 text-xs font-medium text-status-expired"
+        >
+          <AlertIcon className="h-3.5 w-3.5 shrink-0" />
+          {errors[name]}
+        </p>
+      )}
+    </div>
   );
+  const back = item ? `/items/${item.id}` : "/items";
 
   return (
     <section aria-labelledby="page-title" className="mx-auto max-w-3xl">
       <Link
-        to={isEdit ? `/items/${itemId}` : "/items"}
+        to={back}
         className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
       >
         <ArrowLeftIcon className="h-4 w-4" />
@@ -184,7 +280,7 @@ export function ItemFormPage() {
         {isEdit ? "Edit item" : "Add compliance item"}
       </h1>
 
-      {!isEdit && locations.data?.length === 0 && (
+      {!isEdit && locations.length === 0 && (
         <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-status-exp30">
           {can(role, "locations.manage") ? (
             <>
@@ -199,210 +295,156 @@ export function ItemFormPage() {
         </p>
       )}
 
-      {error && (
-        <p
-          role="alert"
-          className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-status-expired"
-        >
-          {error}
-        </p>
-      )}
-
       <form
+        ref={form}
+        noValidate
         onSubmit={onSubmit}
         className="mt-6 space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
       >
-        <div>
-          <label htmlFor={titleId} className="block text-sm font-medium text-slate-700">
-            Title
-          </label>
-          <input
-            id={titleId}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Fire Safety Certificate"
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-600"
-          />
-        </div>
+        {labelled(
+          "title",
+          "Title",
+          <input {...field("title")} maxLength={200} placeholder="Fire Safety Certificate" />,
+        )}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor={locId} className="block text-sm font-medium text-slate-700">
-              Location
-            </label>
+          {labelled(
+            "location",
+            "Location",
             <select
-              id={locId}
+              {...field("location")}
               disabled={isEdit}
-              value={locationId}
-              onChange={(e) => setLocationId(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-50"
+              onChange={(e) => chooseLocation(e.target.value)}
             >
-              {(locations.data ?? []).map((l) => (
+              <option value="">Choose a location</option>
+              {locations.map((l) => (
                 <option key={l.id} value={l.id}>
                   {l.name}
                 </option>
               ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor={ownerId} className="block text-sm font-medium text-slate-700">
-              Responsible person
-            </label>
-            <select
-              id={ownerId}
-              value={responsibleId}
-              onChange={(e) => setResponsibleId(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-            >
+            </select>,
+          )}
+          {labelled(
+            "responsible",
+            "Responsible person",
+            <select {...field("responsible")} disabled={!values.location}>
+              <option value="">
+                {values.location ? "Choose a person" : "Choose a location first"}
+              </option>
               {people.map((m) => (
                 <option key={m.user_id} value={m.user_id}>
                   {m.name} ({m.status === "active" ? m.email : m.status})
                 </option>
               ))}
-            </select>
-          </div>
+            </select>,
+          )}
         </div>
 
         <div>
-          <label htmlFor={catId} className="block text-sm font-medium text-slate-700">
-            Category
-          </label>
-          <div className="mt-1 flex flex-wrap gap-2">
-            <select
-              id={catId}
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-            >
-              {(categories.data ?? []).map((c) => (
+          {labelled(
+            "category",
+            "Category",
+            <select {...field("category")}>
+              <option value="">Choose a category</option>
+              {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
               ))}
-            </select>
+            </select>,
+          )}
+          <div className="mt-2 flex flex-wrap gap-2">
             <input
               aria-label="New category name"
               value={newCategory}
+              maxLength={100}
               onChange={(e) => setNewCategory(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key !== "Enter") return;
+                e.preventDefault(); // Enter here adds the category, not the item
+                const name = newCategory.trim();
+                if (name.length >= 2 && !addCategory.isPending) addCategory.mutate(name);
+              }}
               placeholder="Or add new…"
-              className="w-40 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-48 rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
             <button
               type="button"
-              disabled={newCategory.trim().length < 2 || createCategory.isPending}
-              onClick={() => createCategory.mutate(newCategory.trim())}
+              disabled={newCategory.trim().length < 2 || addCategory.isPending}
+              onClick={() => addCategory.mutate(newCategory.trim())}
               className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-50 disabled:opacity-50"
             >
-              Add
+              Add category
             </button>
           </div>
+          {addCategory.isError && (
+            <p role="alert" className="mt-1.5 text-xs font-medium text-status-expired">
+              The category was not added. {addCategory.error.message}
+            </p>
+          )}
         </div>
 
         {!isEdit && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor={issId} className="block text-sm font-medium text-slate-700">
-                Issue date (optional)
-              </label>
-              <input
-                id={issId}
-                type="date"
-                value={issueDate}
-                onChange={(e) => setIssueDate(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label htmlFor={expId} className="block text-sm font-medium text-slate-700">
-                Expiry date
-              </label>
-              <input
-                id={expId}
-                type="date"
-                value={expiryDate}
-                onChange={(e) => setExpiryDate(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-              />
-            </div>
+            {labelled(
+              "issued",
+              "Issue date (optional)",
+              <input {...field("issued")} type="date" />,
+            )}
+            {labelled("expiry", "Expiry date", <input {...field("expiry")} type="date" />)}
           </div>
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor={cycId} className="block text-sm font-medium text-slate-700">
-              Renewal cycle
-            </label>
-            <select
-              id={cycId}
-              value={cycleType}
-              onChange={(e) => setCycleType(e.target.value as (typeof CYCLES)[number])}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm capitalize"
-            >
+          {labelled(
+            "cycle",
+            "Renewal cycle",
+            <select {...field("cycle")}>
               {CYCLES.map((c) => (
                 <option key={c} value={c}>
-                  {c.replace("_", " ")}
+                  {CYCLE_LABEL[c]}
                 </option>
               ))}
-            </select>
-          </div>
-          {cycleType === "custom" && (
-            <div>
-              <label htmlFor={custId} className="block text-sm font-medium text-slate-700">
-                Custom days
-              </label>
-              <input
-                id={custId}
-                type="number"
-                min={1}
-                value={customDays}
-                onChange={(e) => setCustomDays(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-              />
-            </div>
+            </select>,
           )}
+          {values.cycle === "custom" &&
+            labelled(
+              "days",
+              "Days between renewals",
+              <input {...field("days")} type="number" min={1} max={3650} />,
+            )}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor={authId} className="block text-sm font-medium text-slate-700">
-              Issuing authority (optional)
-            </label>
-            <input
-              id={authId}
-              value={authority}
-              onChange={(e) => setAuthority(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label htmlFor={refId} className="block text-sm font-medium text-slate-700">
-              Reference number (optional)
-            </label>
-            <input
-              id={refId}
-              value={refNumber}
-              onChange={(e) => setRefNumber(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
+          {labelled(
+            "authority",
+            "Issuing authority (optional)",
+            <input {...field("authority")} maxLength={200} />,
+          )}
+          {labelled(
+            "reference",
+            "Reference number (optional)",
+            <input {...field("reference")} maxLength={100} />,
+          )}
         </div>
 
-        <div>
-          <label htmlFor={notesId} className="block text-sm font-medium text-slate-700">
-            Notes (optional)
-          </label>
-          <textarea
-            id={notesId}
-            rows={3}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
+        {labelled(
+          "notes",
+          "Notes (optional)",
+          <textarea {...field("notes")} rows={3} maxLength={5000} />,
+        )}
 
+        {save.isError && (
+          <p
+            role="alert"
+            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-status-expired"
+          >
+            The item was not saved. {save.error.message}
+          </p>
+        )}
         <div className="flex justify-end gap-3 pt-2">
           <Link
-            to={isEdit ? `/items/${itemId}` : "/items"}
+            to={back}
             className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
           >
             Cancel

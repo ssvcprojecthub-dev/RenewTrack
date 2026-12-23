@@ -4,19 +4,13 @@ import { useId, useState } from "react";
 import { apiRequest, type Member, type MemberItems } from "@/api/workspace";
 import { FormDialog } from "@/components/FormDialog";
 import { QueryError } from "@/components/QueryError";
+import { canLookAfter } from "@/features/auth/permissions";
 
 const items = (n: number) => (n === 1 ? "1 item" : `${n} items`);
 
 /** Who could look after items at this location. The API enforces the same rule. */
 function candidates(members: Member[], leaving: Member, locationId: string): Member[] {
-  return members.filter(
-    (m) =>
-      m.id !== leaving.id &&
-      m.status === "active" &&
-      (m.role === "owner" ||
-        m.role === "admin" ||
-        (m.role !== "viewer" && m.location_ids.includes(locationId))),
-  );
+  return members.filter((m) => m.id !== leaving.id && canLookAfter(m, locationId));
 }
 
 /** Deactivate an active member, and hand over their items now or later (US-05, RT-172). */

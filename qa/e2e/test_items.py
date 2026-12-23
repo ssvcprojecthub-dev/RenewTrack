@@ -1,0 +1,95 @@
+"""US-06: add an item, see its status and what happened to it (RT-188)."""
+
+from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from playwright.sync_api import BrowserContext, Page, expect
+from support import Workspace, heading, join, open_page, sign_in
+
+pytestmark = pytest.mark.critical
+
+
+def in_days(days: int) -> str:
+    return (datetime.now(UTC).date() + timedelta(days=days)).isoformat()
+
+
+def test_add_an_item_from_scratch(page: Page, workspace: Workspace) -> None:
+    workspace.location("Main Clinic")
+    sign_in(page, workspace.owner)
+    page.goto("/items/new")
+    create = page.get_by_role("button", name="Create item")
+
+    # The only location and the person adding the item are filled in already.
+    expect(page.get_by_label("Location")).to_have_js_property("selectedIndex", 1)
+    create.click()
+    title = page.get_by_label("Title")
+    expect(title).to_be_focused()
+    expect(title).to_have_accessible_description("Enter a title of at least 2 characters.")
+    title.fill("Fire Safety Certificate")
+    page.get_by_label("New category name").fill("Fire safety")
+    page.get_by_role("button", name="Add category").click()
+    expect(page.get_by_label("Category", exact=True)).not_to_have_value("")
+    expiry = page.get_by_label("Expiry date")
+    expiry.fill(in_days(5))
+    issued = page.get_by_label("Issue date (optional)")
+    issued.fill(in_days(5))
+    create.click()
+    expect(issued).to_have_accessible_description("The issue date must be before the expiry date.")
+    issued.fill(in_days(-360))
+    page.get_by_label("Renewal cycle").select_option("custom")
+    page.get_by_label("Days between renewals").fill("365")
+    page.get_by_label("Reference number (optional)").fill("FSC/2026/0042")
+    create.click()
+
+    expect(heading(page, "Fire Safety Certificate")).to_be_visible()
+    expect(page.get_by_role("status")).to_contain_text("Item added")
+    overview = page.get_by_role("tabpanel", name="Overview")
+    for text in ("Expiring in 7", "Every 365 days", "Main Clinic", "Fire safety", "Olivia Owner"):
+        expect(overview).to_contain_text(text, ignore_case=True)
+    page.get_by_role("tab", name="Renewal history").click()
+    expect(page.get_by_role("list", name="Renewal history")).to_contain_text("Current cycle")
+
+    page.get_by_role("link", name="Edit").click()
+    title.fill("Fire certificate")
+    page.get_by_role("button", name="Save changes").click()
+    expect(heading(page, "Fire certificate")).to_be_visible()
+    page.get_by_role("tab", name="Activity").click()
+    entries = page.get_by_role("list", name="Activity").get_by_role("listitem")
+    expect(entries).to_have_count(2)
+    expect(entries.first).to_contain_text("“Fire Safety Certificate” → “Fire certificate”")
+    expect(entries.last).to_contain_text("Olivia Owner added this item")
+
+    open_page(page, "Items")
+    expect(page.get_by_role("link", name="Fire certificate").first).to_be_visible()
+
+
+def test_staff_add_their_own_items_and_viewers_none(
+    page: Page,
+    new_context: Callable[..., BrowserContext],
+    workspace: Workspace,
+) -> None:
+    clinic = workspace.location("Main Clinic")
+    workspace.item("Lift permit", clinic, workspace.owner)
+    _, link = workspace.invite("staff", clinic)
+    join(page, link, "Sam Staff")
+    page.goto("/items/new")
+    people = page.get_by_label("Responsible person").get_by_role("option")
+    expect(people).to_have_count(2)  # "Choose a person" and themselves
+    page.get_by_label("Title").fill("First aid training")
+    page.get_by_label("Category", exact=True).select_option(label="Permits")
+    page.get_by_label("Expiry date").fill(in_days(-1))
+    page.get_by_role("button", name="Create item").click()
+    expect(heading(page, "First aid training")).to_be_visible()
+    expect(page.get_by_role("main")).to_contain_text("Expired yesterday")
+    expect(page.get_by_role("tab", name="Activity")).to_have_count(0)
+
+    _, link = workspace.invite("viewer", clinic)
+    viewer = new_context().new_page()
+    join(viewer, link, "Vera Viewer")
+    viewer.goto("/items/new")
+    expect(viewer.get_by_label("Title")).to_have_count(0)
+    open_page(viewer, "Items")
+    viewer.get_by_role("link", name="First aid training").first.click()
+    expect(heading(viewer, "First aid training")).to_be_visible()
+    expect(viewer.get_by_role("link", name="Edit")).to_have_count(0)

@@ -8,15 +8,15 @@ from uuid import UUID
 from sqlalchemy import Select
 
 from app.core.errors import AppError, ErrorCode, NotFound, PermissionDenied
-from app.domain.permissions import Actor, Role, can_grant_role, can_look_after
-from app.models import ComplianceItem, Location, Membership, MembershipLocation, User
+from app.domain.permissions import Role, can_grant_role
+from app.models import ComplianceItem, Location, Membership, User
 from app.repositories.items import ItemRepository
 from app.repositories.locations import LocationRepository
-from app.repositories.workspace import MembershipLocationRepository, MembershipRepository
+from app.repositories.workspace import MembershipRepository
 from app.schemas.workspace import MemberItemsOut, ReassignOut, ReassignRequest
 from app.services import audit
 from app.services.context import RequestContext
-from app.services.references import require_locations
+from app.services.references import member_can_look_after, require_locations
 
 
 class ReassignmentService:
@@ -27,7 +27,6 @@ class ReassignmentService:
         self.items = ItemRepository(ctx.session, ctx.organization_id)
         self.locations = LocationRepository(ctx.session, ctx.organization_id)
         self.memberships = MembershipRepository(ctx.session, ctx.organization_id)
-        self.mem_locations = MembershipLocationRepository(ctx.session, ctx.organization_id)
 
     def items_by_location(self, member_id: UUID) -> list[MemberItemsOut]:
         member = self._load(member_id)
@@ -84,19 +83,7 @@ class ReassignmentService:
         )
 
     def _require_suitable(self, person: Membership, leaving: Membership, location_id: UUID) -> None:
-        links = self.ctx.session.scalars(
-            self.mem_locations.query().where(MembershipLocation.membership_id == person.id)
-        )
-        candidate = Actor(
-            user_id=person.user_id,
-            role=Role(person.role),
-            location_ids=frozenset(link.location_id for link in links),
-        )
-        if (
-            person.id == leaving.id
-            or person.status != "active"
-            or not can_look_after(candidate, location_id)
-        ):
+        if person.id == leaving.id or not member_can_look_after(self.ctx, person, location_id):
             user = self.ctx.session.get(User, person.user_id)
             location = self.locations.get(location_id)
             raise AppError(

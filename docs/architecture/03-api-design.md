@@ -48,7 +48,7 @@ show up in PRs). This document defines the conventions.
 | Dashboard | `GET /dashboard/summary` | `items.read` | US-16 |
 | Notifications | `GET /notifications` · `PATCH /notifications/{id}/read` · `POST /notifications/read-all` | auth | US-22 |
 | Settings | `GET/PATCH /settings/reminders` · `PATCH /items/{id}/reminder-rule` | `org.manage` / `items.write` | US-20, US-27 |
-| Audit | `GET /audit` | `audit.read` | US-26 |
+| Audit | `GET /audit` (`?item_id=` for one item and its documents) | `audit.read` | US-26 |
 | Health | `GET /health` · `GET /health/ready` | public | §9.2 |
 | Webhooks | `POST /webhooks/email` (signed) | provider signature | §8.2 bounce logging |
 

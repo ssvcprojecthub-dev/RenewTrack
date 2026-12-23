@@ -17,22 +17,27 @@ import { QueryError } from "@/components/QueryError";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Tabs } from "@/components/Tabs";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { canOnItem } from "@/features/auth/permissions";
+import { can, canOnItem } from "@/features/auth/permissions";
 import { useMe } from "@/features/auth/useMe";
 import { CYCLE_LABEL } from "@/lib/recurrence";
 import { DocumentsPanel } from "@/features/documents/DocumentsPanel";
 import { describeDaysLeft, formatDate } from "@/lib/dates";
 
+import { ItemActivity } from "./ItemActivity";
 import { useItem, useItemHistory, useItemNames, useSetArchived } from "./api";
 import type { ItemDetail } from "./types";
 
-export type RenewedState = { renewedTo?: string; failedUploads?: string[] };
+/** What just happened to the item, to confirm it on this page. */
+export type RenewedState = { created?: boolean; renewedTo?: string; failedUploads?: string[] };
 
-// US-09, US-13, US-14: item detail. Renew is two clicks from the dashboard (row → Renew).
+// US-06, US-09, US-13, US-14: item detail. Renew is two clicks from the dashboard (row → Renew).
 export function ItemDetailPage() {
   const { itemId = "" } = useParams();
   const location = useLocation();
-  const { renewedTo, failedUploads = [] } = (location.state as RenewedState | null) ?? {};
+  const { created, renewedTo, failedUploads = [] } = (location.state as RenewedState | null) ?? {};
+  const notice = renewedTo
+    ? `Renewed. The new expiry date is ${formatDate(renewedTo)}.`
+    : created && "Item added. You can upload its documents below.";
   const { role } = useAuth();
   const userId = useMe().data?.user_id;
   const item = useItem(itemId);
@@ -87,13 +92,13 @@ export function ItemDetailPage() {
         </ol>
       </nav>
 
-      {renewedTo && (
+      {notice && (
         <p
           role="status"
           className="mt-4 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-status-healthy"
         >
           <CheckCircleIcon className="h-5 w-5 shrink-0" />
-          Renewed. The new expiry date is {formatDate(renewedTo)}.
+          {notice}
         </p>
       )}
 
@@ -179,6 +184,10 @@ export function ItemDetailPage() {
                 />
               ),
             },
+            // The audit log is for owners and admins only (security architecture, section 3).
+            ...(can(role, "audit.read")
+              ? [{ id: "activity", label: "Activity", content: <ItemActivity itemId={data.id} /> }]
+              : []),
           ]}
         />
       </div>
