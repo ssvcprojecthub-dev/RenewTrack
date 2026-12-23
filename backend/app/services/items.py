@@ -12,6 +12,7 @@ from app.core.clock import Clock, local_today, system_clock
 from app.core.errors import AppError, ErrorCode, NotFound, PermissionDenied
 from app.domain.permissions import Permission, ResourceRef, Scope, is_allowed, scope_for
 from app.domain.plans import LIMITS, Plan, check_capacity
+from app.domain.recurrence import CycleType
 from app.domain.status import StatusThresholds, compute_status, days_until_expiry
 from app.models import Category, ComplianceItem, ItemCycle, Location, Organization, ReminderLog
 from app.repositories.items import CycleRepository, ItemRepository
@@ -20,7 +21,7 @@ from app.schemas.items import ItemCreate, ItemListQuery, ItemOut, ItemUpdate, Re
 from app.schemas.workspace import CategoryCreate, CategoryOut, ItemCycleOut, ItemDetailOut
 from app.services import audit
 from app.services.context import RequestContext
-from app.services.references import require_active_user, require_category
+from app.services.references import require_category, require_responsible
 
 
 class ItemService:
@@ -112,7 +113,7 @@ class ItemService:
         if self.locations.get(data.location_id) is None:
             raise NotFound("Location")
         require_category(self.ctx, data.category_id)
-        require_active_user(self.ctx, data.responsible_user_id)
+        require_responsible(self.ctx, data.responsible_user_id, data.location_id)
 
         org = self.ctx.session.get(Organization, self.ctx.organization_id)
         if org is None:
@@ -162,7 +163,7 @@ class ItemService:
             require_category(self.ctx, data.category_id)
         # An item may stay with someone who was deactivated, but not be given to them.
         if data.responsible_user_id not in (None, item.responsible_user_id):
-            require_active_user(self.ctx, data.responsible_user_id)
+            require_responsible(self.ctx, data.responsible_user_id, item.location_id)
         before = {
             "title": item.title,
             "category_id": str(item.category_id),
@@ -183,6 +184,14 @@ class ItemService:
         ):
             if field in data.model_fields_set:
                 setattr(item, field, getattr(data, field))
+        if item.cycle_type != CycleType.CUSTOM:
+            item.cycle_custom_days = None
+        elif item.cycle_custom_days is None:
+            raise AppError(
+                ErrorCode.VALIDATION_ERROR,
+                "Enter the number of days for a custom cycle.",
+                status_code=422,
+            )
         after = {
             "title": item.title,
             "category_id": str(item.category_id),

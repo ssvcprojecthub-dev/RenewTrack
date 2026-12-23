@@ -282,6 +282,7 @@ class ReminderRuleUpdate(Schema):
 class AuditLogQuery(PageQuery):
     action: str | None = Field(default=None, max_length=50)
     entity_type: str | None = Field(default=None, max_length=50)
+    item_id: UUID | None = Field(default=None, description="One item and its documents")
 
 
 class AuditLogOut(BaseModel):

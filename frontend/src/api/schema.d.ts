@@ -3413,6 +3413,8 @@ export interface operations {
         page_size?: number;
         action?: string | null;
         entity_type?: string | null;
+        /** @description One item and its documents */
+        item_id?: string | null;
       };
       header?: never;
       path?: never;

@@ -151,6 +151,27 @@ describe("ItemDetailPage", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Not uploaded: a.pdf");
   });
 
+  it.each([
+    ["owner", true],
+    ["admin", true],
+    ["manager", false],
+    ["viewer", false],
+  ] as const)("shows the activity tab only to people who may read it (%s)", async (role, seen) => {
+    fetchItemMock.mockResolvedValue(ITEM);
+    renderPage(<ItemDetailPage />, { ...at, role });
+    await screen.findByRole("tab", { name: "Documents" });
+    expect(screen.queryAllByRole("tab", { name: "Activity" })).toHaveLength(seen ? 1 : 0);
+  });
+
+  it("confirms an item that was just added", async () => {
+    fetchItemMock.mockResolvedValue(ITEM);
+    renderPage(<ItemDetailPage />, {
+      ...at,
+      path: { pathname: "/items/item-1", state: { created: true } },
+    });
+    expect(await screen.findByRole("status")).toHaveTextContent("Item added");
+  });
+
   it("confirms a renewal that just happened", async () => {
     fetchItemMock.mockResolvedValue({ ...ITEM, expiry_date: "2028-03-31", status: "healthy" });
     renderPage(<ItemDetailPage />, {

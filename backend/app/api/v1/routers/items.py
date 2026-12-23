@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Request, Response, status
 
 from app.api.deps import Ctx, require_permission
 from app.domain.permissions import Permission
@@ -46,8 +46,10 @@ def list_items(ctx: CanRead, q: Annotated[ItemListQuery, Query()]) -> Page[ItemO
 @router.post(
     "", response_model=ItemOut, status_code=status.HTTP_201_CREATED, summary="Create item (US-06)"
 )
-def create_item(ctx: CanWrite, body: ItemCreate) -> ItemOut:
-    return ItemService(ctx).create(body)
+def create_item(ctx: CanWrite, body: ItemCreate, request: Request, response: Response) -> ItemOut:
+    item = ItemService(ctx).create(body)
+    response.headers["Location"] = f"{request.url.path}/{item.id}"
+    return item
 
 
 @router.get("/{item_id}", response_model=ItemDetailOut, summary="Item detail")

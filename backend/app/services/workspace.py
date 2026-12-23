@@ -34,6 +34,7 @@ from app.models import (
     AuditLog,
     Category,
     ComplianceItem,
+    Document,
     Invitation,
     ItemTemplate,
     Location,
@@ -50,6 +51,7 @@ from app.repositories.items import CycleRepository, ItemRepository
 from app.repositories.locations import LocationRepository
 from app.repositories.workspace import (
     AuditLogRepository,
+    DocumentRepository,
     InvitationRepository,
     MembershipLocationRepository,
     MembershipRepository,
@@ -85,9 +87,9 @@ from app.services.context import RequestContext
 from app.services.invitations import build_invite_email
 from app.services.mail import send_or_fail
 from app.services.references import (
-    require_active_user,
     require_locations,
     require_membership,
+    require_responsible,
 )
 
 
@@ -641,7 +643,7 @@ class TemplateService:
             ResourceRef(location_id=loc.id, responsible_user_id=responsible),
         ):
             raise PermissionDenied()
-        require_active_user(self.ctx, responsible)
+        require_responsible(self.ctx, responsible, loc.id)
         org = self.ctx.session.get(Organization, self.ctx.organization_id)
         if org is None:
             raise NotFound("Organization")
@@ -941,6 +943,16 @@ class AuditService:
             stmt = stmt.where(AuditLog.action.ilike(f"%{q.action}%"))
         if q.entity_type:
             stmt = stmt.where(AuditLog.entity_type == q.entity_type)
+        if q.item_id:
+            documents = (
+                DocumentRepository(self.ctx.session, self.ctx.organization_id)
+                .query()
+                .where(Document.item_id == q.item_id)
+                .with_only_columns(Document.id)
+            )
+            stmt = stmt.where(
+                or_(AuditLog.entity_id == q.item_id, AuditLog.entity_id.in_(documents))
+            )
         stmt = stmt.order_by(AuditLog.created_at.desc(), AuditLog.id.desc())
         rows, total = self.repo.list(stmt, page=q.page, page_size=q.page_size)
         return [
