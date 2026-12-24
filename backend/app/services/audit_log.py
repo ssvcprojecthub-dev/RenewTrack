@@ -97,7 +97,12 @@ class AuditService:
                 self.locations.query().where(Location.id.in_(about.get("location", ())))
             )
         }
-        names = people | places | {m: people[u] for m, u in user_of.items() if u in people}
+        orgs: dict[UUID, str] = {}
+        if self.ctx.organization_id in about.get("organization", ()):
+            org = session.get(Organization, self.ctx.organization_id)
+            if org is not None:
+                orgs[org.id] = org.name
+        names = people | places | orgs | {m: people[u] for m, u in user_of.items() if u in people}
 
         out = []
         for r in rows:

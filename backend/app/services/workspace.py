@@ -24,6 +24,7 @@ from app.domain.permissions import (
     Role,
     Scope,
     can_grant_role,
+    is_allowed,
     scope_for,
 )
 from app.domain.plans import LIMITS, Plan, check_capacity
@@ -86,8 +87,35 @@ def _validate_tz(tz: str) -> str:
         ) from exc
 
 
+_THRESHOLD_LIMITS: dict[str, tuple[int, int]] = {
+    "expiring_7": (0, 365),
+    "expiring_30": (1, 730),
+    "expiring_90": (2, 1095),
+}
+
+
 def _merge_thresholds(current: dict[str, int] | None, changes: dict[str, int]) -> dict[str, int]:
     """Validate before saving: every item read builds StatusThresholds from this value."""
+    for key, raw in changes.items():
+        if key not in _THRESHOLD_LIMITS:
+            raise AppError(
+                ErrorCode.VALIDATION_ERROR,
+                f"Unknown status threshold field: {key}.",
+                status_code=422,
+            )
+        if isinstance(raw, bool) or not isinstance(raw, int):
+            raise AppError(
+                ErrorCode.VALIDATION_ERROR,
+                f"Threshold '{key}' must be an integer.",
+                status_code=422,
+            )
+        lo, hi = _THRESHOLD_LIMITS[key]
+        if not (lo <= raw <= hi):
+            raise AppError(
+                ErrorCode.VALIDATION_ERROR,
+                f"Threshold '{key}' must be between {lo} and {hi}.",
+                status_code=422,
+            )
     try:
         merged = StatusThresholds(**{**(current or {}), **changes})
     except (TypeError, ValueError) as exc:
@@ -264,13 +292,15 @@ class OrgService:
         return self._org_out(org)
 
     def update_org(self, data: OrganizationUpdate) -> OrganizationOut:
+        if not is_allowed(self.ctx.actor, Permission.ORG_MANAGE):
+            raise PermissionDenied()
         org = self.ctx.session.get(Organization, self.ctx.organization_id)
         if org is None:
             raise NotFound("Organization")
         before = {
             "name": org.name,
             "default_timezone": org.default_timezone,
-            "status_thresholds": org.status_thresholds,
+            "status_thresholds": dict(org.status_thresholds or {}),
         }
         if data.name is not None:
             org.name = data.name
@@ -278,10 +308,11 @@ class OrgService:
             org.default_timezone = _validate_tz(data.default_timezone)
         if data.status_thresholds is not None:
             org.status_thresholds = _merge_thresholds(org.status_thresholds, data.status_thresholds)
+        self.ctx.session.flush()
         after = {
             "name": org.name,
             "default_timezone": org.default_timezone,
-            "status_thresholds": org.status_thresholds,
+            "status_thresholds": dict(org.status_thresholds or {}),
         }
         audit.record(
             self.ctx.session,
