@@ -8,7 +8,7 @@ from decimal import Decimal
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr, Field, model_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
 from app.domain.audit import AuditArea
 from app.domain.recurrence import CycleType
@@ -57,6 +57,13 @@ class LocationOut(BaseModel):
 # ---------- Organization & Team (US-03, US-05, US-27) ----------
 
 
+_ORG_THRESHOLD_LIMITS: dict[str, tuple[int, int]] = {
+    "expiring_7": (0, 365),
+    "expiring_30": (1, 730),
+    "expiring_90": (2, 1095),
+}
+
+
 class OrganizationOut(BaseModel):
     id: UUID
     name: str
@@ -70,6 +77,24 @@ class OrganizationUpdate(Schema):
     name: str | None = Field(default=None, min_length=2, max_length=200)
     default_timezone: str | None = None
     status_thresholds: dict[str, int] | None = None
+
+    @field_validator("status_thresholds", mode="before")
+    @classmethod
+    def _validate_status_thresholds(cls, value: object) -> object:
+        if value is None:
+            return None
+        if not isinstance(value, dict):
+            raise ValueError("status_thresholds must be an object mapping threshold names to ints")
+        unknown = sorted(set(value) - set(_ORG_THRESHOLD_LIMITS))
+        if unknown:
+            raise ValueError(f"Unknown status threshold field(s): {', '.join(unknown)}")
+        for key, raw in value.items():
+            if isinstance(raw, bool) or not isinstance(raw, int):
+                raise ValueError(f"Threshold '{key}' must be an integer")
+            lo, hi = _ORG_THRESHOLD_LIMITS[key]
+            if not (lo <= raw <= hi):
+                raise ValueError(f"Threshold '{key}' must be between {lo} and {hi}")
+        return value
 
 
 class MemberOut(BaseModel):
