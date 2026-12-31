@@ -1,7 +1,7 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useId, useMemo, useState } from "react";
 
-import { apiRequest, type LocationItem } from "@/api/workspace";
+import { apiRequest, type LocationItem, type Member } from "@/api/workspace";
 import { FormDialog } from "@/components/FormDialog";
 import { browserTimezone, timezoneGroups } from "@/lib/timezones";
 
@@ -22,6 +22,8 @@ export function LocationDialog({
   const [name, setName] = useState(location?.name ?? "");
   const [address, setAddress] = useState(location?.address ?? "");
   const [timezone, setTimezone] = useState(location?.timezone ?? browserTimezone());
+  const initialManager = location?.manager_membership_id ?? "";
+  const [managerId, setManagerId] = useState(initialManager);
   const [error, setError] = useState<string | null>(null);
   const id = useId();
   const groups = useMemo(
@@ -29,15 +31,41 @@ export function LocationDialog({
     [location?.timezone],
   );
 
+  const membersQuery = useQuery({
+    queryKey: ["org-members"],
+    queryFn: () => apiRequest<Member[]>("/api/v1/org/members"),
+    retry: false,
+  });
+
+  const eligibleManagers = useMemo(() => {
+    if (!Array.isArray(membersQuery.data)) return [];
+    return membersQuery.data.filter((m) => m.status === "active" && m.role !== "viewer" && m.id);
+  }, [membersQuery.data]);
+
   const save = useMutation({
-    mutationFn: () =>
-      apiRequest<LocationItem>(
+    mutationFn: () => {
+      const payload: Record<string, string | null> = {
+        name: name.trim(),
+        address: address.trim() || null,
+        timezone,
+      };
+      // Only include manager_membership_id when chosen or changed so existing payloads stay minimal.
+      if (location) {
+        if (managerId !== initialManager) {
+          payload.manager_membership_id = managerId || null;
+        }
+      } else if (managerId) {
+        payload.manager_membership_id = managerId;
+      }
+
+      return apiRequest<LocationItem>(
         location ? `/api/v1/locations/${location.id}` : "/api/v1/locations",
         {
           method: location ? "PATCH" : "POST",
-          body: JSON.stringify({ name: name.trim(), address: address.trim() || null, timezone }),
+          body: JSON.stringify(payload),
         },
-      ),
+      );
+    },
     onSuccess: onSaved,
     onError: (err) => setError(err instanceof Error ? err.message : "Could not save the location."),
   });
@@ -107,6 +135,24 @@ export function LocationDialog({
         <p id={`${id}-tz-hint`} className="mt-1 text-xs text-slate-600">
           Decides which day items here count as expired.
         </p>
+      </div>
+      <div>
+        <label htmlFor={`${id}-manager`} className={LABEL}>
+          Location manager (optional)
+        </label>
+        <select
+          id={`${id}-manager`}
+          value={managerId}
+          onChange={(e) => setManagerId(e.target.value)}
+          className={INPUT}
+        >
+          <option value="">Unassigned</option>
+          {eligibleManagers.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name} ({m.role})
+            </option>
+          ))}
+        </select>
       </div>
     </FormDialog>
   );
