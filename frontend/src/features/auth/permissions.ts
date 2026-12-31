@@ -1,4 +1,4 @@
-import type { Role } from "./AuthProvider";
+﻿import type { Role } from "./AuthProvider";
 
 /**
  * Client-side copy of backend/app/domain/permissions.py, used ONLY to choose what to show.
@@ -11,6 +11,7 @@ export type Permission =
   | "items.read"
   | "items.write"
   | "items.renew"
+  | "documents.read"
   | "documents.write"
   | "documents.delete"
   | "data.import_export"
@@ -20,6 +21,7 @@ const ITEM_WORK: readonly Permission[] = [
   "items.read",
   "items.write",
   "items.renew",
+  "documents.read",
   "documents.write",
   "documents.delete",
 ];
@@ -36,7 +38,7 @@ const GRANTS: Record<Role, readonly Permission[]> = {
   admin: ADMIN,
   manager: [...ITEM_WORK, "data.import_export"], // at their own locations
   staff: ITEM_WORK, // on items they are responsible for
-  viewer: ["items.read"],
+  viewer: ["items.read", "documents.read"],
 };
 
 export function can(role: Role | null, permission: Permission): boolean {
@@ -51,7 +53,12 @@ export function canOnItem(
   item: { responsible_user_id: string },
 ): boolean {
   if (!can(role, permission)) return false;
-  return role !== "staff" || permission === "items.read" || item.responsible_user_id === userId;
+  return (
+    role !== "staff" ||
+    permission === "items.read" ||
+    permission === "documents.read" ||
+    item.responsible_user_id === userId
+  );
 }
 
 /** Could this member look after items at this location? (`can_look_after` in the API) */
