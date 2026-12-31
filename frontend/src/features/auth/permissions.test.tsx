@@ -1,4 +1,4 @@
-﻿import { screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { renderPage } from "@/test/render";
@@ -46,9 +46,8 @@ describe("viewer permissions", () => {
   });
 
   it("never lets viewer look after items at a location", () => {
-    expect(canLookAfter({ role: "viewer", status: "active", location_ids: ["loc-1"] }, "loc-1")).toBe(
-      false,
-    );
+    const viewer = { role: "viewer", status: "active", location_ids: ["loc-1"] };
+    expect(canLookAfter(viewer, "loc-1")).toBe(false);
   });
 
   it("allows staff to read documents on items assigned to someone else", () => {

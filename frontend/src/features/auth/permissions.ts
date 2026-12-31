@@ -1,4 +1,4 @@
-﻿import type { Role } from "./AuthProvider";
+import type { Role } from "./AuthProvider";
 
 /**
  * Client-side copy of backend/app/domain/permissions.py, used ONLY to choose what to show.
